@@ -6,10 +6,12 @@
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { ScreenProps } from '../lib/nav';
 import { stringsFor, type AppLanguage } from '../lib/strings';
-import { C, F, L } from '../lib/theme';
+import { C, F, L, makeT, makeL, type Palette} from '../lib/theme';
+import { usePalette } from '../lib/appTheme';
 import { Card } from '../components/ui';
 
 export default function LanguageScreen({ lang, user, onLang, goTo }: ScreenProps) {
+  const c = usePalette(); const t = makeT(c); const l = makeL(c); const styles = makeStyles(c);
   const s = stringsFor(lang);
 
   function pick(next: AppLanguage) {
@@ -18,7 +20,7 @@ export default function LanguageScreen({ lang, user, onLang, goTo }: ScreenProps
   }
 
   return (
-    <ScrollView contentContainerStyle={L.scrollNoNav} showsVerticalScrollIndicator={false}>
+    <ScrollView contentContainerStyle={l.scrollNoNav} showsVerticalScrollIndicator={false}>
       <Text style={styles.arabic}>{s.salamArabic}</Text>
       <Text style={styles.title}>{s.langTitle}</Text>
       <Text style={styles.sub}>{s.langSub}</Text>
@@ -55,11 +57,11 @@ export default function LanguageScreen({ lang, user, onLang, goTo }: ScreenProps
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (c: Palette) => StyleSheet.create({
   arabic: {
     fontFamily: F.arabic,
     fontSize: 24,
-    color: C.teal700,
+    color: c.teal700,
     marginTop: 6,
     marginBottom: 2,
   },
@@ -67,14 +69,14 @@ const styles = StyleSheet.create({
     fontFamily: F.sans,
     fontSize: 26,
     fontWeight: '800',
-    color: C.ink,
+    color: c.ink,
     letterSpacing: -0.5,
     lineHeight: 31,
   },
   sub: {
     fontFamily: F.sans,
     fontSize: 14,
-    color: C.muted,
+    color: c.muted,
     lineHeight: 22,
     marginTop: 6,
   },
@@ -83,23 +85,23 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: C.white,
+    backgroundColor: c.white,
     borderWidth: 1,
-    borderColor: C.line,
+    borderColor: c.line,
     borderRadius: 999,
     paddingHorizontal: 20,
     paddingVertical: 18,
   },
   pressed: { transform: [{ scale: 0.97 }] },
   optionText: { flex: 1 },
-  optionTitle: { fontFamily: F.sans, fontSize: 17, fontWeight: '800', color: C.ink },
-  optionDesc: { fontFamily: F.sans, fontSize: 12.5, color: C.muted, marginTop: 2 },
-  arrow: { fontFamily: F.sans, fontSize: 17, fontWeight: '800', color: C.ink, marginLeft: 12 },
-  noteCard: { backgroundColor: C.peach, borderColor: C.peach, marginBottom: 0 },
+  optionTitle: { fontFamily: F.sans, fontSize: 17, fontWeight: '800', color: c.ink },
+  optionDesc: { fontFamily: F.sans, fontSize: 12.5, color: c.muted, marginTop: 2 },
+  arrow: { fontFamily: F.sans, fontSize: 17, fontWeight: '800', color: c.ink, marginLeft: 12 },
+  noteCard: { backgroundColor: c.peach, borderColor: c.peach, marginBottom: 0 },
   noteText: {
     fontFamily: F.sans,
     fontSize: 13.5,
     lineHeight: 22,
-    color: C.peachInk,
+    color: c.peachInk,
   },
 });

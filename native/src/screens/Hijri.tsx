@@ -22,7 +22,8 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { ScreenProps } from '../lib/nav';
 import { stringsFor } from '../lib/strings';
-import { C, F, L, T } from '../lib/theme';
+import { C, F, L, T, makeT, makeL, type Palette} from '../lib/theme';
+import { usePalette } from '../lib/appTheme';
 import { Card, Chip, EmptyState, PillButton } from '../components/ui';
 import {
   fetchHijriEvents,
@@ -75,6 +76,7 @@ function gregShort(iso: string): string {
 }
 
 export default function HijriScreen({ lang }: ScreenProps) {
+  const c = usePalette(); const t = makeT(c); const l = makeL(c); const styles = makeStyles(c);
   const s = stringsFor(lang);
   const now = new Date();
   const year = now.getFullYear();
@@ -263,9 +265,9 @@ export default function HijriScreen({ lang }: ScreenProps) {
   const headerMonth = today ? `${today.hijri.month.en} ${today.hijri.year}` : '';
 
   return (
-    <ScrollView contentContainerStyle={L.scroll} showsVerticalScrollIndicator={false}>
-      <Text style={T.title}>{s.hijriTitle}</Text>
-      <Text style={[T.sub, { marginBottom: 14 }]}>{s.hijriSub}</Text>
+    <ScrollView contentContainerStyle={l.scroll} showsVerticalScrollIndicator={false}>
+      <Text style={t.title}>{s.hijriTitle}</Text>
+      <Text style={[t.sub, { marginBottom: 14 }]}>{s.hijriSub}</Text>
 
       {heroEvent ? (
         <View style={styles.hero}>
@@ -281,7 +283,7 @@ export default function HijriScreen({ lang }: ScreenProps) {
       ) : null}
 
       {loading && !today ? (
-        <ActivityIndicator color={C.teal} style={{ marginVertical: 24 }} />
+        <ActivityIndicator color={c.teal} style={{ marginVertical: 24 }} />
       ) : error && !today ? (
         <View>
           <EmptyState title={s.hijriTitle} body={error} />
@@ -333,11 +335,11 @@ export default function HijriScreen({ lang }: ScreenProps) {
                 );
               })}
             </View>
-            <Text style={[T.cardBody, { marginTop: 12 }]}>{s.hijriLiveNote}</Text>
+            <Text style={[t.cardBody, { marginTop: 12 }]}>{s.hijriLiveNote}</Text>
           </Card>
 
           <Card>
-            <Text style={T.cardTitle}>
+            <Text style={t.cardTitle}>
               {eventYear ? s.hijriYearEvents.replace('{n}', String(eventYear)) : s.hijriEvents}
             </Text>
             <ScrollView
@@ -355,7 +357,7 @@ export default function HijriScreen({ lang }: ScreenProps) {
               ))}
             </ScrollView>
             {yearLoading ? (
-              <ActivityIndicator color={C.teal} style={{ marginVertical: 16 }} />
+              <ActivityIndicator color={c.teal} style={{ marginVertical: 16 }} />
             ) : yearList.length > 0 ? (
               <View style={{ marginTop: 8 }}>
                 {yearList.map((event) => (
@@ -375,21 +377,21 @@ export default function HijriScreen({ lang }: ScreenProps) {
                 ))}
               </View>
             ) : (
-              <Text style={[T.cardBody, { marginTop: 6 }]}>{s.hijriNoEvents}</Text>
+              <Text style={[t.cardBody, { marginTop: 6 }]}>{s.hijriNoEvents}</Text>
             )}
           </Card>
         </View>
       ) : null}
 
-      {loading && today ? <ActivityIndicator color={C.teal} style={{ marginVertical: 16 }} /> : null}
-      {error && today ? <Text style={T.error}>{error}</Text> : null}
+      {loading && today ? <ActivityIndicator color={c.teal} style={{ marginVertical: 16 }} /> : null}
+      {error && today ? <Text style={t.error}>{error}</Text> : null}
     </ScrollView>
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (c: Palette) => StyleSheet.create({
   hero: {
-    backgroundColor: C.teal900,
+    backgroundColor: c.teal900,
     borderRadius: 20,
     padding: 18,
     marginBottom: 14,
@@ -400,25 +402,25 @@ const styles = StyleSheet.create({
     fontWeight: '800',
     letterSpacing: 0.6,
     textTransform: 'uppercase',
-    color: C.navInactive,
+    color: c.navInactive,
   },
   heroName: {
     fontFamily: F.sans,
     fontSize: 24,
     fontWeight: '800',
-    color: C.white,
+    color: c.white,
     marginTop: 6,
   },
   heroDate: {
     fontFamily: F.sans,
     fontSize: 13.5,
     fontWeight: '600',
-    color: C.navInactive,
+    color: c.navInactive,
     marginTop: 4,
   },
   heroCount: {
     alignSelf: 'flex-start',
-    backgroundColor: C.peach,
+    backgroundColor: c.peach,
     borderRadius: 999,
     paddingHorizontal: 14,
     paddingVertical: 7,
@@ -428,7 +430,7 @@ const styles = StyleSheet.create({
     fontFamily: F.sans,
     fontSize: 14,
     fontWeight: '800',
-    color: C.peachInk,
+    color: c.peachInk,
   },
   headerRow: {
     flexDirection: 'row',
@@ -440,11 +442,11 @@ const styles = StyleSheet.create({
     fontFamily: F.sans,
     fontSize: 15.5,
     fontWeight: '800',
-    color: C.ink,
+    color: c.ink,
     flex: 1,
   },
   tag: {
-    backgroundColor: C.peach,
+    backgroundColor: c.peach,
     borderRadius: 999,
     paddingHorizontal: 9,
     paddingVertical: 4,
@@ -454,7 +456,7 @@ const styles = StyleSheet.create({
     fontSize: 11,
     fontWeight: '800',
     letterSpacing: 0.4,
-    color: C.peachInk,
+    color: c.peachInk,
   },
   weekRow: { flexDirection: 'row', marginTop: 12, marginBottom: 4 },
   weekDay: {
@@ -463,7 +465,7 @@ const styles = StyleSheet.create({
     fontFamily: F.sans,
     fontSize: 11,
     fontWeight: '800',
-    color: C.muted,
+    color: c.muted,
     paddingVertical: 4,
   },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 4 },
@@ -472,9 +474,9 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     aspectRatio: 1 / 1.08,
     borderRadius: 10,
-    backgroundColor: C.white,
+    backgroundColor: c.white,
     borderWidth: 1,
-    borderColor: C.line,
+    borderColor: c.line,
     alignItems: 'center',
     justifyContent: 'center',
     gap: 1,
@@ -485,22 +487,22 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     aspectRatio: 1 / 1.08,
   },
-  cellJuma: { borderColor: C.peachMid, backgroundColor: C.peach2 },
-  cellToday: { backgroundColor: C.teal700, borderColor: C.teal700 },
+  cellJuma: { borderColor: c.peachMid, backgroundColor: c.peach2 },
+  cellToday: { backgroundColor: c.teal700, borderColor: c.teal700 },
   hijriNum: {
     fontFamily: F.sans,
     fontSize: 13,
     fontWeight: '700',
-    color: C.ink,
+    color: c.ink,
   },
   gregNum: {
     fontFamily: F.sans,
     fontSize: 9.5,
     fontWeight: '600',
-    color: C.muted,
+    color: c.muted,
   },
-  textToday: { color: C.white },
-  gregToday: { color: C.navInactive },
+  textToday: { color: c.white },
+  gregToday: { color: c.navInactive },
   eventRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -513,16 +515,16 @@ const styles = StyleSheet.create({
     fontFamily: F.sans,
     fontSize: 14.5,
     fontWeight: '700',
-    color: C.ink,
+    color: c.ink,
   },
   eventDetail: {
     fontFamily: F.sans,
     fontSize: 12.5,
-    color: C.muted,
+    color: c.muted,
     marginTop: 2,
   },
   eventPill: {
-    backgroundColor: C.peach,
+    backgroundColor: c.peach,
     borderRadius: 999,
     paddingHorizontal: 10,
     paddingVertical: 5,
@@ -531,6 +533,6 @@ const styles = StyleSheet.create({
     fontFamily: F.sans,
     fontSize: 11.5,
     fontWeight: '800',
-    color: C.peachInk,
+    color: c.peachInk,
   },
 });

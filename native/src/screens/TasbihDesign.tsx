@@ -22,7 +22,8 @@ import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { ScreenProps } from '../lib/nav';
 import { stringsFor } from '../lib/strings';
-import { C, F, L, S, T } from '../lib/theme';
+import { C, F, L, S, T, makeT, makeL, type Palette} from '../lib/theme';
+import { usePalette } from '../lib/appTheme';
 import { Chip } from '../components/ui';
 import TasbihBead from '../components/TasbihBead';
 import {
@@ -57,9 +58,10 @@ const EFFECT_KEYS: Record<BeadEffect, 'tasEffectPlain' | 'tasEffectMetallic' | '
 };
 
 export default function TasbihDesignScreen({ lang, user }: ScreenProps) {
+  const c = usePalette(); const t = makeT(c); const l = makeL(c); const styles = makeStyles(c);
   const s = stringsFor(lang);
   const uid = user?.id ?? 'anon';
-  const [design, setDesign] = useState<TasbihDesign>({ shape: 'flower', color: '#1F5E49', effect: 'metallic' });
+  const [design, setDesign] = useState<TasbihDesign>({ shape: 'flower', color: '#176B5B', effect: 'metallic' });
   const [saved, setSaved] = useState<SavedDesign[]>([]);
 
   useEffect(() => {
@@ -90,9 +92,9 @@ export default function TasbihDesignScreen({ lang, user }: ScreenProps) {
   const effectLabel = s[EFFECT_KEYS[design.effect]];
 
   return (
-    <ScrollView style={styles.scroll} contentContainerStyle={L.scroll}>
-      <Text style={T.title}>{s.tasDesignTitle}</Text>
-      <Text style={T.sub}>{s.tasDesignSub}</Text>
+    <ScrollView style={styles.scroll} contentContainerStyle={l.scroll}>
+      <Text style={t.title}>{s.tasDesignTitle}</Text>
+      <Text style={t.sub}>{s.tasDesignSub}</Text>
 
       {/* Bead preview — the current design, large, with الله on it. */}
       <View style={styles.previewCard}>
@@ -106,7 +108,7 @@ export default function TasbihDesignScreen({ lang, user }: ScreenProps) {
       </View>
 
       {/* Quick presets */}
-      <Text style={[T.eyebrow, styles.section]}>{s.tasPresets}</Text>
+      <Text style={[t.eyebrow, styles.section]}>{s.tasPresets}</Text>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.row}>
         {PRESET_COLORS.map((p) => {
           const selected = design.color.toUpperCase() === p.color.toUpperCase();
@@ -126,7 +128,7 @@ export default function TasbihDesignScreen({ lang, user }: ScreenProps) {
       </ScrollView>
 
       {/* Saved designs — only what the user really saved. */}
-      <Text style={[T.eyebrow, styles.section]}>{s.tasSaved}</Text>
+      <Text style={[t.eyebrow, styles.section]}>{s.tasSaved}</Text>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.row}>
         <Pressable
           onPress={() => void handleSaveAs()}
@@ -163,7 +165,7 @@ export default function TasbihDesignScreen({ lang, user }: ScreenProps) {
       {saved.length === 0 ? <Text style={styles.empty}>{s.tasSavedEmpty}</Text> : null}
 
       {/* Bead shape */}
-      <Text style={[T.eyebrow, styles.section]}>{s.tasShape}</Text>
+      <Text style={[t.eyebrow, styles.section]}>{s.tasShape}</Text>
       <View style={styles.row}>
         {BEAD_SHAPES.map((shape) => {
           const selected = design.shape === shape;
@@ -186,7 +188,7 @@ export default function TasbihDesignScreen({ lang, user }: ScreenProps) {
       </View>
 
       {/* Base colour */}
-      <Text style={[T.eyebrow, styles.section]}>{s.tasBaseColor}</Text>
+      <Text style={[t.eyebrow, styles.section]}>{s.tasBaseColor}</Text>
       <View style={styles.rowWrap}>
         {BASE_COLORS.map((color) => {
           const selected = design.color.toUpperCase() === color.toUpperCase();
@@ -206,7 +208,7 @@ export default function TasbihDesignScreen({ lang, user }: ScreenProps) {
       </View>
 
       {/* Effects — all four render a real visual style on the bead. */}
-      <Text style={[T.eyebrow, styles.section]}>{s.tasEffects}</Text>
+      <Text style={[t.eyebrow, styles.section]}>{s.tasEffects}</Text>
       <View style={styles.chipRow}>
         {BEAD_EFFECTS.map((effect) => (
           <Chip
@@ -221,14 +223,14 @@ export default function TasbihDesignScreen({ lang, user }: ScreenProps) {
   );
 }
 
-const styles = StyleSheet.create({
-  scroll: { flex: 1, backgroundColor: C.ice },
+const makeStyles = (c: Palette) => StyleSheet.create({
+  scroll: { flex: 1, backgroundColor: c.ice },
   section: { marginTop: 22, marginBottom: 10 },
   previewCard: {
-    backgroundColor: C.white,
+    backgroundColor: c.white,
     borderRadius: S.radius,
     borderWidth: 1,
-    borderColor: C.line,
+    borderColor: c.line,
     padding: 16,
     marginTop: 16,
   },
@@ -236,7 +238,7 @@ const styles = StyleSheet.create({
     fontFamily: F.sans,
     fontSize: 14,
     fontWeight: '700',
-    color: C.ink,
+    color: c.ink,
   },
   previewArea: {
     backgroundColor: '#E2EEEA',
@@ -249,7 +251,7 @@ const styles = StyleSheet.create({
   previewCaption: {
     fontFamily: F.sans,
     fontSize: 13,
-    color: C.muted,
+    color: c.muted,
     textAlign: 'center',
     marginTop: 12,
   },
@@ -261,38 +263,38 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     borderColor: 'transparent',
   },
-  swatchOn: { borderColor: C.teal700, backgroundColor: C.teal100 },
+  swatchOn: { borderColor: c.teal700, backgroundColor: c.teal100 },
   saveAs: {
     width: 76,
     height: 76,
     borderWidth: 1.5,
     borderStyle: 'dashed',
-    borderColor: C.teal700,
+    borderColor: c.teal700,
     borderRadius: S.radiusSm,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: C.white,
+    backgroundColor: c.white,
   },
-  saveAsPlus: { fontFamily: F.sans, fontSize: 24, fontWeight: '700', color: C.teal700, lineHeight: 26 },
+  saveAsPlus: { fontFamily: F.sans, fontSize: 24, fontWeight: '700', color: c.teal700, lineHeight: 26 },
   saveAsText: {
     fontFamily: F.sans,
     fontSize: 9.5,
     fontWeight: '700',
-    color: C.teal700,
+    color: c.teal700,
     textAlign: 'center',
     paddingHorizontal: 4,
   },
   savedCard: {
     width: 76,
     alignItems: 'center',
-    backgroundColor: C.white,
+    backgroundColor: c.white,
     borderWidth: 1,
-    borderColor: C.line,
+    borderColor: c.line,
     borderRadius: S.radiusSm,
     paddingTop: 8,
     paddingBottom: 6,
   },
-  savedName: { fontFamily: F.sans, fontSize: 11, fontWeight: '700', color: C.ink, marginTop: 4 },
+  savedName: { fontFamily: F.sans, fontSize: 11, fontWeight: '700', color: c.ink, marginTop: 4 },
   deleteBadge: {
     position: 'absolute',
     top: -7,
@@ -300,25 +302,25 @@ const styles = StyleSheet.create({
     width: 22,
     height: 22,
     borderRadius: 11,
-    backgroundColor: C.red,
+    backgroundColor: c.red,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  deleteBadgeText: { color: C.white, fontSize: 14, fontWeight: '800', lineHeight: 16 },
-  empty: { fontFamily: F.sans, fontSize: 13, color: C.muted, marginTop: 8 },
+  deleteBadgeText: { color: c.white, fontSize: 14, fontWeight: '800', lineHeight: 16 },
+  empty: { fontFamily: F.sans, fontSize: 13, color: c.muted, marginTop: 8 },
   shapeCell: {
     alignItems: 'center',
-    backgroundColor: C.white,
+    backgroundColor: c.white,
     borderWidth: 1.5,
-    borderColor: C.line,
+    borderColor: c.line,
     borderRadius: S.radiusSm,
     paddingTop: 10,
     paddingBottom: 8,
     paddingHorizontal: 6,
     minWidth: 62,
   },
-  shapeCellOn: { borderColor: C.teal700, backgroundColor: C.teal100 },
-  shapeLabel: { fontFamily: F.sans, fontSize: 11, fontWeight: '700', color: C.muted, marginTop: 6 },
-  shapeLabelOn: { color: C.teal900 },
+  shapeCellOn: { borderColor: c.teal700, backgroundColor: c.teal100 },
+  shapeLabel: { fontFamily: F.sans, fontSize: 11, fontWeight: '700', color: c.muted, marginTop: 6 },
+  shapeLabelOn: { color: c.teal900 },
   chipRow: { flexDirection: 'row', flexWrap: 'wrap', marginBottom: 8 },
 });

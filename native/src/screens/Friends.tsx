@@ -16,7 +16,8 @@ import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-nat
 import { apiFetch } from '../lib/api';
 import type { ScreenProps } from '../lib/nav';
 import { stringsFor } from '../lib/strings';
-import { C, L, T } from '../lib/theme';
+import { C, L, T, makeT, makeL, type Palette} from '../lib/theme';
+import { usePalette } from '../lib/appTheme';
 import { Card, Field, Input, PillButton } from '../components/ui';
 import {
   acceptChallengeInvite,
@@ -51,6 +52,7 @@ async function sharedWith(friendId: string): Promise<SharedProgress | null> {
 }
 
 export default function FriendsScreen({ lang, goTo }: ScreenProps) {
+  const c = usePalette(); const t = makeT(c); const l = makeL(c); const styles = makeStyles(c);
   const s = stringsFor(lang);
   const [friends, setFriends] = useState<(PublicUser & { since: string })[]>([]);
   const [discover, setDiscover] = useState<PublicUser[]>([]);
@@ -191,9 +193,9 @@ export default function FriendsScreen({ lang, goTo }: ScreenProps) {
   };
 
   return (
-    <ScrollView contentContainerStyle={L.scroll} showsVerticalScrollIndicator={false}>
-      <Text style={T.title}>{s.frTitle}</Text>
-      <Text style={T.sub}>{s.frSub}</Text>
+    <ScrollView contentContainerStyle={l.scroll} showsVerticalScrollIndicator={false}>
+      <Text style={t.title}>{s.frTitle}</Text>
+      <Text style={t.sub}>{s.frSub}</Text>
 
       <Field label={s.frSearchLbl}>
         <Input
@@ -208,23 +210,23 @@ export default function FriendsScreen({ lang, goTo }: ScreenProps) {
       <Text style={styles.note}>{s.frSearchHint}</Text>
 
       {loading ? (
-        <ActivityIndicator color={C.teal700} style={{ marginVertical: 24 }} />
+        <ActivityIndicator color={c.teal700} style={{ marginVertical: 24 }} />
       ) : error && friends.length === 0 && discover.length === 0 ? (
         <Card>
-          <Text style={T.error}>{error}</Text>
+          <Text style={t.error}>{error}</Text>
           <PillButton label={s.retry} onPress={() => void load()} />
         </Card>
       ) : (
         <View>
-          {error ? <Text style={T.error}>{error}</Text> : null}
+          {error ? <Text style={t.error}>{error}</Text> : null}
 
           {/* Pending FIRST — incoming requests + challenge invites. The
               user asked (2026-11-22) that requests be visible at once
               (see / accept / reject), not buried under Discover. */}
           <Card>
-            <Text style={T.cardTitle}>{pendingCount > 0 ? `${s.frPending} (${pendingCount})` : s.frPending}</Text>
+            <Text style={t.cardTitle}>{pendingCount > 0 ? `${s.frPending} (${pendingCount})` : s.frPending}</Text>
             {incoming.length === 0 && invites.length === 0 ? (
-              <Text style={[T.cardBody, { marginTop: 6 }]}>{s.frNoPending}</Text>
+              <Text style={[t.cardBody, { marginTop: 6 }]}>{s.frNoPending}</Text>
             ) : (
               <>
                 {incoming.map((r, i) =>
@@ -291,9 +293,9 @@ export default function FriendsScreen({ lang, goTo }: ScreenProps) {
 
           {/* Discover — after Pending */}
           <Card>
-            <Text style={T.cardTitle}>{s.frDiscover}</Text>
+            <Text style={t.cardTitle}>{s.frDiscover}</Text>
             {shownDiscover.length === 0 ? (
-              <Text style={[T.cardBody, { marginTop: 6 }]}>{s.frNoDiscover}</Text>
+              <Text style={[t.cardBody, { marginTop: 6 }]}>{s.frNoDiscover}</Text>
             ) : (
               shownDiscover.map((person, i) => discoverRow(person, i))
             )}
@@ -303,9 +305,9 @@ export default function FriendsScreen({ lang, goTo }: ScreenProps) {
               A friend request is accepted only when the other side
               accepts it; until then it waits here. */}
           <Card>
-            <Text style={T.cardTitle}>{s.frOutgoing}</Text>
+            <Text style={t.cardTitle}>{s.frOutgoing}</Text>
             {outgoing.length === 0 ? (
-              <Text style={[T.cardBody, { marginTop: 6 }]}>{s.frNoOutgoing}</Text>
+              <Text style={[t.cardBody, { marginTop: 6 }]}>{s.frNoOutgoing}</Text>
             ) : (
               outgoing.map((r, i) =>
                 r.other ? (
@@ -330,9 +332,9 @@ export default function FriendsScreen({ lang, goTo }: ScreenProps) {
 
           {/* My friends */}
           <Card>
-            <Text style={T.cardTitle}>{s.frMine}</Text>
+            <Text style={t.cardTitle}>{s.frMine}</Text>
             {friends.length === 0 ? (
-              <Text style={[T.cardBody, { marginTop: 6 }]}>{s.frNoFriends}</Text>
+              <Text style={[t.cardBody, { marginTop: 6 }]}>{s.frNoFriends}</Text>
             ) : (
               friends.map((f, i) => {
                 const shared = streaks[f.id];
@@ -363,30 +365,30 @@ export default function FriendsScreen({ lang, goTo }: ScreenProps) {
   );
 }
 
-const styles = StyleSheet.create({
-  note: { fontFamily: 'PlusJakartaSans', fontSize: 13, color: C.muted, marginTop: 6 },
+const makeStyles = (c: Palette) => StyleSheet.create({
+  note: { fontFamily: 'PlusJakartaSans', fontSize: 13, color: c.muted, marginTop: 6 },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
     paddingVertical: 12,
     borderBottomWidth: 1,
-    borderBottomColor: C.line,
+    borderBottomColor: c.line,
   },
-  avatar: { width: 44, height: 44, borderRadius: 22, backgroundColor: C.teal700, alignItems: 'center', justifyContent: 'center' },
-  avatarPeach: { backgroundColor: C.peachMid },
-  avatarText: { fontFamily: 'PlusJakartaSans', fontSize: 17, fontWeight: '800', color: C.white },
-  avatarTextPeach: { color: C.white },
-  name: { fontFamily: 'PlusJakartaSans', fontSize: 14.5, fontWeight: '700', color: C.ink },
-  sub: { fontFamily: 'PlusJakartaSans', fontSize: 12.5, color: C.muted, marginTop: 2 },
+  avatar: { width: 44, height: 44, borderRadius: 22, backgroundColor: c.teal700, alignItems: 'center', justifyContent: 'center' },
+  avatarPeach: { backgroundColor: c.peachMid },
+  avatarText: { fontFamily: 'PlusJakartaSans', fontSize: 17, fontWeight: '800', color: c.white },
+  avatarTextPeach: { color: c.white },
+  name: { fontFamily: 'PlusJakartaSans', fontSize: 14.5, fontWeight: '700', color: c.ink },
+  sub: { fontFamily: 'PlusJakartaSans', fontSize: 12.5, color: c.muted, marginTop: 2 },
   reqBtns: { flexDirection: 'row', gap: 6 },
   discoverBtns: { flexDirection: 'column', gap: 6, alignItems: 'flex-end' },
   sentTag: {
     fontFamily: 'PlusJakartaSans',
     fontSize: 11.5,
     fontWeight: '800',
-    color: C.teal700,
-    backgroundColor: C.teal100,
+    color: c.teal700,
+    backgroundColor: c.teal100,
     borderRadius: 999,
     paddingHorizontal: 10,
     paddingVertical: 5,

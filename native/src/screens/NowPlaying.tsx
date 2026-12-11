@@ -31,7 +31,8 @@ import {
 } from 'react-native';
 import type { ScreenProps } from '../lib/nav';
 import { stringsFor, type AppLanguage } from '../lib/strings';
-import { C, F, L, T } from '../lib/theme';
+import { C, F, L, T, makeT, makeL, type Palette} from '../lib/theme';
+import { usePalette } from '../lib/appTheme';
 import { Input, PillButton } from '../components/ui';
 import TilawahPlayer from '../components/TilawahPlayer';
 import {
@@ -94,6 +95,7 @@ function MushafPageView({
   page: MushafPage;
   playingAyah: number | null;
 }) {
+  const c = usePalette(); const t = makeT(c); const l = makeL(c); const styles = makeStyles(c);
   const segments: { surah: MushafSurahRef; ayahs: MushafAyah[] }[] = [];
   for (const a of page.ayahs) {
     const last = segments[segments.length - 1];
@@ -162,6 +164,7 @@ function MushafPageView({
 /* ------------------------------------------------------------------ */
 
 export default function NowPlayingScreen({ lang, goTo }: ScreenProps) {
+  const c = usePalette(); const t = makeT(c); const l = makeL(c); const styles = makeStyles(c);
   const shared = stringsFor(lang);
   const s = STRINGS[lang];
   const [audio, setAudio] = useState<QuranAudioState>(() => getQuranAudioState());
@@ -269,9 +272,9 @@ export default function NowPlayingScreen({ lang, goTo }: ScreenProps) {
     <ScrollView
       ref={scrollRef}
       style={styles.scroll}
-      contentContainerStyle={L.scroll}
+      contentContainerStyle={l.scroll}
     >
-      <Text style={T.title}>Tilawah</Text>
+      <Text style={t.title}>Tilawah</Text>
 
       {/* 1 — the SAME Tilawah player as the Quran Book and the
           ParaBook (Mihrab layout) — seek, transport, speed,
@@ -295,10 +298,10 @@ export default function NowPlayingScreen({ lang, goTo }: ScreenProps) {
       {/* 2 — mushaf page preview under the player, with
           "Open in the reader ›" into the full reader. */}
       {pageLoading ? (
-        <ActivityIndicator color={C.teal500} size="large" style={styles.loader} />
+        <ActivityIndicator color={c.teal500} size="large" style={styles.loader} />
       ) : pageError ? (
         <View style={styles.errorCard}>
-          <Text style={T.error}>{pageError}</Text>
+          <Text style={t.error}>{pageError}</Text>
           <PillButton
             label={shared.retry}
             variant="primary"
@@ -339,9 +342,9 @@ export default function NowPlayingScreen({ lang, goTo }: ScreenProps) {
           autoCorrect={false}
         />
         {surahLoading ? (
-          <ActivityIndicator color={C.teal500} size="large" style={styles.loader} />
+          <ActivityIndicator color={c.teal500} size="large" style={styles.loader} />
         ) : surahError ? (
-          <Text style={T.error}>{surahError}</Text>
+          <Text style={t.error}>{surahError}</Text>
         ) : (
           filteredSurahs.map((su) => {
             const playing = audio.playingSurah === su.number;
@@ -362,7 +365,7 @@ export default function NowPlayingScreen({ lang, goTo }: ScreenProps) {
                   <Text style={styles.surahSub}>{s.surahAyahs(su.numberOfAyahs)}</Text>
                 </View>
                 {starting ? (
-                  <ActivityIndicator color={C.teal500} size="small" />
+                  <ActivityIndicator color={c.teal500} size="small" />
                 ) : playing ? (
                   <Text style={styles.playingMark}>▶</Text>
                 ) : null}
@@ -371,20 +374,20 @@ export default function NowPlayingScreen({ lang, goTo }: ScreenProps) {
             );
           })
         )}
-        {startError ? <Text style={T.error}>{startError}</Text> : null}
+        {startError ? <Text style={t.error}>{startError}</Text> : null}
       </View>
     </ScrollView>
   );
 }
 
-const styles = StyleSheet.create({
-  scroll: { flex: 1, backgroundColor: C.ice },
+const makeStyles = (c: Palette) => StyleSheet.create({
+  scroll: { flex: 1, backgroundColor: c.ice },
   loader: { marginVertical: 40 },
   errorCard: {
-    backgroundColor: C.white,
+    backgroundColor: c.white,
     borderRadius: 20,
     borderWidth: 1,
-    borderColor: C.line,
+    borderColor: c.line,
     padding: 16,
     marginTop: 14,
   },
@@ -392,7 +395,7 @@ const styles = StyleSheet.create({
     fontFamily: F.sans,
     fontSize: 16.5,
     fontWeight: '800',
-    color: C.ink,
+    color: c.ink,
     marginTop: 20,
     marginBottom: 10,
   },
@@ -408,21 +411,21 @@ const styles = StyleSheet.create({
     fontFamily: F.sans,
     fontSize: 13,
     fontWeight: '800',
-    color: C.muted,
+    color: c.muted,
   },
   previewLink: {
     fontFamily: F.sans,
     fontSize: 14,
     fontWeight: '800',
-    color: C.teal700,
+    color: c.teal700,
   },
   mushaf: {
     backgroundColor: MUSHAF_BG,
     borderWidth: 2.5,
-    borderColor: C.teal900,
+    borderColor: c.teal900,
     borderRadius: 8,
     padding: 8,
-    shadowColor: C.teal950,
+    shadowColor: c.teal950,
     shadowOpacity: 0.16,
     shadowRadius: 14,
     shadowOffset: { width: 0, height: 6 },
@@ -430,7 +433,7 @@ const styles = StyleSheet.create({
   },
   mushafInner: {
     borderWidth: 1.5,
-    borderColor: C.teal700,
+    borderColor: c.teal700,
     borderRadius: 4,
     paddingHorizontal: 16,
     paddingVertical: 12,
@@ -442,20 +445,20 @@ const styles = StyleSheet.create({
     fontSize: 12.5,
     fontWeight: '800',
     letterSpacing: 4,
-    color: C.teal700,
+    color: c.teal700,
     textAlign: 'center',
     marginVertical: 10,
   },
   bandOuter: {
     borderWidth: 1,
-    borderColor: C.teal700,
+    borderColor: c.teal700,
     padding: 3,
     marginHorizontal: 6,
   },
   surahBand: {
     borderWidth: 2,
-    borderColor: C.teal900,
-    backgroundColor: C.teal100,
+    borderColor: c.teal900,
+    backgroundColor: c.teal100,
     paddingVertical: 8,
     paddingHorizontal: 10,
     alignItems: 'center',
@@ -464,7 +467,7 @@ const styles = StyleSheet.create({
     fontFamily: F.arabic,
     fontSize: 25,
     lineHeight: 38,
-    color: C.teal950,
+    color: c.teal950,
     textAlign: 'center',
   },
   bismillah: {
@@ -487,16 +490,16 @@ const styles = StyleSheet.create({
   marker: {
     fontFamily: F.arabic,
     fontSize: 14.5,
-    color: C.teal700,
-    backgroundColor: C.teal100,
+    color: c.teal700,
+    backgroundColor: c.teal100,
     borderRadius: 13,
   },
-  ayahPlaying: { color: C.teal500 },
+  ayahPlaying: { color: c.teal500 },
   mushafFoot: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     borderTopWidth: 1,
-    borderTopColor: C.line,
+    borderTopColor: c.line,
     borderStyle: 'dashed',
     marginTop: 10,
     paddingTop: 8,
@@ -506,34 +509,34 @@ const styles = StyleSheet.create({
     fontSize: 11.5,
     fontWeight: '800',
     letterSpacing: 1,
-    color: C.muted,
+    color: c.muted,
   },
   /* ---- "Start from" surah list ---- */
   startWrap: { marginTop: 4 },
   surahRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: C.white,
+    backgroundColor: c.white,
     borderWidth: 1,
-    borderColor: C.line,
+    borderColor: c.line,
     borderRadius: 16,
     padding: 12,
     marginBottom: 8,
   },
-  surahRowPlaying: { borderColor: C.teal700, backgroundColor: C.teal100 },
+  surahRowPlaying: { borderColor: c.teal700, backgroundColor: c.teal100 },
   surahNum: {
     width: 38,
     height: 38,
     borderRadius: 10,
-    backgroundColor: C.teal100,
+    backgroundColor: c.teal100,
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 12,
   },
-  surahNumText: { fontFamily: F.sans, fontSize: 15, fontWeight: '800', color: C.teal900 },
+  surahNumText: { fontFamily: F.sans, fontSize: 15, fontWeight: '800', color: c.teal900 },
   surahMeta: { flex: 1 },
-  surahName: { fontFamily: F.sans, fontSize: 16, fontWeight: '700', color: C.ink },
-  surahSub: { fontFamily: F.sans, fontSize: 12, color: C.muted, marginTop: 2 },
-  surahArabic: { fontFamily: F.arabic, fontSize: 20, color: C.teal900 },
-  playingMark: { fontSize: 13, color: C.teal700, marginRight: 8 },
+  surahName: { fontFamily: F.sans, fontSize: 16, fontWeight: '700', color: c.ink },
+  surahSub: { fontFamily: F.sans, fontSize: 12, color: c.muted, marginTop: 2 },
+  surahArabic: { fontFamily: F.arabic, fontSize: 20, color: c.teal900 },
+  playingMark: { fontSize: 13, color: c.teal700, marginRight: 8 },
 });

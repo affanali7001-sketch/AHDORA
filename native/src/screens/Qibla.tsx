@@ -30,7 +30,8 @@ import * as Location from 'expo-location';
 import { Magnetometer } from 'expo-sensors';
 import type { ScreenProps } from '../lib/nav';
 import type { AppLanguage } from '../lib/strings';
-import { C, F, L, S, T } from '../lib/theme';
+import { C, F, L, S, T, makeT, makeL, type Palette} from '../lib/theme';
+import { usePalette } from '../lib/appTheme';
 import { Card, Field, Input, PillButton } from '../components/ui';
 import { loadProfileWithCompletion } from '../lib/apiCore';
 import {
@@ -208,6 +209,7 @@ function formatKm(km: number): string {
 }
 
 export default function QiblaScreen({ lang, user }: ScreenProps) {
+  const c = usePalette(); const t = makeT(c); const l = makeL(c); const styles = makeStyles(c);
   const s = STRINGS[lang];
   const [locationState, setLocationState] = useState<LocationState>('loading');
   const [canAskAgain, setCanAskAgain] = useState(true);
@@ -365,23 +367,23 @@ export default function QiblaScreen({ lang, user }: ScreenProps) {
   ];
 
   return (
-    <ScrollView contentContainerStyle={L.scroll} showsVerticalScrollIndicator={false}>
-      <Text style={T.title}>{s.title}</Text>
-      <Text style={[T.sub, { marginBottom: 14 }]}>{s.subtitle}</Text>
+    <ScrollView contentContainerStyle={l.scroll} showsVerticalScrollIndicator={false}>
+      <Text style={t.title}>{s.title}</Text>
+      <Text style={[t.sub, { marginBottom: 14 }]}>{s.subtitle}</Text>
 
       {prayerCity ? <Text style={styles.cityLine}>{s.prayerCity(prayerCity)}</Text> : null}
 
       {locationState === 'loading' ? (
         <Card>
-          <ActivityIndicator color={C.teal} />
-          <Text style={[T.note, { marginTop: 10 }]}>{s.locating}</Text>
+          <ActivityIndicator color={c.teal} />
+          <Text style={[t.note, { marginTop: 10 }]}>{s.locating}</Text>
         </Card>
       ) : null}
 
       {locationState === 'denied' || locationState === 'failed' ? (
         <Card>
-          <Text style={T.cardTitle}>{s.permissionTitle}</Text>
-          <Text style={[T.cardBody, { marginTop: 6 }]}>
+          <Text style={t.cardTitle}>{s.permissionTitle}</Text>
+          <Text style={[t.cardBody, { marginTop: 6 }]}>
             {locationState === 'failed' ? s.locationFailed : s.permissionBody}
           </Text>
           <View style={{ marginTop: 14 }}>
@@ -405,8 +407,8 @@ export default function QiblaScreen({ lang, user }: ScreenProps) {
 
       {sensorState === 'unavailable' ? (
         <Card>
-          <Text style={T.cardTitle}>{s.noSensorTitle}</Text>
-          <Text style={[T.cardBody, { marginTop: 6 }]}>{s.noSensorBody}</Text>
+          <Text style={t.cardTitle}>{s.noSensorTitle}</Text>
+          <Text style={[t.cardBody, { marginTop: 6 }]}>{s.noSensorBody}</Text>
         </Card>
       ) : null}
 
@@ -426,8 +428,8 @@ export default function QiblaScreen({ lang, user }: ScreenProps) {
                 cx={DIAL_C}
                 cy={DIAL_C}
                 r={DIAL_R + 10}
-                fill={C.white}
-                stroke={C.line}
+                fill={c.white}
+                stroke={c.line}
                 strokeWidth={1.5}
               />
               <G
@@ -445,7 +447,7 @@ export default function QiblaScreen({ lang, user }: ScreenProps) {
                       y1={DIAL_C - r1 * Math.cos(rad)}
                       x2={DIAL_C + DIAL_R * Math.sin(rad)}
                       y2={DIAL_C - DIAL_R * Math.cos(rad)}
-                      stroke={major ? C.teal700 : C.muted}
+                      stroke={major ? c.teal700 : c.muted}
                       strokeWidth={major ? 2.5 : 1.2}
                     />
                   );
@@ -459,7 +461,7 @@ export default function QiblaScreen({ lang, user }: ScreenProps) {
                       y={DIAL_C - (DIAL_R - 32) * Math.cos(rad) + 6}
                       fontSize={18}
                       fontWeight="800"
-                      fill={label === 'N' ? C.red : C.teal900}
+                      fill={label === 'N' ? c.red : c.teal900}
                       textAnchor="middle"
                     >
                       {label}
@@ -472,27 +474,27 @@ export default function QiblaScreen({ lang, user }: ScreenProps) {
                   y1={DIAL_C}
                   x2={DIAL_C + (DIAL_R - 4) * Math.sin((info.bearing * Math.PI) / 180)}
                   y2={DIAL_C - (DIAL_R - 4) * Math.cos((info.bearing * Math.PI) / 180)}
-                  stroke={C.peachMid}
+                  stroke={c.peachMid}
                   strokeWidth={3}
                 />
                 <Circle
                   cx={DIAL_C + (DIAL_R - 14) * Math.sin((info.bearing * Math.PI) / 180)}
                   cy={DIAL_C - (DIAL_R - 14) * Math.cos((info.bearing * Math.PI) / 180)}
                   r={11}
-                  fill={C.peachMid}
+                  fill={c.peachMid}
                 />
                 <SvgText
                   x={DIAL_C + (DIAL_R - 14) * Math.sin((info.bearing * Math.PI) / 180)}
                   y={DIAL_C - (DIAL_R - 14) * Math.cos((info.bearing * Math.PI) / 180) + 4}
                   fontSize={11}
                   fontWeight="800"
-                  fill={C.peachText}
+                  fill={c.peachText}
                   textAnchor="middle"
                 >
                   Q
                 </SvgText>
               </G>
-              <Circle cx={DIAL_C} cy={DIAL_C} r={4} fill={C.teal900} />
+              <Circle cx={DIAL_C} cy={DIAL_C} r={4} fill={c.teal900} />
             </Svg>
             <View style={styles.dialCentre} pointerEvents="none">
               <Text style={styles.bearingBig}>
@@ -529,7 +531,7 @@ export default function QiblaScreen({ lang, user }: ScreenProps) {
                   : `${heading.toFixed(0)}° ${compassPoint(heading)}`}
               </Text>
             </View>
-            <Text style={[T.note, { textAlign: 'left', marginTop: 12 }]}>
+            <Text style={[t.note, { textAlign: 'left', marginTop: 12 }]}>
               {coordSource === 'gps' ? s.sourceGps : s.sourceManual}
               {' · '}
               {s.sourceCoords(coords!.latitude, coords!.longitude)}
@@ -537,8 +539,8 @@ export default function QiblaScreen({ lang, user }: ScreenProps) {
             </Text>
           </Card>
 
-          <Text style={T.note}>{s.holdFlat}</Text>
-          <Text style={T.note}>{s.magneticNote}</Text>
+          <Text style={t.note}>{s.holdFlat}</Text>
+          <Text style={t.note}>{s.magneticNote}</Text>
 
           {gpsCoords ? (
             <View style={{ marginTop: 12 }}>
@@ -554,8 +556,8 @@ export default function QiblaScreen({ lang, user }: ScreenProps) {
         </View>
       ) : (
         <Card>
-          <Text style={T.cardTitle}>{s.noLocationTitle}</Text>
-          <Text style={[T.cardBody, { marginTop: 6 }]}>{s.noLocationBody}</Text>
+          <Text style={t.cardTitle}>{s.noLocationTitle}</Text>
+          <Text style={[t.cardBody, { marginTop: 6 }]}>{s.noLocationBody}</Text>
         </Card>
       )}
 
@@ -563,7 +565,7 @@ export default function QiblaScreen({ lang, user }: ScreenProps) {
           the only path when location permission is denied. Fields
           start blank: no coordinates are stored for the prayer city. */}
       <Field label={s.manualTitle}>
-        <Text style={[T.cardBody, { marginBottom: 10 }]}>{s.manualBody}</Text>
+        <Text style={[t.cardBody, { marginBottom: 10 }]}>{s.manualBody}</Text>
         <Input
           value={latText}
           onChangeText={setLatText}
@@ -578,7 +580,7 @@ export default function QiblaScreen({ lang, user }: ScreenProps) {
           keyboardType="numbers-and-punctuation"
           accessibilityLabel={s.longitude}
         />
-        {manualError ? <Text style={T.error}>{manualError}</Text> : null}
+        {manualError ? <Text style={t.error}>{manualError}</Text> : null}
         <View style={{ marginTop: 10 }}>
           <PillButton
             label={s.applyCoords}
@@ -592,12 +594,12 @@ export default function QiblaScreen({ lang, user }: ScreenProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (c: Palette) => StyleSheet.create({
   cityLine: {
     fontFamily: F.sans,
     fontSize: 13,
     fontWeight: '700',
-    color: C.teal700,
+    color: c.teal700,
     marginBottom: 12,
   },
   dialWrap: {
@@ -612,14 +614,14 @@ const styles = StyleSheet.create({
   },
   topMarker: {
     fontSize: 16,
-    color: C.teal900,
+    color: c.teal900,
     marginBottom: 0,
   },
   topLabel: {
     fontFamily: F.sans,
     fontSize: 11,
     fontWeight: '800',
-    color: C.muted,
+    color: c.muted,
     marginBottom: 4,
   },
   dialCentre: {
@@ -633,26 +635,26 @@ const styles = StyleSheet.create({
     fontFamily: F.sans,
     fontSize: 34,
     fontWeight: '800',
-    color: C.teal900,
+    color: c.teal900,
     lineHeight: 38,
   },
   bearingPoint: {
     fontFamily: F.sans,
     fontSize: 13,
     fontWeight: '800',
-    color: C.muted,
+    color: c.muted,
   },
   qiblaLabel: {
     fontFamily: F.sans,
     fontSize: 12,
     fontWeight: '700',
-    color: C.peachInk,
+    color: c.peachInk,
     marginTop: 2,
   },
   turnBanner: {
-    backgroundColor: C.white,
+    backgroundColor: c.white,
     borderWidth: 1,
-    borderColor: C.line,
+    borderColor: c.line,
     borderRadius: S.radius,
     paddingVertical: 13,
     paddingHorizontal: 16,
@@ -660,36 +662,36 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   turnBannerOn: {
-    backgroundColor: C.peach,
-    borderColor: C.peachMid,
+    backgroundColor: c.peach,
+    borderColor: c.peachMid,
   },
   turnText: {
     fontFamily: F.sans,
     fontSize: 15,
     fontWeight: '800',
-    color: C.ink,
+    color: c.ink,
     textAlign: 'center',
   },
-  turnTextOn: { color: C.peachText },
+  turnTextOn: { color: c.peachText },
   statRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingVertical: 10,
     borderBottomWidth: 1,
-    borderBottomColor: C.line,
+    borderBottomColor: c.line,
   },
   statRowLast: { borderBottomWidth: 0 },
   statLabel: {
     fontFamily: F.sans,
     fontSize: 14,
     fontWeight: '700',
-    color: C.muted,
+    color: c.muted,
   },
   statValue: {
     fontFamily: F.sans,
     fontSize: 15,
     fontWeight: '800',
-    color: C.ink,
+    color: c.ink,
   },
 });

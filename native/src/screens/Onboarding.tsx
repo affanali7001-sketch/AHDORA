@@ -21,12 +21,15 @@ import {
   Text,
   View,
 } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { ScreenProps } from '../lib/nav';
 import { stringsFor } from '../lib/strings';
-import { C, F, L, T } from '../lib/theme';
+import { C, F, L, T, makeT, makeL, type Palette} from '../lib/theme';
+import { usePalette } from '../lib/appTheme';
 import { Card, Chip, Field, Input, PillButton, ProgressBar } from '../components/ui';
 import TimePickerField from '../components/TimePickerField';
 import TutorialVideo from '../components/TutorialVideo';
+import VoiceQuestion from '../components/VoiceQuestion';
 import { HOW_TO_USE_VIDEO_URL, SIGNUP_VIDEO_URL } from '../lib/videos';
 import { PRAYER_METHODS } from '../lib/prayerMethods';
 import {
@@ -68,6 +71,7 @@ const PRAYER_PLACEHOLDERS: Record<PrayerName, string> = {
 };
 
 export default function OnboardingScreen({ lang, user, onOnboardingDone, freshOnboarding }: ScreenProps) {
+  const c = usePalette(); const t = makeT(c); const l = makeL(c); const styles = makeStyles(c);
   const s = stringsFor(lang);
   // After a fresh signup the details form is where people get stuck —
   // show a one-time popup pointing to the (Hinglish) how-to video.
@@ -112,6 +116,22 @@ export default function OnboardingScreen({ lang, user, onOnboardingDone, freshOn
   const [error, setError] = useState('');
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [done, setDone] = useState(false);
+  // PDF onboarding: optional multi-select priorities (Quran, Salah,
+  // Study/Focus, Habits). Stored per-user on device; never blocks
+  // onboarding and can be changed later. Skip/Back already exist.
+  const [priorities, setPriorities] = useState<string[]>([]);
+  useEffect(() => {
+    AsyncStorage.getItem(`priorities:${user?.id ?? 'anon'}`)
+      .then((raw) => { try { const v = raw ? JSON.parse(raw) : []; if (Array.isArray(v)) setPriorities(v); } catch { /* keep empty */ } })
+      .catch(() => undefined);
+  }, [user?.id]);
+  const togglePriority = (id: string) => {
+    setPriorities((prev) => {
+      const next = prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id];
+      void AsyncStorage.setItem(`priorities:${user?.id ?? 'anon'}`, JSON.stringify(next)).catch(() => undefined);
+      return next;
+    });
+  };
 
   useEffect(() => {
     let active = true;
@@ -301,14 +321,14 @@ export default function OnboardingScreen({ lang, user, onOnboardingDone, freshOn
   if (loading) {
     return (
       <View style={styles.center}>
-        <ActivityIndicator size="large" color={C.teal700} />
-        <Text style={[T.note, { marginTop: 12 }]}>{s.loading}</Text>
+        <ActivityIndicator size="large" color={c.teal700} />
+        <Text style={[t.note, { marginTop: 12 }]}>{s.loading}</Text>
       </View>
     );
   }
 
   const fieldError = (key: string) =>
-    fieldErrors[key] ? <Text style={T.error}>{fieldErrors[key]}</Text> : null;
+    fieldErrors[key] ? <Text style={t.error}>{fieldErrors[key]}</Text> : null;
 
   const semesterLabel =
     SEMESTERS.find((o) => o.value === form.semester)?.label ??
@@ -347,7 +367,7 @@ export default function OnboardingScreen({ lang, user, onOnboardingDone, freshOn
   ].join('\n');
 
   return (
-    <ScrollView contentContainerStyle={L.scrollNoNav} showsVerticalScrollIndicator={false}>
+    <ScrollView contentContainerStyle={l.scrollNoNav} showsVerticalScrollIndicator={false}>
       <View style={styles.headRow}>
         <Text style={styles.headTitle}>{s.obTitle}</Text>
         <Chip
@@ -361,6 +381,7 @@ export default function OnboardingScreen({ lang, user, onOnboardingDone, freshOn
 
       <Text style={styles.stepTitle}>{titles[step][0]}</Text>
       <Text style={styles.stepSub}>{titles[step][1]}</Text>
+      <VoiceQuestion lang={lang} question={titles[step][0]} onConfirmNext={next} />
 
       {step === 0 && (
         <View>
@@ -391,6 +412,17 @@ export default function OnboardingScreen({ lang, user, onOnboardingDone, freshOn
             />
           </Field>
           {fieldError('state')}
+          <Text style={styles.optionLabel}>
+            {lang === 'hi' ? 'Tumhari priorities (optional, kai chun sakte ho)' : 'Your priorities (optional, pick many)'}
+          </Text>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+            {([['quran', 'Quran'], ['salah', 'Salah'], ['study', 'Study / Focus'], ['habits', 'Habits']] as const).map(([id, label]) => (
+              <Chip key={id} label={label} selected={priorities.includes(id)} onPress={() => togglePriority(id)} />
+            ))}
+          </View>
+          <Text style={t.note}>
+            {lang === 'hi' ? 'Ye baad me bhi badal sakte ho. Permission tabhi mangi jayegi jab zarurat hogi, pehle wajah batayi jayegi.' : 'You can change this later. Permissions are asked only when needed, with the reason explained first.'}
+          </Text>
         </View>
       )}
 
@@ -551,7 +583,7 @@ export default function OnboardingScreen({ lang, user, onOnboardingDone, freshOn
             />
           </Field>
           {fieldError('prayer:Tahajjud')}
-          <Text style={[T.note, { textAlign: 'left', marginTop: 2 }]}>{s.obTahajjudNote}</Text>
+          <Text style={[t.note, { textAlign: 'left', marginTop: 2 }]}>{s.obTahajjudNote}</Text>
         </View>
       )}
 
@@ -583,11 +615,11 @@ export default function OnboardingScreen({ lang, user, onOnboardingDone, freshOn
           <Card style={{ marginBottom: 0 }}>
             <Text style={styles.reviewText}>{reviewLines}</Text>
           </Card>
-          {done ? <Text style={[T.note, { color: C.teal500 }]}>{s.obSaved}</Text> : null}
+          {done ? <Text style={[t.note, { color: c.teal500 }]}>{s.obSaved}</Text> : null}
         </View>
       )}
 
-      {error ? <Text style={T.error}>{error}</Text> : null}
+      {error ? <Text style={t.error}>{error}</Text> : null}
 
       <View style={styles.footerRow}>
         {step > 0 ? (
@@ -718,6 +750,7 @@ function OptionRow({
   selected: boolean;
   onPress: () => void;
 }) {
+  const c = usePalette(); const t = makeT(c); const l = makeL(c); const styles = makeStyles(c);
   return (
     <Pressable
       onPress={onPress}
@@ -737,8 +770,8 @@ function OptionRow({
   );
 }
 
-const styles = StyleSheet.create({
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: C.ice },
+const makeStyles = (c: Palette) => StyleSheet.create({
+  center: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: c.ice },
   headRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -749,7 +782,7 @@ const styles = StyleSheet.create({
     fontFamily: F.sans,
     fontSize: 19,
     fontWeight: '800',
-    color: C.ink,
+    color: c.ink,
     letterSpacing: -0.2,
     flex: 1,
   },
@@ -757,14 +790,14 @@ const styles = StyleSheet.create({
     fontFamily: F.sans,
     fontSize: 17,
     fontWeight: '800',
-    color: C.ink,
+    color: c.ink,
     marginTop: 14,
     marginBottom: 2,
   },
   stepSub: {
     fontFamily: F.sans,
     fontSize: 14,
-    color: C.muted,
+    color: c.muted,
     lineHeight: 22,
     marginBottom: 6,
   },
@@ -772,7 +805,7 @@ const styles = StyleSheet.create({
     fontFamily: F.sans,
     fontSize: 12.5,
     fontWeight: '700',
-    color: C.teal700,
+    color: c.teal700,
     marginBottom: 6,
     marginLeft: 4,
     marginTop: 14,
@@ -782,33 +815,33 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    backgroundColor: C.white,
+    backgroundColor: c.white,
     borderWidth: 1,
-    borderColor: C.line,
+    borderColor: c.line,
     borderRadius: 16,
     paddingHorizontal: 14,
     paddingVertical: 13,
     marginBottom: 8,
   },
-  optionRowOn: { borderColor: C.teal700, backgroundColor: C.teal100 },
+  optionRowOn: { borderColor: c.teal700, backgroundColor: c.teal100 },
   pressed: { transform: [{ scale: 0.97 }] },
   radio: {
     width: 20,
     height: 20,
     borderRadius: 10,
     borderWidth: 2,
-    borderColor: C.muted,
+    borderColor: c.muted,
     alignItems: 'center',
     justifyContent: 'center',
     flexShrink: 0,
   },
-  radioOn: { borderColor: C.teal700 },
-  radioDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: C.teal700 },
-  optionRowText: { fontFamily: F.sans, fontSize: 14, fontWeight: '700', color: C.ink, flex: 1 },
+  radioOn: { borderColor: c.teal700 },
+  radioDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: c.teal700 },
+  optionRowText: { fontFamily: F.sans, fontSize: 14, fontWeight: '700', color: c.ink, flex: 1 },
   reviewText: {
     fontFamily: F.sans,
     fontSize: 14,
-    color: C.ink,
+    color: c.ink,
     lineHeight: 27, // 14 * 1.9, preview .card p line-height
   },
   footerRow: { flexDirection: 'row', gap: 10, marginTop: 22 },
@@ -821,7 +854,7 @@ const styles = StyleSheet.create({
   },
   modalCard: {
     width: '100%',
-    backgroundColor: C.white,
+    backgroundColor: c.white,
     borderRadius: 24,
     padding: 20,
     maxHeight: '88%',
@@ -830,13 +863,13 @@ const styles = StyleSheet.create({
     fontFamily: F.sans,
     fontSize: 18,
     fontWeight: '800',
-    color: C.ink,
+    color: c.ink,
     marginBottom: 6,
   },
   modalBody: {
     fontFamily: F.sans,
     fontSize: 14,
-    color: C.muted,
+    color: c.muted,
     lineHeight: 22,
     marginBottom: 16,
   },

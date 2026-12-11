@@ -28,7 +28,8 @@ import {
 } from 'react-native';
 import type { ScreenProps } from '../lib/nav';
 import { stringsFor } from '../lib/strings';
-import { C, F, L, T } from '../lib/theme';
+import { C, F, L, T, makeT, makeL, type Palette} from '../lib/theme';
+import { usePalette } from '../lib/appTheme';
 import { EmptyState } from '../components/ui';
 import { fetchDuas, type Dua } from '../lib/apiWorship';
 
@@ -45,6 +46,7 @@ function matchesQuery(dua: Dua, query: string): boolean {
 }
 
 export default function DuasScreen({ lang }: ScreenProps) {
+  const c = usePalette(); const t = makeT(c); const l = makeL(c); const styles = makeStyles(c);
   const s = stringsFor(lang);
   const [duas, setDuas] = useState<Dua[] | null>(null);
   const [topics, setTopics] = useState<Topic[]>([]);
@@ -92,15 +94,15 @@ export default function DuasScreen({ lang }: ScreenProps) {
     lang === 'hi' ? 'Dua dhoondho… (jaise: neend, shukr)' : 'Search duas… (e.g. sleep, gratitude)';
 
   return (
-    <ScrollView style={styles.scroll} contentContainerStyle={L.scroll}>
-      <Text style={T.title}>{s.duaTitle}</Text>
-      <Text style={T.sub}>{s.duaSub}</Text>
+    <ScrollView style={styles.scroll} contentContainerStyle={l.scroll}>
+      <Text style={t.title}>{s.duaTitle}</Text>
+      <Text style={t.sub}>{s.duaSub}</Text>
 
       {loading ? (
-        <ActivityIndicator color={C.teal500} size="large" style={styles.loader} />
+        <ActivityIndicator color={c.teal500} size="large" style={styles.loader} />
       ) : error ? (
         <View style={styles.errorCard}>
-          <Text style={T.error}>{error}</Text>
+          <Text style={t.error}>{error}</Text>
           <Pressable
             onPress={() => void load()}
             style={styles.retryBtn}
@@ -124,7 +126,7 @@ export default function DuasScreen({ lang }: ScreenProps) {
             value={query}
             onChangeText={setQuery}
             placeholder={searchPlaceholder}
-            placeholderTextColor={C.muted}
+            placeholderTextColor={c.muted}
             style={styles.search}
             returnKeyType="search"
             clearButtonMode="while-editing"
@@ -212,61 +214,61 @@ export default function DuasScreen({ lang }: ScreenProps) {
   );
 }
 
-const styles = StyleSheet.create({
-  scroll: { flex: 1, backgroundColor: C.ice },
+const makeStyles = (c: Palette) => StyleSheet.create({
+  scroll: { flex: 1, backgroundColor: c.ice },
   loader: { marginVertical: 40 },
   errorCard: {
-    backgroundColor: C.white,
+    backgroundColor: c.white,
     borderRadius: 20,
     borderWidth: 1,
-    borderColor: C.line,
+    borderColor: c.line,
     padding: 18,
     marginTop: 16,
     alignItems: 'center',
   },
   retryBtn: {
-    backgroundColor: C.teal700,
+    backgroundColor: c.teal700,
     borderRadius: 999,
     paddingHorizontal: 22,
     paddingVertical: 12,
     marginTop: 12,
   },
-  retryText: { fontFamily: F.sans, color: C.white, fontSize: 15, fontWeight: '800' },
+  retryText: { fontFamily: F.sans, color: c.white, fontSize: 15, fontWeight: '800' },
   search: {
-    backgroundColor: C.white,
+    backgroundColor: c.white,
     borderRadius: 999,
     borderWidth: 1,
-    borderColor: C.line,
+    borderColor: c.line,
     paddingHorizontal: 16,
     paddingVertical: 11,
     marginTop: 14,
     fontFamily: F.sans,
     fontSize: 14.5,
-    color: C.ink,
+    color: c.ink,
   },
   chips: { marginTop: 12, marginHorizontal: -18, paddingHorizontal: 18 },
   chipsContent: { gap: 8, paddingRight: 16 },
   chip: {
-    backgroundColor: C.white,
+    backgroundColor: c.white,
     borderRadius: 999,
     borderWidth: 1,
-    borderColor: C.line,
+    borderColor: c.line,
     paddingHorizontal: 14,
     paddingVertical: 8,
   },
-  chipActive: { backgroundColor: C.teal700, borderColor: C.teal700 },
+  chipActive: { backgroundColor: c.teal700, borderColor: c.teal700 },
   chipText: {
     fontFamily: F.sans,
     fontSize: 13.5,
     fontWeight: '700',
-    color: C.teal700,
+    color: c.teal700,
   },
-  chipTextActive: { color: C.white },
+  chipTextActive: { color: c.white },
   card: {
-    backgroundColor: C.white,
+    backgroundColor: c.white,
     borderRadius: 20,
     borderWidth: 1,
-    borderColor: C.line,
+    borderColor: c.line,
     padding: 16,
     marginTop: 12,
   },
@@ -281,10 +283,10 @@ const styles = StyleSheet.create({
     fontFamily: F.sans,
     fontSize: 14.5,
     fontWeight: '800',
-    color: C.ink,
+    color: c.ink,
   },
   refTag: {
-    backgroundColor: C.teal100,
+    backgroundColor: c.teal100,
     borderRadius: 999,
     paddingHorizontal: 9,
     paddingVertical: 4,
@@ -294,13 +296,13 @@ const styles = StyleSheet.create({
     fontFamily: F.sans,
     fontSize: 11,
     fontWeight: '800',
-    color: C.teal900,
+    color: c.teal900,
   },
   arabic: {
     fontFamily: F.arabic,
     fontSize: 21,
     lineHeight: 42,
-    color: C.teal900,
+    color: c.teal900,
     textAlign: 'right',
     marginTop: 12,
     marginBottom: 6,
@@ -309,7 +311,7 @@ const styles = StyleSheet.create({
     fontFamily: F.sans,
     fontSize: 13.5,
     lineHeight: 21,
-    color: C.muted,
+    color: c.muted,
     fontStyle: 'italic',
     marginBottom: 6,
   },
@@ -317,13 +319,13 @@ const styles = StyleSheet.create({
     fontFamily: F.sans,
     fontSize: 14,
     lineHeight: 22,
-    color: C.teal700,
+    color: c.teal700,
   },
   quranRef: {
     fontFamily: F.sans,
     fontSize: 14,
     fontWeight: '700',
-    color: C.teal700,
+    color: c.teal700,
     marginTop: 12,
     marginBottom: 6,
   },

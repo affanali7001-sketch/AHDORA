@@ -38,12 +38,14 @@ import {
   skipNotificationsAfterAuth,
 } from '../lib/notificationPrompt';
 import { stringsFor } from '../lib/strings';
-import { C, F, L, T } from '../lib/theme';
+import { C, F, L, T, makeT, makeL, type Palette} from '../lib/theme';
+import { usePalette } from '../lib/appTheme';
 import { Card, Field, Input, PillButton, SegmentedControl } from '../components/ui';
 
 type Mode = 'login' | 'reset';
 
 export default function LoginScreen({ lang, goTo, onLoginSuccess }: ScreenProps) {
+  const c = usePalette(); const t = makeT(c); const l = makeL(c); const styles = makeStyles(c);
   const s = stringsFor(lang);
   const [mode, setMode] = useState<Mode>('login');
   const [email, setEmail] = useState('');
@@ -177,7 +179,7 @@ export default function LoginScreen({ lang, goTo, onLoginSuccess }: ScreenProps)
     >
     <ScrollView
       ref={scrollRef}
-      contentContainerStyle={L.scrollNoNav}
+      contentContainerStyle={l.scrollNoNav}
       showsVerticalScrollIndicator={false}
       keyboardShouldPersistTaps="handled"
     >
@@ -190,8 +192,8 @@ export default function LoginScreen({ lang, goTo, onLoginSuccess }: ScreenProps)
 
       {showNotifPrompt && pendingUser ? (
         <Card>
-          <Text style={T.cardTitle}>{s.notifPromptT}</Text>
-          <Text style={[T.cardBody, { marginTop: 6 }]}>{s.notifPromptB}</Text>
+          <Text style={t.cardTitle}>{s.notifPromptT}</Text>
+          <Text style={[t.cardBody, { marginTop: 6 }]}>{s.notifPromptB}</Text>
           <View style={{ marginTop: 14 }}>
             <PillButton
               label={s.notifPromptAllow}
@@ -213,8 +215,8 @@ export default function LoginScreen({ lang, goTo, onLoginSuccess }: ScreenProps)
         </Card>
       ) : showNotifBlocked && pendingUser ? (
         <Card>
-          <Text style={T.cardTitle}>{s.notifBlockedT}</Text>
-          <Text style={[T.cardBody, { marginTop: 6 }]}>{s.notifBlockedB}</Text>
+          <Text style={t.cardTitle}>{s.notifBlockedT}</Text>
+          <Text style={[t.cardBody, { marginTop: 6 }]}>{s.notifBlockedB}</Text>
           <View style={{ marginTop: 14 }}>
             <PillButton
               label={s.notifBlockedOpen}
@@ -259,14 +261,14 @@ export default function LoginScreen({ lang, goTo, onLoginSuccess }: ScreenProps)
               editable={!busy}
             />
           </Field>
-          <Text style={T.label}>{s.password}</Text>
+          <Text style={t.label}>{s.password}</Text>
           <View style={styles.passwordRow}>
             <TextInput
               style={styles.passwordInput}
               value={password}
               onChangeText={setPassword}
               placeholder="••••••••"
-              placeholderTextColor={C.muted}
+              placeholderTextColor={c.muted}
               secureTextEntry={!showPassword}
               autoCapitalize="none"
               autoCorrect={false}
@@ -280,7 +282,7 @@ export default function LoginScreen({ lang, goTo, onLoginSuccess }: ScreenProps)
             </Pressable>
           </View>
 
-          {error ? <Text style={T.error}>{error}</Text> : null}
+          {error ? <Text style={t.error}>{error}</Text> : null}
 
           <View style={{ marginTop: 20 }}>
             <PillButton
@@ -291,7 +293,7 @@ export default function LoginScreen({ lang, goTo, onLoginSuccess }: ScreenProps)
               block
             />
           </View>
-          {busy ? <Text style={T.note}>{s.loggingIn}</Text> : null}
+          {busy ? <Text style={t.note}>{s.loggingIn}</Text> : null}
 
           <Pressable
             onPress={() => {
@@ -324,7 +326,7 @@ export default function LoginScreen({ lang, goTo, onLoginSuccess }: ScreenProps)
             />
           </Field>
 
-          {error ? <Text style={T.error}>{error}</Text> : null}
+          {error ? <Text style={t.error}>{error}</Text> : null}
           {resetSent ? (
             <Card style={styles.noteCard}>
               <Text style={styles.noteText}>{resetSent}</Text>
@@ -340,7 +342,7 @@ export default function LoginScreen({ lang, goTo, onLoginSuccess }: ScreenProps)
               block
             />
           </View>
-          {busy ? <Text style={T.note}>{s.resetSending}</Text> : null}
+          {busy ? <Text style={t.note}>{s.resetSending}</Text> : null}
 
           <Pressable
             onPress={() => {
@@ -360,11 +362,11 @@ export default function LoginScreen({ lang, goTo, onLoginSuccess }: ScreenProps)
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (c: Palette) => StyleSheet.create({
   arabic: {
     fontFamily: F.arabic,
     fontSize: 23,
-    color: C.teal700,
+    color: c.teal700,
     marginTop: 4,
     marginBottom: 2,
   },
@@ -372,21 +374,21 @@ const styles = StyleSheet.create({
     fontFamily: F.sans,
     fontSize: 27,
     fontWeight: '800',
-    color: C.ink,
+    color: c.ink,
     letterSpacing: -0.5,
   },
   welcome: {
     fontFamily: F.sans,
     fontSize: 21,
     fontWeight: '800',
-    color: C.ink,
+    color: c.ink,
     marginTop: 10,
     marginBottom: 4,
   },
   sub: {
     fontFamily: F.sans,
     fontSize: 14,
-    color: C.muted,
+    color: c.muted,
     lineHeight: 22,
   },
   forgotWrap: { alignItems: 'center', marginTop: 16, marginBottom: 4 },
@@ -394,26 +396,26 @@ const styles = StyleSheet.create({
     fontFamily: F.sans,
     fontSize: 14,
     fontWeight: '800',
-    color: C.teal700,
+    color: c.teal700,
     padding: 10,
   },
-  noteCard: { backgroundColor: C.peach, borderColor: C.peach, marginBottom: 0 },
+  noteCard: { backgroundColor: c.peach, borderColor: c.peach, marginBottom: 0 },
   noteText: {
     fontFamily: F.sans,
     fontSize: 13,
     lineHeight: 21,
-    color: C.peachInk,
+    color: c.peachInk,
   },
   passwordRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: C.white,
+    backgroundColor: c.white,
     borderWidth: 1,
-    borderColor: C.line,
+    borderColor: c.line,
     borderRadius: 14,
     paddingHorizontal: 14,
     marginBottom: 8,
   },
-  passwordInput: { flex: 1, paddingVertical: 12, fontSize: 15, color: C.ink },
-  showToggle: { color: C.teal, fontWeight: '700', fontSize: 14, marginLeft: 8 },
+  passwordInput: { flex: 1, paddingVertical: 12, fontSize: 15, color: c.ink },
+  showToggle: { color: c.teal, fontWeight: '700', fontSize: 14, marginLeft: 8 },
 });

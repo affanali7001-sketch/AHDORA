@@ -11,7 +11,8 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { ScreenProps } from '../lib/nav';
 import { stringsFor } from '../lib/strings';
-import { C, F, L, T } from '../lib/theme';
+import { C, F, L, T, makeT, makeL, type Palette} from '../lib/theme';
+import { usePalette } from '../lib/appTheme';
 import { Card } from '../components/ui';
 import {
   fetchSalahCalendar,
@@ -33,6 +34,7 @@ function dayStatus(record: PrayerRecord | undefined): 'all' | 'some' | 'missed' 
 }
 
 export default function SalahCalendarScreen({ lang }: ScreenProps) {
+  const c = usePalette(); const t = makeT(c); const l = makeL(c); const styles = makeStyles(c);
   const s = stringsFor(lang);
   const today = todayKey();
   const now = new Date();
@@ -92,12 +94,12 @@ export default function SalahCalendarScreen({ lang }: ScreenProps) {
     .replace('{qaza}', String(counts.qazaPending));
 
   return (
-    <ScrollView contentContainerStyle={L.scroll} showsVerticalScrollIndicator={false}>
-      <Text style={T.title}>{s.calTitle}</Text>
-      <Text style={[T.sub, { marginBottom: 14 }]}>{monthTitle}</Text>
+    <ScrollView contentContainerStyle={l.scroll} showsVerticalScrollIndicator={false}>
+      <Text style={t.title}>{s.calTitle}</Text>
+      <Text style={[t.sub, { marginBottom: 14 }]}>{monthTitle}</Text>
 
       {loading ? (
-        <ActivityIndicator color={C.teal} style={{ marginVertical: 24 }} />
+        <ActivityIndicator color={c.teal} style={{ marginVertical: 24 }} />
       ) : (
         <View>
           <View style={styles.weekRow}>
@@ -132,10 +134,10 @@ export default function SalahCalendarScreen({ lang }: ScreenProps) {
                         styles.dot,
                         {
                           backgroundColor: isToday
-                            ? C.white
+                            ? c.white
                             : status === 'all'
-                              ? C.teal500
-                              : C.peachMid,
+                              ? c.teal500
+                              : c.peachMid,
                         },
                       ]}
                     />
@@ -147,11 +149,11 @@ export default function SalahCalendarScreen({ lang }: ScreenProps) {
 
           <Card>
             <View style={styles.legendRow}>
-              <View style={[styles.dot, { backgroundColor: C.teal500 }]} />
+              <View style={[styles.dot, { backgroundColor: c.teal500 }]} />
               <Text style={styles.legendText}>{s.calLegFull}</Text>
             </View>
             <View style={styles.legendRow}>
-              <View style={[styles.dot, { backgroundColor: C.peachMid }]} />
+              <View style={[styles.dot, { backgroundColor: c.peachMid }]} />
               <Text style={styles.legendText}>{s.calLegPart}</Text>
             </View>
             <View style={styles.legendRow}>
@@ -159,17 +161,17 @@ export default function SalahCalendarScreen({ lang }: ScreenProps) {
               <Text style={styles.legendText}>{s.calLegMiss}</Text>
             </View>
             <View style={styles.divider} />
-            <Text style={T.cardBody}>{statLine}</Text>
+            <Text style={t.cardBody}>{statLine}</Text>
           </Card>
         </View>
       )}
 
-      {error ? <Text style={T.error}>{error}</Text> : null}
+      {error ? <Text style={t.error}>{error}</Text> : null}
     </ScrollView>
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (c: Palette) => StyleSheet.create({
   weekRow: { flexDirection: 'row', marginBottom: 6 },
   weekDay: {
     flex: 1,
@@ -177,7 +179,7 @@ const styles = StyleSheet.create({
     fontFamily: F.sans,
     fontSize: 11,
     fontWeight: '800',
-    color: C.muted,
+    color: c.muted,
     paddingVertical: 4,
   },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 4, marginBottom: 14 },
@@ -186,9 +188,9 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     aspectRatio: 1 / 1.08,
     borderRadius: 10,
-    backgroundColor: C.white,
+    backgroundColor: c.white,
     borderWidth: 1,
-    borderColor: C.line,
+    borderColor: c.line,
     alignItems: 'center',
     justifyContent: 'center',
     gap: 1,
@@ -199,14 +201,14 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     aspectRatio: 1 / 1.08,
   },
-  cellToday: { backgroundColor: C.teal700, borderColor: C.teal700 },
+  cellToday: { backgroundColor: c.teal700, borderColor: c.teal700 },
   cellText: {
     fontFamily: F.sans,
     fontSize: 13,
     fontWeight: '700',
-    color: C.ink,
+    color: c.ink,
   },
-  cellTextToday: { color: C.white },
+  cellTextToday: { color: c.white },
   cellEmoji: { fontSize: 13, lineHeight: 15 },
   dot: { width: 6, height: 6, borderRadius: 3 },
   legendRow: {
@@ -218,8 +220,8 @@ const styles = StyleSheet.create({
   legendText: {
     fontFamily: F.sans,
     fontSize: 13.5,
-    color: C.ink,
+    color: c.ink,
     lineHeight: 19,
   },
-  divider: { height: 1, backgroundColor: C.line, marginVertical: 14 },
+  divider: { height: 1, backgroundColor: c.line, marginVertical: 14 },
 });

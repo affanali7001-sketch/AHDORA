@@ -12,7 +12,8 @@ import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { ScreenProps } from '../lib/nav';
 import { stringsFor, type AppLanguage } from '../lib/strings';
-import { C, F, L, T } from '../lib/theme';
+import { C, F, L, T, makeT, makeL, type Palette} from '../lib/theme';
+import { usePalette } from '../lib/appTheme';
 import { Card, Chip, EmptyState, PillButton, ProgressBar } from '../components/ui';
 import {
   fetchPrayerTimes,
@@ -55,6 +56,7 @@ function longCountdown(mins: number, lang: AppLanguage): string {
 }
 
 export default function DashboardScreen({ lang, user, goTo }: ScreenProps) {
+  const c = usePalette(); const t = makeT(c); const l = makeL(c); const styles = makeStyles(c);
   const s = stringsFor(lang);
   const [times, setTimes] = useState<PrayerTimesResponse | null>(null);
   // Tomorrow's Fajr, only when every prayer today is done — the
@@ -132,12 +134,12 @@ export default function DashboardScreen({ lang, user, goTo }: ScreenProps) {
       : '';
 
   return (
-    <ScrollView contentContainerStyle={L.scroll} showsVerticalScrollIndicator={false}>
-      <Text style={T.title}>{s.dashTitle}</Text>
-      <Text style={[T.sub, { marginBottom: 14 }]}>{s.dashSub}</Text>
+    <ScrollView contentContainerStyle={l.scroll} showsVerticalScrollIndicator={false}>
+      <Text style={t.title}>{s.dashTitle}</Text>
+      <Text style={[t.sub, { marginBottom: 14 }]}>{s.dashSub}</Text>
 
       {loading ? (
-        <ActivityIndicator color={C.teal} style={{ marginVertical: 24 }} />
+        <ActivityIndicator color={c.teal} style={{ marginVertical: 24 }} />
       ) : (
         <View>
           {/* 2×2 stat grid — real values only */}
@@ -172,7 +174,7 @@ export default function DashboardScreen({ lang, user, goTo }: ScreenProps) {
           {next && countdown !== null ? (
             <Card>
               <View style={styles.rowBetween}>
-                <Text style={T.cardTitle}>
+                <Text style={t.cardTitle}>
                   {s.dashNextPrayer}
                   {isTomorrow ? ` · ${s.tomorrowTag}` : ''}
                 </Text>
@@ -181,7 +183,7 @@ export default function DashboardScreen({ lang, user, goTo }: ScreenProps) {
                   tone="peach"
                 />
               </View>
-              <Text style={[T.cardBody, { marginTop: 8 }]}>
+              <Text style={[t.cardBody, { marginTop: 8 }]}>
                 {longCountdown(countdown, lang)}. {s.dashReminderNote}
               </Text>
               <View style={{ marginTop: 12 }}>
@@ -199,10 +201,10 @@ export default function DashboardScreen({ lang, user, goTo }: ScreenProps) {
 
           {/* Challenge */}
           <Card>
-            <Text style={T.cardTitle}>{s.dashChallenge}</Text>
+            <Text style={t.cardTitle}>{s.dashChallenge}</Text>
             {challenge ? (
               <View>
-                <Text style={[T.cardBody, { marginTop: 6 }]}>
+                <Text style={[t.cardBody, { marginTop: 6 }]}>
                   {challenge.challenge.title} · Day {challenge.currentDay} /{' '}
                   {challenge.totalDays}
                 </Text>
@@ -216,7 +218,7 @@ export default function DashboardScreen({ lang, user, goTo }: ScreenProps) {
                 ) : null}
               </View>
             ) : (
-              <Text style={[T.cardBody, { marginTop: 6 }]}>{s.dashNoChallenge}</Text>
+              <Text style={[t.cardBody, { marginTop: 6 }]}>{s.dashNoChallenge}</Text>
             )}
             <View style={{ marginTop: 10 }}>
               <PillButton
@@ -230,8 +232,8 @@ export default function DashboardScreen({ lang, user, goTo }: ScreenProps) {
 
           {/* Sleep — schedule is shown as a schedule, never as actual sleep */}
           <Card>
-            <Text style={T.cardTitle}>{s.dashSleep}</Text>
-            <Text style={[T.cardBody, { marginTop: 6 }]}>
+            <Text style={t.cardTitle}>{s.dashSleep}</Text>
+            <Text style={[t.cardBody, { marginTop: 6 }]}>
               {s.dashSleepNoRecord}
               {sleepSchedule ? ` · Schedule: ${sleepSchedule}` : ''}
             </Text>
@@ -239,12 +241,12 @@ export default function DashboardScreen({ lang, user, goTo }: ScreenProps) {
         </View>
       )}
 
-      {error ? <Text style={T.error}>{error}</Text> : null}
+      {error ? <Text style={t.error}>{error}</Text> : null}
     </ScrollView>
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (c: Palette) => StyleSheet.create({
   statGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -254,9 +256,9 @@ const styles = StyleSheet.create({
   stat: {
     flexGrow: 1,
     flexBasis: '47%',
-    backgroundColor: C.white,
+    backgroundColor: c.white,
     borderWidth: 1,
-    borderColor: C.line,
+    borderColor: c.line,
     borderRadius: 18,
     padding: 14,
   },
@@ -264,14 +266,14 @@ const styles = StyleSheet.create({
     fontFamily: F.sans,
     fontSize: 23,
     fontWeight: '800',
-    color: C.ink,
+    color: c.ink,
     letterSpacing: -0.2,
   },
   statLabel: {
     fontFamily: F.sans,
     fontSize: 12.5,
     fontWeight: '600',
-    color: C.muted,
+    color: c.muted,
     marginTop: 2,
   },
   rowBetween: {

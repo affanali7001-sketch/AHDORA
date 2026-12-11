@@ -15,7 +15,8 @@ import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import type { ScreenProps } from '../lib/nav';
 import { stringsFor } from '../lib/strings';
-import { C, F, L, T } from '../lib/theme';
+import { C, F, L, T, makeT, makeL, type Palette} from '../lib/theme';
+import { usePalette } from '../lib/appTheme';
 import { Card, EmptyState, PillButton } from '../components/ui';
 import { PRAYER_NAMES, todayKey, type PrayerName } from '../lib/apiCore';
 import {
@@ -29,6 +30,7 @@ import {
 } from '../lib/prayerJournal';
 
 export default function PrayerJournalScreen({ lang, user }: ScreenProps) {
+  const c = usePalette(); const t = makeT(c); const l = makeL(c); const styles = makeStyles(c);
   const s = stringsFor(lang);
   const uid = user?.id ?? 'anon';
   const today = todayKey();
@@ -93,16 +95,16 @@ export default function PrayerJournalScreen({ lang, user }: ScreenProps) {
   const hasToday = PRAYER_NAMES.some((p) => journalNoteFor(entries, today, p) !== '');
 
   return (
-    <ScrollView contentContainerStyle={L.scroll} showsVerticalScrollIndicator={false}>
-      <Text style={T.title}>{s.journalTitle}</Text>
-      <Text style={[T.sub, { marginBottom: 14 }]}>{s.journalSub}</Text>
+    <ScrollView contentContainerStyle={l.scroll} showsVerticalScrollIndicator={false}>
+      <Text style={t.title}>{s.journalTitle}</Text>
+      <Text style={[t.sub, { marginBottom: 14 }]}>{s.journalSub}</Text>
 
       {loading ? (
-        <ActivityIndicator color={C.teal} style={{ marginVertical: 24 }} />
+        <ActivityIndicator color={c.teal} style={{ marginVertical: 24 }} />
       ) : (
         <View>
           <Card>
-            <Text style={T.cardTitle}>{s.journalToday}</Text>
+            <Text style={t.cardTitle}>{s.journalToday}</Text>
             {PRAYER_NAMES.map((prayer, index) => {
               const saved = journalNoteFor(entries, today, prayer);
               const dirty = drafts[prayer] !== saved;
@@ -117,7 +119,7 @@ export default function PrayerJournalScreen({ lang, user }: ScreenProps) {
                     value={drafts[prayer]}
                     onChangeText={(v) => setDrafts((cur) => ({ ...cur, [prayer]: v }))}
                     placeholder={s.journalPlaceholder}
-                    placeholderTextColor={C.muted}
+                    placeholderTextColor={c.muted}
                     multiline
                     maxLength={MAX_NOTE_LENGTH}
                     editable={saving !== prayer}
@@ -139,7 +141,7 @@ export default function PrayerJournalScreen({ lang, user }: ScreenProps) {
               );
             })}
           </Card>
-          <Text style={[T.note, { marginBottom: 16, textAlign: 'left' }]}>
+          <Text style={[t.note, { marginBottom: 16, textAlign: 'left' }]}>
             {s.journalNoteHint}
           </Text>
 
@@ -147,7 +149,7 @@ export default function PrayerJournalScreen({ lang, user }: ScreenProps) {
             <EmptyState title={s.journalTitle} body={s.journalEmpty} />
           ) : history.length === 0 ? null : (
             <View>
-              <Text style={[T.cardTitle, { marginBottom: 8 }]}>{s.journalHistory}</Text>
+              <Text style={[t.cardTitle, { marginBottom: 8 }]}>{s.journalHistory}</Text>
               {history.map((group) => (
                 <Card key={group.date}>
                   <Text style={styles.dateHead}>{group.date}</Text>
@@ -172,31 +174,31 @@ export default function PrayerJournalScreen({ lang, user }: ScreenProps) {
         </View>
       )}
 
-      {error ? <Text style={T.error}>{error}</Text> : null}
+      {error ? <Text style={t.error}>{error}</Text> : null}
     </ScrollView>
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (c: Palette) => StyleSheet.create({
   row: {
     paddingVertical: 10,
     gap: 8,
   },
   rowBorder: {
     borderBottomWidth: 1,
-    borderBottomColor: C.line,
+    borderBottomColor: c.line,
   },
   rowName: {
     fontFamily: F.sans,
     fontSize: 15,
     fontWeight: '800',
-    color: C.ink,
+    color: c.ink,
   },
   input: {
     fontFamily: F.sans,
     fontSize: 14,
-    color: C.ink,
-    backgroundColor: C.ice,
+    color: c.ink,
+    backgroundColor: c.ice,
     borderRadius: 12,
     paddingHorizontal: 12,
     paddingVertical: 10,
@@ -207,7 +209,7 @@ const styles = StyleSheet.create({
     fontFamily: F.sans,
     fontSize: 14,
     fontWeight: '800',
-    color: C.teal700,
+    color: c.teal700,
     marginBottom: 6,
   },
   historyRow: {
@@ -220,12 +222,12 @@ const styles = StyleSheet.create({
     fontFamily: F.sans,
     fontSize: 14,
     fontWeight: '800',
-    color: C.ink,
+    color: c.ink,
   },
   historyNote: {
     fontFamily: F.sans,
     fontSize: 13.5,
-    color: C.muted,
+    color: c.muted,
     lineHeight: 19,
     marginTop: 2,
   },

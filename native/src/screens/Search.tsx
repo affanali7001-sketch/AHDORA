@@ -15,7 +15,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { ScreenProps } from '../lib/nav';
 import { stringsFor } from '../lib/strings';
-import { C, L, T } from '../lib/theme';
+import { C, L, T, makeT, makeL, type Palette} from '../lib/theme';
+import { usePalette } from '../lib/appTheme';
 import { Card, Field, Input, PillButton } from '../components/ui';
 import {
   fetchDuas,
@@ -31,6 +32,7 @@ import {
 import { setChallengeUserTarget, setQuranSurahTarget } from '../lib/navTarget';
 
 export default function SearchScreen({ lang, goTo }: ScreenProps) {
+  const c = usePalette(); const t = makeT(c); const l = makeL(c); const styles = makeStyles(c);
   const s = stringsFor(lang);
   const [query, setQuery] = useState('');
   const [people, setPeople] = useState<PublicUser[] | null>(null);
@@ -122,9 +124,9 @@ export default function SearchScreen({ lang, goTo }: ScreenProps) {
     filteredDuas.length === 0;
 
   return (
-    <ScrollView contentContainerStyle={L.scroll} showsVerticalScrollIndicator={false}>
-      <Text style={T.title}>{s.searchTitle}</Text>
-      <Text style={T.sub}>{s.searchSub}</Text>
+    <ScrollView contentContainerStyle={l.scroll} showsVerticalScrollIndicator={false}>
+      <Text style={t.title}>{s.searchTitle}</Text>
+      <Text style={t.sub}>{s.searchSub}</Text>
 
       <Field label={s.searchTitle}>
         <Input
@@ -137,15 +139,15 @@ export default function SearchScreen({ lang, goTo }: ScreenProps) {
         />
       </Field>
       {!hasQuery ? <Text style={styles.hint}>{s.searchHint}</Text> : null}
-      {error ? <Text style={T.error}>{error}</Text> : null}
+      {error ? <Text style={t.error}>{error}</Text> : null}
 
       {hasQuery && peopleLoading ? (
-        <ActivityIndicator color={C.teal700} style={{ marginVertical: 16 }} />
+        <ActivityIndicator color={c.teal700} style={{ marginVertical: 16 }} />
       ) : null}
 
       {hasQuery && people && people.length > 0 ? (
         <Card>
-          <Text style={T.cardTitle}>{s.searchUsers}</Text>
+          <Text style={t.cardTitle}>{s.searchUsers}</Text>
           {people.map((person, i) => {
             const sent = sentIds.has(person.id);
             return (
@@ -184,7 +186,7 @@ export default function SearchScreen({ lang, goTo }: ScreenProps) {
 
       {filteredSurahs.length > 0 ? (
         <Card>
-          <Text style={T.cardTitle}>{s.searchSurahs}</Text>
+          <Text style={t.cardTitle}>{s.searchSurahs}</Text>
           {filteredSurahs.slice(0, 10).map((su) => (
             <View key={su.number} style={styles.row}>
               <View style={styles.surahBadge}>
@@ -212,7 +214,7 @@ export default function SearchScreen({ lang, goTo }: ScreenProps) {
 
       {filteredDuas.length > 0 ? (
         <Card>
-          <Text style={T.cardTitle}>{s.searchDuas}</Text>
+          <Text style={t.cardTitle}>{s.searchDuas}</Text>
           {filteredDuas.slice(0, 10).map((d) => (
             <View key={d.id} style={styles.row}>
               <View style={{ flex: 1 }}>
@@ -227,44 +229,44 @@ export default function SearchScreen({ lang, goTo }: ScreenProps) {
 
       {nothingFound ? (
         <Card>
-          <Text style={[T.cardBody, { marginTop: 2 }]}>{s.searchNoResults}</Text>
+          <Text style={[t.cardBody, { marginTop: 2 }]}>{s.searchNoResults}</Text>
         </Card>
       ) : null}
     </ScrollView>
   );
 }
 
-const styles = StyleSheet.create({
-  hint: { fontFamily: 'PlusJakartaSans', fontSize: 13, color: C.muted, marginTop: 6, lineHeight: 18 },
+const makeStyles = (c: Palette) => StyleSheet.create({
+  hint: { fontFamily: 'PlusJakartaSans', fontSize: 13, color: c.muted, marginTop: 6, lineHeight: 18 },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
     paddingVertical: 12,
     borderBottomWidth: 1,
-    borderBottomColor: C.line,
+    borderBottomColor: c.line,
   },
   avatar: {
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: C.teal700,
+    backgroundColor: c.teal700,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  avatarPeach: { backgroundColor: C.peachMid },
-  avatarText: { fontFamily: 'PlusJakartaSans', fontSize: 17, fontWeight: '800', color: C.white },
-  avatarTextPeach: { color: C.white },
-  name: { fontFamily: 'PlusJakartaSans', fontSize: 14.5, fontWeight: '700', color: C.ink },
-  sub: { fontFamily: 'PlusJakartaSans', fontSize: 12.5, color: C.muted, marginTop: 2 },
+  avatarPeach: { backgroundColor: c.peachMid },
+  avatarText: { fontFamily: 'PlusJakartaSans', fontSize: 17, fontWeight: '800', color: c.white },
+  avatarTextPeach: { color: c.white },
+  name: { fontFamily: 'PlusJakartaSans', fontSize: 14.5, fontWeight: '700', color: c.ink },
+  sub: { fontFamily: 'PlusJakartaSans', fontSize: 12.5, color: c.muted, marginTop: 2 },
   rowBtns: { flexDirection: 'column', gap: 6, alignItems: 'flex-end' },
   surahBadge: {
     width: 40,
     height: 40,
     borderRadius: 10,
-    backgroundColor: C.teal100,
+    backgroundColor: c.teal100,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  surahBadgeText: { fontFamily: 'PlusJakartaSans', fontSize: 15, fontWeight: '800', color: C.teal900 },
+  surahBadgeText: { fontFamily: 'PlusJakartaSans', fontSize: 15, fontWeight: '800', color: c.teal900 },
 });

@@ -29,7 +29,8 @@ import {
 } from 'react-native';
 import type { ScreenProps } from '../lib/nav';
 import type { AppLanguage } from '../lib/strings';
-import { C, F, L, T } from '../lib/theme';
+import { C, F, L, T, makeT, makeL, type Palette} from '../lib/theme';
+import { usePalette } from '../lib/appTheme';
 import {
   Card,
   Chip,
@@ -205,6 +206,7 @@ function daysBetween(fromKey: string, toKey: string): number {
 type Tab = 'due' | 'all';
 
 export default function HifzScreen({ lang, user }: ScreenProps) {
+  const c = usePalette(); const t = makeT(c); const l = makeL(c); const styles = makeStyles(c);
   const s = STRINGS[lang];
   const uid = user?.id ?? 'anon';
   const today = todayDateKey();
@@ -327,9 +329,9 @@ export default function HifzScreen({ lang, user }: ScreenProps) {
   }, [surahs, query]);
 
   return (
-    <ScrollView style={styles.scroll} contentContainerStyle={L.scroll}>
-      <Text style={T.title}>{s.title}</Text>
-      <Text style={T.sub}>{s.subtitle}</Text>
+    <ScrollView style={styles.scroll} contentContainerStyle={l.scroll}>
+      <Text style={t.title}>{s.title}</Text>
+      <Text style={t.sub}>{s.subtitle}</Text>
 
       <Card style={styles.summaryCard}>
         <Text style={styles.summaryLine}>{s.summary(summary.surahsMemorised, summary.dueTodayCount)}</Text>
@@ -358,8 +360,8 @@ export default function HifzScreen({ lang, user }: ScreenProps) {
                 <Card key={item.id}>
                   <View style={styles.dueHead}>
                     <View style={styles.dueHeadText}>
-                      <Text style={T.cardTitle}>{surahLabel(item.surahNumber)}</Text>
-                      <Text style={T.cardBody}>{rangeLabel(item)}</Text>
+                      <Text style={t.cardTitle}>{surahLabel(item.surahNumber)}</Text>
+                      <Text style={t.cardBody}>{rangeLabel(item)}</Text>
                     </View>
                     <Text style={styles.dueBadge}>{dueLabel(item)}</Text>
                   </View>
@@ -393,11 +395,11 @@ export default function HifzScreen({ lang, user }: ScreenProps) {
 
           {selectedSurah ? (
             <Card>
-              <Text style={T.cardTitle}>
+              <Text style={t.cardTitle}>
                 {selectedSurah.number}. {selectedSurah.englishName}
               </Text>
               <Text style={styles.surahArabic}>{selectedSurah.name}</Text>
-              <Text style={T.cardBody}>
+              <Text style={t.cardBody}>
                 {selectedSurah.englishNameTranslation} · {selectedSurah.numberOfAyahs} ayahs
               </Text>
 
@@ -445,9 +447,9 @@ export default function HifzScreen({ lang, user }: ScreenProps) {
                       </Field>
                     </View>
                   </View>
-                  {rangeError ? <Text style={T.error}>{rangeError}</Text> : null}
+                  {rangeError ? <Text style={t.error}>{rangeError}</Text> : null}
                   <PillButton label={s.markButton} variant="primary" block onPress={handleMark} />
-                  <Text style={T.note}>{s.wholeSurah} — 1–{selectedSurah.numberOfAyahs}</Text>
+                  <Text style={t.note}>{s.wholeSurah} — 1–{selectedSurah.numberOfAyahs}</Text>
                 </View>
               )}
               <PillButton
@@ -468,12 +470,12 @@ export default function HifzScreen({ lang, user }: ScreenProps) {
 
           {surahsLoading ? (
             <View style={styles.loadingRow}>
-              <ActivityIndicator color={C.teal700} />
+              <ActivityIndicator color={c.teal700} />
               <Text style={styles.loadingText}>{s.loading}</Text>
             </View>
           ) : surahsError ? (
             <View>
-              <Text style={T.error}>{s.loadError}</Text>
+              <Text style={t.error}>{s.loadError}</Text>
               <PillButton label={s.retry} variant="primary" block onPress={loadSurahs} />
             </View>
           ) : filteredSurahs.length === 0 ? (
@@ -520,12 +522,12 @@ export default function HifzScreen({ lang, user }: ScreenProps) {
   );
 }
 
-const styles = StyleSheet.create({
-  scroll: { flex: 1, backgroundColor: C.ice },
-  summaryCard: { marginTop: 16, backgroundColor: C.teal900, borderColor: C.teal900 },
-  summaryLine: { fontFamily: F.sans, fontSize: 17, fontWeight: '800', color: C.white },
-  summarySub: { fontFamily: F.sans, fontSize: 13, color: C.navInactive, marginTop: 4 },
-  reviewNote: { fontFamily: F.sans, fontSize: 13, color: C.peach, marginTop: 8, lineHeight: 18 },
+const makeStyles = (c: Palette) => StyleSheet.create({
+  scroll: { flex: 1, backgroundColor: c.ice },
+  summaryCard: { marginTop: 16, backgroundColor: c.teal900, borderColor: c.teal900 },
+  summaryLine: { fontFamily: F.sans, fontSize: 17, fontWeight: '800', color: c.white },
+  summarySub: { fontFamily: F.sans, fontSize: 13, color: c.navInactive, marginTop: 4 },
+  reviewNote: { fontFamily: F.sans, fontSize: 13, color: c.peach, marginTop: 8, lineHeight: 18 },
   section: { marginTop: 6 },
   dueHead: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 8 },
   dueHeadText: { flex: 1 },
@@ -533,36 +535,36 @@ const styles = StyleSheet.create({
     fontFamily: F.sans,
     fontSize: 12,
     fontWeight: '800',
-    color: C.red,
-    backgroundColor: C.missedBg,
+    color: c.red,
+    backgroundColor: c.missedBg,
     borderRadius: 999,
     paddingHorizontal: 10,
     paddingVertical: 5,
     overflow: 'hidden',
   },
-  dueMeta: { fontFamily: F.sans, fontSize: 12.5, color: C.muted, marginTop: 6, marginBottom: 10 },
-  howLabel: { fontFamily: F.sans, fontSize: 13, fontWeight: '700', color: C.teal700, marginBottom: 8 },
+  dueMeta: { fontFamily: F.sans, fontSize: 12.5, color: c.muted, marginTop: 6, marginBottom: 10 },
+  howLabel: { fontFamily: F.sans, fontSize: 13, fontWeight: '700', color: c.teal700, marginBottom: 8 },
   resultRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 4 },
-  surahArabic: { fontFamily: F.arabic, fontSize: 22, color: C.teal700, marginTop: 4 },
-  portions: { marginTop: 12, borderTopWidth: 1, borderTopColor: C.line, paddingTop: 10 },
-  portionsTitle: { fontFamily: F.sans, fontSize: 12.5, fontWeight: '700', color: C.teal700, marginBottom: 6 },
+  surahArabic: { fontFamily: F.arabic, fontSize: 22, color: c.teal700, marginTop: 4 },
+  portions: { marginTop: 12, borderTopWidth: 1, borderTopColor: c.line, paddingTop: 10 },
+  portionsTitle: { fontFamily: F.sans, fontSize: 12.5, fontWeight: '700', color: c.teal700, marginBottom: 6 },
   portionRow: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 6 },
-  portionLabel: { fontFamily: F.sans, fontSize: 14, fontWeight: '700', color: C.ink },
-  portionMeta: { fontFamily: F.sans, fontSize: 12.5, color: C.muted, marginTop: 2 },
-  markTitle: { fontFamily: F.sans, fontSize: 14, fontWeight: '800', color: C.ink, marginTop: 14, marginBottom: 4 },
-  alreadyNote: { fontFamily: F.sans, fontSize: 13.5, color: C.teal700, marginTop: 6, lineHeight: 19 },
+  portionLabel: { fontFamily: F.sans, fontSize: 14, fontWeight: '700', color: c.ink },
+  portionMeta: { fontFamily: F.sans, fontSize: 12.5, color: c.muted, marginTop: 2 },
+  markTitle: { fontFamily: F.sans, fontSize: 14, fontWeight: '800', color: c.ink, marginTop: 14, marginBottom: 4 },
+  alreadyNote: { fontFamily: F.sans, fontSize: 13.5, color: c.teal700, marginTop: 6, lineHeight: 19 },
   rangeRow: { flexDirection: 'row', gap: 10 },
   rangeField: { flex: 1 },
   search: { marginTop: 14 },
   loadingRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 20 },
-  loadingText: { fontFamily: F.sans, fontSize: 14, color: C.muted },
+  loadingText: { fontFamily: F.sans, fontSize: 14, color: c.muted },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 12 },
   tile: {
     flexGrow: 1,
     flexBasis: '30%',
-    backgroundColor: C.white,
+    backgroundColor: c.white,
     borderWidth: 1,
-    borderColor: C.line,
+    borderColor: c.line,
     borderRadius: 18,
     paddingHorizontal: 8,
     paddingTop: 12,
@@ -571,13 +573,13 @@ const styles = StyleSheet.create({
     gap: 3,
     minHeight: 118,
   },
-  tileSelected: { borderColor: C.teal700, borderWidth: 2, backgroundColor: C.teal100 },
-  tileNumber: { fontFamily: F.sans, fontSize: 12, fontWeight: '800', color: C.teal700 },
-  tileArabic: { fontFamily: F.arabic, fontSize: 19, color: C.ink },
-  tileName: { fontFamily: F.sans, fontSize: 12.5, fontWeight: '700', color: C.ink, textAlign: 'center' },
-  tileMeta: { fontFamily: F.sans, fontSize: 11.5, color: C.muted },
+  tileSelected: { borderColor: c.teal700, borderWidth: 2, backgroundColor: c.teal100 },
+  tileNumber: { fontFamily: F.sans, fontSize: 12, fontWeight: '800', color: c.teal700 },
+  tileArabic: { fontFamily: F.arabic, fontSize: 19, color: c.ink },
+  tileName: { fontFamily: F.sans, fontSize: 12.5, fontWeight: '700', color: c.ink, textAlign: 'center' },
+  tileMeta: { fontFamily: F.sans, fontSize: 11.5, color: c.muted },
   tileStatus: { fontFamily: F.sans, fontSize: 11.5, fontWeight: '800', marginTop: 2, textAlign: 'center' },
-  statusDone: { color: C.teal500 },
-  statusPortion: { color: C.peachInk },
-  statusNone: { color: C.muted, fontWeight: '700' },
+  statusDone: { color: c.teal500 },
+  statusPortion: { color: c.peachInk },
+  statusNone: { color: c.muted, fontWeight: '700' },
 });

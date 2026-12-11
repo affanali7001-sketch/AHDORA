@@ -21,23 +21,26 @@
 import { useSyncExternalStore } from 'react';
 import { Appearance } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { C, type Palette } from './theme';
 
 export type ThemePref = 'light' | 'system' | 'dark';
 export type ResolvedTheme = 'light' | 'dark';
 
-/** Dark palette — Mihrab dark navy (sampled 11-34-04-76 dark Home +
- * 11-33-42-51 Tilawah player): navy bg/cards, cream text, light-blue
- * accent. Same layout, no gold. */
+/** Dark palette — PDF master spec (2026-12-12): bg #101B1B, surface
+ * #182626, text #F3F5F0, secondary #AAB8B2, primary #35A88B, gold
+ * #D3AA63 rare accent, divider #2B3D3A, Quran page #FBF7EC. */
 export const DARK = {
-  bg: '#1D2441',
-  card: '#0F1630',
-  border: '#232C49',
-  text: '#FAF7F2',
-  muted: '#949AB3',
-  accent: '#87A5D9',
-  chip: '#232C49',
-  peachBg: '#E2EEEA',
-  peachText: '#1F5E49',
+  bg: '#101B1B',
+  card: '#182626',
+  border: '#2B3D3A',
+  text: '#F3F5F0',
+  muted: '#AAB8B2',
+  accent: '#35A88B',
+  chip: '#182626',
+  peachBg: '#E5E6DF',
+  peachText: '#176B5B',
+  gold: '#D3AA63',
+  quranPage: '#FBF7EC',
 } as const;
 
 type ThemeState = {
@@ -199,4 +202,29 @@ export function setSplashGreetingPref(uid: string, on: boolean): void {
 export function setHomeGreetingPref(uid: string, on: boolean): void {
   setState({ homeGreeting: on });
   void AsyncStorage.setItem(homeGreetKey(uid), on ? 'true' : 'false').catch(() => undefined);
+}
+
+/** Semantic palette: same keys as light C, PDF dark tokens in dark.
+ * Quran mushaf page stays #FBF7EC with dark ink in both themes. */
+export const DARK_PALETTE: Palette = {
+  green: '#35A88B', greenDeep: '#35A88B', cream: '#101B1B', tint: '#182626',
+  bronze: '#D3AA63', navy: '#182626', skyBlue: '#35A88B',
+  mushafBg: '#FBF7EC', mushafInk: '#172B2A',
+  ice: '#101B1B', white: '#182626', ink: '#F3F5F0', muted: '#AAB8B2',
+  teal950: '#35A88B', teal900: '#35A88B', teal700: '#35A88B', teal500: '#35A88B',
+  teal100: '#182626', peach: '#182626', peachMid: '#35A88B', peachInk: '#35A88B',
+  red: '#FF9D8A', amber: '#D3AA63', line: '#2B3D3A',
+  switchOff: '#687875', navInactive: '#AAB8B2', peachText: '#35A88B',
+  missedBg: '#3A2320', missedBorder: '#7A4038', qazaBg: '#3A2F1A', qazaBorder: '#7A5F2E',
+  teal: '#35A88B', teal2: '#35A88B', peach2: '#182626', peachDeep: '#35A88B',
+};
+
+export function paletteFor(dark: boolean): Palette {
+  return dark ? DARK_PALETTE : C;
+}
+
+/** Reactive semantic palette for screens/components. */
+export function usePalette(): Palette {
+  const { dark } = useAppTheme();
+  return paletteFor(dark);
 }

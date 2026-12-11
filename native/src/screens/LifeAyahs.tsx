@@ -24,7 +24,8 @@ import { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { ScreenProps } from '../lib/nav';
 import { stringsFor } from '../lib/strings';
-import { C, F, L, T } from '../lib/theme';
+import { C, F, L, T, makeT, makeL, type Palette} from '../lib/theme';
+import { usePalette } from '../lib/appTheme';
 import { Card, PillButton, Switch } from '../components/ui';
 import { everyAyahUrl } from '../lib/apiWorship';
 import {
@@ -38,7 +39,7 @@ import {
 } from '../lib/quranAudio';
 
 /** The four curated ayahs — verbatim curated text, preview order. */
-const CURATED_AYAHS = [
+export const CURATED_AYAHS = [
   {
     themeHi: 'Dil ka sukoon',
     themeEn: 'Peace of the heart',
@@ -134,6 +135,7 @@ const LIFE_PLAYLIST: LifeAyahRef[] = CURATED_AYAHS.map((ayah) => ({
 }));
 
 export default function LifeAyahsScreen({ lang }: ScreenProps) {
+  const c = usePalette(); const t = makeT(c); const l = makeL(c); const styles = makeStyles(c);
   const s = stringsFor(lang);
   /** Global audio state (MiniPlayer shares the same manager). */
   const [audio, setAudio] = useState<QuranAudioState>(() => getQuranAudioState());
@@ -217,9 +219,9 @@ export default function LifeAyahsScreen({ lang }: ScreenProps) {
   }
 
   return (
-    <ScrollView style={styles.scroll} contentContainerStyle={L.scroll}>
-      <Text style={T.title}>{s.lifeTitle}</Text>
-      <Text style={T.sub}>{s.lifeSub}</Text>
+    <ScrollView style={styles.scroll} contentContainerStyle={l.scroll}>
+      <Text style={t.title}>{s.lifeTitle}</Text>
+      <Text style={t.sub}>{s.lifeSub}</Text>
 
       {/* Auto-play (continue chain): on — a finished tilawat starts
           its tarjuma, a finished tarjuma starts the next ayah. Off
@@ -233,7 +235,7 @@ export default function LifeAyahsScreen({ lang }: ScreenProps) {
       </View>
 
       {playingRef !== null && audio.error ? (
-        <Text style={T.error}>{audio.error}</Text>
+        <Text style={t.error}>{audio.error}</Text>
       ) : null}
 
       {CURATED_AYAHS.map((ayah) => {
@@ -299,8 +301,8 @@ export default function LifeAyahsScreen({ lang }: ScreenProps) {
   );
 }
 
-const styles = StyleSheet.create({
-  scroll: { flex: 1, backgroundColor: C.ice },
+const makeStyles = (c: Palette) => StyleSheet.create({
+  scroll: { flex: 1, backgroundColor: c.ice },
   headRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -312,10 +314,10 @@ const styles = StyleSheet.create({
     fontFamily: F.sans,
     fontSize: 14.5,
     fontWeight: '800',
-    color: C.ink,
+    color: c.ink,
   },
   metaTag: {
-    backgroundColor: C.peach,
+    backgroundColor: c.peach,
     borderRadius: 999,
     paddingHorizontal: 9,
     paddingVertical: 4,
@@ -325,13 +327,13 @@ const styles = StyleSheet.create({
     fontFamily: F.sans,
     fontSize: 11,
     fontWeight: '800',
-    color: C.peachInk,
+    color: c.peachInk,
   },
   arabic: {
     fontFamily: F.arabic,
     fontSize: 22,
     lineHeight: 44,
-    color: C.teal900,
+    color: c.teal900,
     textAlign: 'right',
     marginTop: 12,
     marginBottom: 6,
@@ -340,18 +342,18 @@ const styles = StyleSheet.create({
     fontFamily: F.sans,
     fontSize: 14,
     lineHeight: 22,
-    color: C.teal700,
+    color: c.teal700,
   },
   english: {
     fontFamily: F.sans,
     fontSize: 13.5,
-    color: C.muted,
+    color: c.muted,
     lineHeight: 21,
     marginTop: 5,
   },
   divider: {
     borderTopWidth: 1,
-    borderTopColor: C.line,
+    borderTopColor: c.line,
     borderStyle: 'dashed',
     marginVertical: 12,
   },
@@ -370,22 +372,22 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    backgroundColor: C.white,
+    backgroundColor: c.white,
     borderRadius: 20,
     borderWidth: 1,
-    borderColor: C.line,
+    borderColor: c.line,
     padding: 14,
     marginTop: 12,
     marginBottom: 4,
   },
-  autoTitle: { fontFamily: F.sans, fontSize: 15, fontWeight: '700', color: C.ink },
-  autoNote: { fontFamily: F.sans, fontSize: 12.5, color: C.muted, marginTop: 2 },
+  autoTitle: { fontFamily: F.sans, fontSize: 15, fontWeight: '700', color: c.ink },
+  autoNote: { fontFamily: F.sans, fontSize: 12.5, color: c.muted, marginTop: 2 },
   loadingText: {
     fontFamily: F.sans,
     fontSize: 12.5,
-    color: C.muted,
+    color: c.muted,
     marginTop: 8,
     textAlign: 'center',
   },
-  ref: { fontFamily: F.sans, fontSize: 12.5, color: C.muted, flex: 1 },
+  ref: { fontFamily: F.sans, fontSize: 12.5, color: c.muted, flex: 1 },
 });

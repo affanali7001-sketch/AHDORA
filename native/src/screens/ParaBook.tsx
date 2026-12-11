@@ -38,7 +38,8 @@ import {
 } from 'react-native';
 import type { ScreenProps } from '../lib/nav';
 import { stringsFor, type AppLanguage } from '../lib/strings';
-import { C, F, L, S, T } from '../lib/theme';
+import { C, F, L, S, T, makeT, makeL, type Palette} from '../lib/theme';
+import { getAppTheme, paletteFor, usePalette } from '../lib/appTheme';
 import { PillButton } from '../components/ui';
 import TilawahPlayer from '../components/TilawahPlayer';
 import {
@@ -249,6 +250,7 @@ type PageCacheEntry = {
 };
 
 export default function ParaBookScreen({ lang }: ScreenProps) {
+  const c = usePalette(); const t = makeT(c); const l = makeL(c); const styles = makeStyles(c);
   const s = STRINGS[lang];
   const shared = stringsFor(lang);
   const { width: pageWidth, height: winHeight } = useWindowDimensions();
@@ -649,9 +651,9 @@ export default function ParaBookScreen({ lang }: ScreenProps) {
   /* ------------------------------ List ------------------------------ */
   if (view === 'list') {
     return (
-      <ScrollView style={styles.scroll} contentContainerStyle={L.scroll}>
-        <Text style={T.title}>{shared.paraBookTitle}</Text>
-        <Text style={T.sub}>{s.listSub}</Text>
+      <ScrollView style={styles.scroll} contentContainerStyle={l.scroll}>
+        <Text style={t.title}>{shared.paraBookTitle}</Text>
+        <Text style={t.sub}>{s.listSub}</Text>
         {JUZ.map((j) => (
           <Pressable
             key={j.number}
@@ -672,8 +674,8 @@ export default function ParaBookScreen({ lang }: ScreenProps) {
             <Text style={styles.juzArabic}>{j.arabic}</Text>
           </Pressable>
         ))}
-        <Text style={T.note}>{s.note30}</Text>
-        <Text style={T.note}>Source: {ARABIC_SOURCE}</Text>
+        <Text style={t.note}>{s.note30}</Text>
+        <Text style={t.note}>Source: {ARABIC_SOURCE}</Text>
       </ScrollView>
     );
   }
@@ -682,8 +684,8 @@ export default function ParaBookScreen({ lang }: ScreenProps) {
   const j = juz ? JUZ[juz - 1] : null;
   if (!j) {
     return (
-      <ScrollView style={styles.scroll} contentContainerStyle={L.scroll}>
-        <Text style={T.error}>{s.loadFailed}</Text>
+      <ScrollView style={styles.scroll} contentContainerStyle={l.scroll}>
+        <Text style={t.error}>{s.loadFailed}</Text>
         <PillButton label={s.backToList} variant="primary" onPress={() => setView('list')} />
       </ScrollView>
     );
@@ -720,13 +722,13 @@ export default function ParaBookScreen({ lang }: ScreenProps) {
   return (
     <ScrollView
       style={styles.scroll}
-      contentContainerStyle={L.scroll}
+      contentContainerStyle={l.scroll}
       onScrollBeginDrag={pauseFollow}
     >
       <View style={styles.readerTop}>
         <PillButton label={s.backToList} variant="ghost" small onPress={() => setView('list')} />
         <View style={styles.readerHead}>
-          <Text style={T.h2}>
+          <Text style={t.h2}>
             {s.paraWord} {j.number} · {j.name}
           </Text>
           <View style={styles.pageTag}>
@@ -753,7 +755,7 @@ export default function ParaBookScreen({ lang }: ScreenProps) {
         onFollowResume={resumeFollow}
         onOpenList={() => setView('list')}
       />
-      <Text style={T.note}>
+      <Text style={t.note}>
         {s.urduAudioCredit} · {URDU_AUDIO.bitrate}
       </Text>
 
@@ -906,11 +908,12 @@ function renderBookPage(
   ayahRowY: RefObject<Map<number, number>>,
   onUserScroll: () => void,
 ) {
+  const c = paletteFor(getAppTheme().dark); const t = makeT(c); const l = makeL(c); const styles = makeStyles(c);
   if (entry?.error) {
     return (
       <View style={styles.pageChildContent}>
         <View style={styles.errorCard}>
-          <Text style={T.error}>{entry.error}</Text>
+          <Text style={t.error}>{entry.error}</Text>
           <PillButton
             label={shared.retry}
             variant="primary"
@@ -925,7 +928,7 @@ function renderBookPage(
   if (!m) {
     return (
       <View style={styles.pageChildContent}>
-        <ActivityIndicator color={C.teal500} size="large" style={styles.loader} />
+        <ActivityIndicator color={c.teal500} size="large" style={styles.loader} />
       </View>
     );
   }
@@ -1014,7 +1017,7 @@ function renderBookPage(
       {showDetail ? (
         <>
           <Text style={styles.sectionTitle}>{shared.rdTarjumaH}</Text>
-          {entry.tarjumaFailed ? <Text style={T.error}>{s.tarjumaUnavailable}</Text> : null}
+          {entry.tarjumaFailed ? <Text style={t.error}>{s.tarjumaUnavailable}</Text> : null}
           {m.ayahs.map((a) => (
             <View
               key={a.number}
@@ -1059,21 +1062,21 @@ function renderBookPage(
           <Text style={styles.pageFooter}>
             Page {pageNum} of {TOTAL_PAGES} · Surah {firstSeg?.surah.englishName ?? ''}
           </Text>
-          <Text style={T.note}>Urdu text: {URDU_TEXT_NAME}</Text>
+          <Text style={t.note}>Urdu text: {URDU_TEXT_NAME}</Text>
         </>
       ) : null}
     </ScrollView>
   );
 }
 
-const styles = StyleSheet.create({
-  scroll: { flex: 1, backgroundColor: C.ice },
+const makeStyles = (c: Palette) => StyleSheet.create({
+  scroll: { flex: 1, backgroundColor: c.ice },
   loader: { marginVertical: 40 },
-  infoMsg: { fontFamily: F.sans, fontSize: 13, color: C.teal500, textAlign: 'center', marginTop: 10 },
+  infoMsg: { fontFamily: F.sans, fontSize: 13, color: c.teal500, textAlign: 'center', marginTop: 10 },
   audioLoading: {
     fontFamily: F.sans,
     fontSize: 13,
-    color: C.muted,
+    color: c.muted,
     textAlign: 'center',
     marginTop: 8,
   },
@@ -1081,15 +1084,15 @@ const styles = StyleSheet.create({
     fontFamily: F.sans,
     fontSize: 16.5,
     fontWeight: '800',
-    color: C.ink,
+    color: c.ink,
     marginTop: 20,
     marginBottom: 10,
   },
   errorCard: {
-    backgroundColor: C.white,
+    backgroundColor: c.white,
     borderRadius: 20,
     borderWidth: 1,
-    borderColor: C.line,
+    borderColor: c.line,
     padding: 18,
     marginTop: 16,
   },
@@ -1097,10 +1100,10 @@ const styles = StyleSheet.create({
   juzRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: C.white,
+    backgroundColor: c.white,
     borderRadius: S.radius,
     borderWidth: 1,
-    borderColor: C.line,
+    borderColor: c.line,
     paddingVertical: 12,
     paddingHorizontal: 14,
     marginTop: 10,
@@ -1110,15 +1113,15 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 12,
-    backgroundColor: C.teal100,
+    backgroundColor: c.teal100,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  juzNumText: { fontFamily: F.sans, fontSize: 16, fontWeight: '800', color: C.teal900 },
+  juzNumText: { fontFamily: F.sans, fontSize: 16, fontWeight: '800', color: c.teal900 },
   juzMeta: { flex: 1 },
-  juzName: { fontFamily: F.sans, fontSize: 16, fontWeight: '700', color: C.ink },
-  juzSub: { fontFamily: F.sans, fontSize: 13, color: C.muted, marginTop: 2 },
-  juzArabic: { fontFamily: F.arabic, fontSize: 24, color: C.teal700 },
+  juzName: { fontFamily: F.sans, fontSize: 16, fontWeight: '700', color: c.ink },
+  juzSub: { fontFamily: F.sans, fontSize: 13, color: c.muted, marginTop: 2 },
+  juzArabic: { fontFamily: F.arabic, fontSize: 24, color: c.teal700 },
   /* ---- Reader (scrolls as one, like the Quran Book) ---- */
   readerTop: {},
   readerHead: {
@@ -1128,13 +1131,13 @@ const styles = StyleSheet.create({
     marginTop: 14,
   },
   pageTag: {
-    backgroundColor: C.peach,
+    backgroundColor: c.peach,
     borderRadius: 999,
     paddingHorizontal: 9,
     paddingVertical: 4,
   },
-  pageTagText: { fontFamily: F.sans, fontSize: 11, fontWeight: '800', color: C.peachInk },
-  readerSub: { fontFamily: F.sans, fontSize: 13, color: C.muted, marginTop: 4 },
+  pageTagText: { fontFamily: F.sans, fontSize: 11, fontWeight: '800', color: c.peachInk },
+  readerSub: { fontFamily: F.sans, fontSize: 13, color: c.muted, marginTop: 4 },
   /* The book keeps a guaranteed height (set inline from the window
      height) — never flex:1, so the player above it can never squeeze
      it to nothing. The page inside scrolls; the leaf turns within
@@ -1158,7 +1161,7 @@ const styles = StyleSheet.create({
   backFace: {
     backgroundColor: MUSHAF_BG,
     borderWidth: 2.5,
-    borderColor: C.teal900,
+    borderColor: c.teal900,
     borderRadius: 8,
     marginHorizontal: S.pad,
     marginTop: 4,
@@ -1181,26 +1184,26 @@ const styles = StyleSheet.create({
     fontFamily: F.sans,
     fontSize: 12.5,
     fontWeight: '700',
-    color: C.muted,
+    color: c.muted,
     textAlign: 'center',
   },
   doneCard: {
-    backgroundColor: C.teal900,
+    backgroundColor: c.teal900,
     borderRadius: S.radius,
     padding: 16,
     marginTop: 10,
   },
-  doneTitle: { fontFamily: F.sans, fontSize: 16, fontWeight: '800', color: C.white },
-  doneBody: { fontFamily: F.sans, fontSize: 13.5, color: C.navInactive, marginTop: 6, lineHeight: 20 },
+  doneTitle: { fontFamily: F.sans, fontSize: 16, fontWeight: '800', color: c.white },
+  doneBody: { fontFamily: F.sans, fontSize: 13.5, color: c.navInactive, marginTop: 6, lineHeight: 20 },
   /* ---- Mushaf page (same as QuranBook) ---- */
   mushaf: {
     marginTop: 4,
     backgroundColor: MUSHAF_BG,
     borderWidth: 2.5,
-    borderColor: C.teal900,
+    borderColor: c.teal900,
     borderRadius: 8,
     padding: 8,
-    shadowColor: C.teal950,
+    shadowColor: c.teal950,
     shadowOpacity: 0.16,
     shadowRadius: 14,
     shadowOffset: { width: 0, height: 6 },
@@ -1208,7 +1211,7 @@ const styles = StyleSheet.create({
   },
   mushafInner: {
     borderWidth: 1.5,
-    borderColor: C.teal700,
+    borderColor: c.teal700,
     borderRadius: 4,
     paddingHorizontal: 16,
     paddingVertical: 12,
@@ -1220,20 +1223,20 @@ const styles = StyleSheet.create({
     fontSize: 12.5,
     fontWeight: '800',
     letterSpacing: 4,
-    color: C.teal700,
+    color: c.teal700,
     textAlign: 'center',
     marginVertical: 10,
   },
   bandOuter: {
     borderWidth: 1,
-    borderColor: C.teal700,
+    borderColor: c.teal700,
     padding: 3,
     marginHorizontal: 6,
   },
   surahBand: {
     borderWidth: 2,
-    borderColor: C.teal900,
-    backgroundColor: C.teal100,
+    borderColor: c.teal900,
+    backgroundColor: c.teal100,
     paddingVertical: 8,
     paddingHorizontal: 10,
     alignItems: 'center',
@@ -1242,7 +1245,7 @@ const styles = StyleSheet.create({
     fontFamily: F.arabic,
     fontSize: 25,
     lineHeight: 38,
-    color: C.teal950,
+    color: c.teal950,
     textAlign: 'center',
   },
   bismillah: {
@@ -1265,16 +1268,16 @@ const styles = StyleSheet.create({
   marker: {
     fontFamily: F.arabic,
     fontSize: 14.5,
-    color: C.teal700,
-    backgroundColor: C.teal100,
+    color: c.teal700,
+    backgroundColor: c.teal100,
     borderRadius: 13,
   },
-  ayahPlaying: { color: C.teal500 },
+  ayahPlaying: { color: c.teal500 },
   mushafFoot: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     borderTopWidth: 1,
-    borderTopColor: C.line,
+    borderTopColor: c.line,
     borderStyle: 'dashed',
     marginTop: 10,
     paddingTop: 8,
@@ -1284,22 +1287,22 @@ const styles = StyleSheet.create({
     fontSize: 11.5,
     fontWeight: '800',
     letterSpacing: 1,
-    color: C.muted,
+    color: c.muted,
   },
   /* ---- Players ---- */
   player: { borderRadius: 20, paddingHorizontal: 16, paddingVertical: 14, marginTop: 16 },
   playerDark: {
-    backgroundColor: C.teal900,
-    shadowColor: C.teal950,
+    backgroundColor: c.teal900,
+    shadowColor: c.teal950,
     shadowOpacity: 0.3,
     shadowRadius: 14,
     shadowOffset: { width: 0, height: 7 },
     elevation: 5,
   },
   playerLight: {
-    backgroundColor: C.white,
+    backgroundColor: c.white,
     borderWidth: 1,
-    borderColor: C.line,
+    borderColor: c.line,
   },
   playerRow: { flexDirection: 'row', gap: 14 },
   playBtn: {
@@ -1310,30 +1313,30 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     flexShrink: 0,
   },
-  playBtnPeach: { backgroundColor: C.peachMid },
-  playBtnTeal: { backgroundColor: C.teal700 },
+  playBtnPeach: { backgroundColor: c.peachMid },
+  playBtnTeal: { backgroundColor: c.teal700 },
   playIcon: { fontSize: 20, textAlign: 'center' },
-  playIconPeach: { color: C.white },
-  playIconTeal: { color: C.white },
+  playIconPeach: { color: c.white },
+  playIconTeal: { color: c.white },
   playerBody: { flex: 1 },
-  playerTitle: { fontFamily: F.sans, fontSize: 14.5, fontWeight: '800', color: C.ink },
-  playerTitleDark: { color: C.white },
+  playerTitle: { fontFamily: F.sans, fontSize: 14.5, fontWeight: '800', color: c.ink },
+  playerTitleDark: { color: c.white },
   playerTrack: { height: 6, borderRadius: 999, overflow: 'hidden', marginTop: 10, marginBottom: 6 },
   playerTrackDark: { backgroundColor: 'rgba(255,255,255,0.22)' },
-  playerTrackLight: { backgroundColor: C.teal100 },
+  playerTrackLight: { backgroundColor: c.teal100 },
   playerFill: { height: 6, borderRadius: 999 },
   playerTimes: { flexDirection: 'row', justifyContent: 'space-between' },
-  playerTime: { fontFamily: F.sans, fontSize: 12, color: C.muted },
-  playerTimeDark: { color: C.navInactive },
+  playerTime: { fontFamily: F.sans, fontSize: 12, color: c.muted },
+  playerTimeDark: { color: c.navInactive },
   playerNote: { fontFamily: F.sans, fontSize: 12.5, lineHeight: 18, marginTop: 10 },
-  playerNoteDark: { color: C.navInactive },
-  playerNoteLight: { color: C.muted },
+  playerNoteDark: { color: c.navInactive },
+  playerNoteLight: { color: c.muted },
   /* ---- Tarjuma list ---- */
   ayahRow: {
     paddingHorizontal: 4,
     paddingVertical: 14,
     borderBottomWidth: 1,
-    borderBottomColor: C.line,
+    borderBottomColor: c.line,
     borderStyle: 'dashed',
     borderRadius: 12,
   },
@@ -1342,34 +1345,34 @@ const styles = StyleSheet.create({
     fontFamily: F.arabic,
     fontSize: 25,
     lineHeight: 52,
-    color: C.ink,
+    color: c.ink,
     textAlign: 'right',
   },
   translit: {
     fontFamily: F.sans,
     fontSize: 13.5,
-    color: C.teal700,
+    color: c.teal700,
     lineHeight: 21,
     marginTop: 6,
   },
   urduText: {
     fontSize: 15,
     lineHeight: 26,
-    color: C.ink,
+    color: c.ink,
     textAlign: 'right',
     marginTop: 6,
   },
   english: {
     fontFamily: F.sans,
     fontSize: 13.5,
-    color: C.muted,
+    color: c.muted,
     lineHeight: 21,
     marginTop: 3,
   },
   pageFooter: {
     fontFamily: F.sans,
     fontSize: 12.5,
-    color: C.muted,
+    color: c.muted,
     textAlign: 'center',
     marginTop: 10,
   },

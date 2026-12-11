@@ -16,7 +16,8 @@ import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Linking, Pressable, ScrollView, Text, View } from 'react-native';
 import type { ScreenProps } from '../lib/nav';
 import { stringsFor } from '../lib/strings';
-import { C, T } from '../lib/theme';
+import { C, T, makeT, makeL, type Palette} from '../lib/theme';
+import { usePalette } from '../lib/appTheme';
 import { Card, Input, PillButton, SegmentedControl, TealHead } from '../components/ui';
 import {
   listFeedback,
@@ -31,6 +32,7 @@ import {
 const SUPPORT_EMAIL = 'support@ahdora.me';
 
 export default function SupportScreen({ lang }: ScreenProps) {
+  const c = usePalette(); const t = makeT(c); const l = makeL(c);
   const s = stringsFor(lang);
   const [type, setType] = useState<FeedbackType>('feedback');
   const [subject, setSubject] = useState('');
@@ -91,17 +93,17 @@ export default function SupportScreen({ lang }: ScreenProps) {
   return (
     <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 24 }}>
       <TealHead style={{ marginTop: 14 }}>
-        <Text style={{ fontFamily: 'PlusJakartaSans', fontSize: 20, fontWeight: '800', color: C.white }}>
+        <Text style={{ fontFamily: 'PlusJakartaSans', fontSize: 20, fontWeight: '800', color: c.white }}>
           {s.supTitle}
         </Text>
-        <Text style={{ fontFamily: 'PlusJakartaSans', fontSize: 13, color: C.navInactive, marginTop: 4 }}>
+        <Text style={{ fontFamily: 'PlusJakartaSans', fontSize: 13, color: c.navInactive, marginTop: 4 }}>
           {s.supSub}
         </Text>
       </TealHead>
       <View style={{ paddingHorizontal: 16, paddingTop: 16 }}>
         <Card>
-          <Text style={T.cardTitle}>{s.supEmailT}</Text>
-          <Text style={[T.cardBody, { marginTop: 6 }]}>{s.supEmailBody}</Text>
+          <Text style={t.cardTitle}>{s.supEmailT}</Text>
+          <Text style={[t.cardBody, { marginTop: 6 }]}>{s.supEmailBody}</Text>
           <Pressable
             onPress={() => void Linking.openURL(`mailto:${SUPPORT_EMAIL}`)}
             accessibilityRole="link"
@@ -113,7 +115,7 @@ export default function SupportScreen({ lang }: ScreenProps) {
                 fontFamily: 'PlusJakartaSans',
                 fontSize: 15,
                 fontWeight: '800',
-                color: C.teal700,
+                color: c.teal700,
               }}
             >
               {SUPPORT_EMAIL}
@@ -122,7 +124,7 @@ export default function SupportScreen({ lang }: ScreenProps) {
         </Card>
 
         <Card>
-          <Text style={T.cardTitle}>{s.supSendTitle}</Text>
+          <Text style={t.cardTitle}>{s.supSendTitle}</Text>
           <View style={{ marginTop: 12 }}>
             <SegmentedControl
               options={[
@@ -149,9 +151,9 @@ export default function SupportScreen({ lang }: ScreenProps) {
             numberOfLines={5}
             style={{ marginTop: 10, minHeight: 110, textAlignVertical: 'top' }}
           />
-          {error ? <Text style={[T.error, { marginTop: 8 }]}>{error}</Text> : null}
+          {error ? <Text style={[t.error, { marginTop: 8 }]}>{error}</Text> : null}
           {sent ? (
-            <Text style={[T.cardBody, { marginTop: 8, color: C.teal700, fontWeight: '700' }]}>
+            <Text style={[t.cardBody, { marginTop: 8, color: c.teal700, fontWeight: '700' }]}>
               {s.supSent}
             </Text>
           ) : null}
@@ -165,17 +167,17 @@ export default function SupportScreen({ lang }: ScreenProps) {
               busy={busy}
             />
           </View>
-          <Text style={[T.note, { marginTop: 10 }]}>{s.supNote}</Text>
+          <Text style={[t.note, { marginTop: 10 }]}>{s.supNote}</Text>
         </Card>
 
         <Card>
-          <Text style={T.cardTitle}>{s.supMineTitle}</Text>
+          <Text style={t.cardTitle}>{s.supMineTitle}</Text>
           {loading ? (
-            <ActivityIndicator color={C.teal700} style={{ marginVertical: 16 }} />
+            <ActivityIndicator color={c.teal700} style={{ marginVertical: 16 }} />
           ) : listError ? (
-            <Text style={[T.error, { marginTop: 8 }]}>{listError}</Text>
+            <Text style={[t.error, { marginTop: 8 }]}>{listError}</Text>
           ) : items.length === 0 ? (
-            <Text style={[T.cardBody, { marginTop: 6 }]}>{s.supNone}</Text>
+            <Text style={[t.cardBody, { marginTop: 6 }]}>{s.supNone}</Text>
           ) : (
             items.map((it) => (
               <View
@@ -183,19 +185,19 @@ export default function SupportScreen({ lang }: ScreenProps) {
                 style={{
                   paddingVertical: 10,
                   borderBottomWidth: 1,
-                  borderBottomColor: C.line,
+                  borderBottomColor: c.line,
                 }}
               >
                 <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8 }}>
-                  <Text style={[T.cardTitle, { fontSize: 14 }]}>{it.subject}</Text>
-                  <Text style={[T.cardBody, { color: C.teal700, fontWeight: '700' }]}>
+                  <Text style={[t.cardTitle, { fontSize: 14 }]}>{it.subject}</Text>
+                  <Text style={[t.cardBody, { color: c.teal700, fontWeight: '700' }]}>
                     {statusLabel(it.status)}
                   </Text>
                 </View>
-                <Text style={[T.cardBody, { marginTop: 4 }]} numberOfLines={3}>
+                <Text style={[t.cardBody, { marginTop: 4 }]} numberOfLines={3}>
                   {it.message}
                 </Text>
-                <Text style={[T.cardBody, { marginTop: 4, color: C.muted }]}>
+                <Text style={[t.cardBody, { marginTop: 4, color: c.muted }]}>
                   {it.type === 'complaint' ? s.supComplaint : s.supFeedback} ·{' '}
                   {new Date(it.createdAt).toLocaleDateString()}
                 </Text>

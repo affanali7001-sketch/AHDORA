@@ -16,7 +16,8 @@ import { ActivityIndicator, Pressable, ScrollView, Share, StyleSheet, Text, View
 import { apiFetch } from '../lib/api';
 import type { ScreenProps } from '../lib/nav';
 import { stringsFor, type AppLanguage } from '../lib/strings';
-import { C, L, T } from '../lib/theme';
+import { C, L, T, makeT, makeL, type Palette} from '../lib/theme';
+import { usePalette } from '../lib/appTheme';
 import { Card, Chip, EmptyState, Input, PillButton, TealHead } from '../components/ui';
 import {
   acceptChallengeInvite,
@@ -112,6 +113,7 @@ function missedDays(p: ChallengeParticipation): number {
 }
 
 export default function ChallengesScreen({ lang }: ScreenProps) {
+  const c = usePalette(); const t = makeT(c); const l = makeL(c); const styles = makeStyles(c);
   const s = stringsFor(lang);
   const [active, setActive] = useState<ChallengeParticipation[]>([]);
   const [templates, setTemplates] = useState<ChallengeTemplate[]>([]);
@@ -344,20 +346,20 @@ export default function ChallengesScreen({ lang }: ScreenProps) {
   }
 
   return (
-    <ScrollView contentContainerStyle={L.scroll} showsVerticalScrollIndicator={false}>
-      <Text style={T.title}>{s.chTitle}</Text>
-      <Text style={T.sub}>{s.chSub}</Text>
+    <ScrollView contentContainerStyle={l.scroll} showsVerticalScrollIndicator={false}>
+      <Text style={t.title}>{s.chTitle}</Text>
+      <Text style={t.sub}>{s.chSub}</Text>
 
       {loading ? (
-        <ActivityIndicator color={C.teal700} style={{ marginVertical: 24 }} />
+        <ActivityIndicator color={c.teal700} style={{ marginVertical: 24 }} />
       ) : error && active.length === 0 && templates.length === 0 ? (
         <Card>
-          <Text style={T.error}>{error}</Text>
+          <Text style={t.error}>{error}</Text>
           <PillButton label={s.retry} onPress={() => void load()} />
         </Card>
       ) : (
         <View>
-          {error ? <Text style={T.error}>{error}</Text> : null}
+          {error ? <Text style={t.error}>{error}</Text> : null}
           {notice ? <Text style={styles.notice}>{notice}</Text> : null}
 
           {/* Hero — first active challenge */}
@@ -437,9 +439,9 @@ export default function ChallengesScreen({ lang }: ScreenProps) {
               Always visible: a request should not be buried under
               Discover or inside the invite picker. */}
           <Card>
-            <Text style={T.cardTitle}>{pendingCount > 0 ? `${s.frPending} (${pendingCount})` : s.frPending}</Text>
+            <Text style={t.cardTitle}>{pendingCount > 0 ? `${s.frPending} (${pendingCount})` : s.frPending}</Text>
             {incoming.length === 0 && invites.length === 0 ? (
-              <Text style={[T.cardBody, { marginTop: 6 }]}>{s.frNoPending}</Text>
+              <Text style={[t.cardBody, { marginTop: 6 }]}>{s.frNoPending}</Text>
             ) : (
               <>
                 {incoming.map((r, i) =>
@@ -510,8 +512,8 @@ export default function ChallengesScreen({ lang }: ScreenProps) {
               picker). Non-friends get a Request button too, exactly
               like Study. */}
           <Card>
-            <Text style={T.cardTitle}>{s.chUsersT}</Text>
-            <Text style={[T.cardBody, { marginTop: 6 }]}>{s.chUsersBody}</Text>
+            <Text style={t.cardTitle}>{s.chUsersT}</Text>
+            <Text style={[t.cardBody, { marginTop: 6 }]}>{s.chUsersBody}</Text>
             <View style={{ marginTop: 10 }}>
               <Input
                 value={challengeUserQuery}
@@ -529,7 +531,7 @@ export default function ChallengesScreen({ lang }: ScreenProps) {
                 .slice(0, 5);
               if (rows.length === 0) {
                 return (
-                  <Text style={[T.cardBody, { marginTop: 8 }]}>{s.chNoUsers}</Text>
+                  <Text style={[t.cardBody, { marginTop: 8 }]}>{s.chNoUsers}</Text>
                 );
               }
               return rows.map((u, i) => {
@@ -590,8 +592,8 @@ export default function ChallengesScreen({ lang }: ScreenProps) {
               Friends/Study/Search sorts first. */}
           {showInvitePicker && hero ? (
             <Card>
-              <Text style={T.cardTitle}>{s.chInvitePick}</Text>
-              <Text style={[T.cardBody, { marginTop: 4 }]}>{s.chInviteAll}</Text>
+              <Text style={t.cardTitle}>{s.chInvitePick}</Text>
+              <Text style={[t.cardBody, { marginTop: 4 }]}>{s.chInviteAll}</Text>
               <View style={{ marginTop: 10 }}>
                 <Input
                   value={inviteQuery}
@@ -615,7 +617,7 @@ export default function ChallengesScreen({ lang }: ScreenProps) {
                   });
                 if (rows.length === 0) {
                   return (
-                    <Text style={[T.cardBody, { marginTop: 8 }]}>{s.chNoUsers}</Text>
+                    <Text style={[t.cardBody, { marginTop: 8 }]}>{s.chNoUsers}</Text>
                   );
                 }
                 return rows.map((u, i) => {
@@ -680,9 +682,9 @@ export default function ChallengesScreen({ lang }: ScreenProps) {
 
           {/* Friends' streaks — shared progress only */}
           <Card>
-            <Text style={T.cardTitle}>{s.chFriendH}</Text>
+            <Text style={t.cardTitle}>{s.chFriendH}</Text>
             {friendProgress.length === 0 ? (
-              <Text style={[T.cardBody, { marginTop: 6 }]}>{s.chNoShared}</Text>
+              <Text style={[t.cardBody, { marginTop: 6 }]}>{s.chNoShared}</Text>
             ) : (
               friendProgress.map(({ friend, progress }, i) => (
                 <View key={friend.id} style={styles.friendRow}>
@@ -702,7 +704,7 @@ export default function ChallengesScreen({ lang }: ScreenProps) {
                 </View>
               ))
             )}
-            <Text style={[T.cardBody, { marginTop: 10 }]}>{s.chFriendNote}</Text>
+            <Text style={[t.cardBody, { marginTop: 10 }]}>{s.chFriendNote}</Text>
           </Card>
 
           {/* Dare rule */}
@@ -727,13 +729,13 @@ export default function ChallengesScreen({ lang }: ScreenProps) {
           </View>
           {selectedTemplate ? (
             <Card>
-              <Text style={T.cardTitle}>{selectedTemplate.title}</Text>
-              <Text style={[T.cardBody, { marginTop: 4 }]}>{selectedTemplate.description}</Text>
-              <Text style={[T.cardBody, { marginTop: 4 }]}>
+              <Text style={t.cardTitle}>{selectedTemplate.title}</Text>
+              <Text style={[t.cardBody, { marginTop: 4 }]}>{selectedTemplate.description}</Text>
+              <Text style={[t.cardBody, { marginTop: 4 }]}>
                 {selectedTemplate.durationDays} days · {selectedTemplate.requirement}
               </Text>
               {selectedTemplate.rules.map((rule) => (
-                <Text key={rule} style={[T.cardBody, { marginTop: 2 }]}>
+                <Text key={rule} style={[t.cardBody, { marginTop: 2 }]}>
                   • {rule}
                 </Text>
               ))}
@@ -767,83 +769,83 @@ export default function ChallengesScreen({ lang }: ScreenProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (c: Palette) => StyleSheet.create({
   notice: {
     fontFamily: 'PlusJakartaSans',
     fontSize: 13,
     fontWeight: '700',
-    color: C.teal700,
-    backgroundColor: C.teal100,
+    color: c.teal700,
+    backgroundColor: c.teal100,
     borderRadius: 12,
     padding: 10,
     marginTop: 12,
     lineHeight: 18,
   },
   heroHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: 8 },
-  heroTitle: { fontFamily: 'PlusJakartaSans', fontSize: 17, fontWeight: '800', color: C.white, flex: 1 },
+  heroTitle: { fontFamily: 'PlusJakartaSans', fontSize: 17, fontWeight: '800', color: c.white, flex: 1 },
   heroTag: {
     fontFamily: 'PlusJakartaSans',
     fontSize: 11,
     fontWeight: '800',
-    backgroundColor: C.peach,
-    color: C.peachInk,
+    backgroundColor: c.peach,
+    color: c.peachInk,
     borderRadius: 999,
     paddingHorizontal: 9,
     paddingVertical: 4,
     overflow: 'hidden',
   },
-  heroStreak: { fontFamily: 'PlusJakartaSans', fontSize: 26, fontWeight: '800', color: C.white, marginTop: 12 },
-  heroStreakSub: { fontSize: 15, fontWeight: '700', color: C.navInactive },
+  heroStreak: { fontFamily: 'PlusJakartaSans', fontSize: 26, fontWeight: '800', color: c.white, marginTop: 12 },
+  heroStreakSub: { fontSize: 15, fontWeight: '700', color: c.navInactive },
   streakGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 5, marginTop: 10 },
   streakCell: {
     width: '12.5%',
     aspectRatio: 1,
     borderRadius: 9,
-    backgroundColor: C.teal100,
+    backgroundColor: c.teal100,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  streakDone: { backgroundColor: C.teal500 },
-  streakToday: { backgroundColor: C.peach, borderWidth: 2, borderColor: C.peachMid },
+  streakDone: { backgroundColor: c.teal500 },
+  streakToday: { backgroundColor: c.peach, borderWidth: 2, borderColor: c.peachMid },
   streakMissed: { backgroundColor: '#FDF0ED' },
-  streakCellText: { fontFamily: 'PlusJakartaSans', fontSize: 12, fontWeight: '700', color: C.muted },
-  streakDoneText: { color: C.white },
-  streakTodayText: { color: C.peachInk },
-  heroNote: { fontFamily: 'PlusJakartaSans', fontSize: 12.5, color: C.navInactive, marginTop: 10, lineHeight: 18 },
+  streakCellText: { fontFamily: 'PlusJakartaSans', fontSize: 12, fontWeight: '700', color: c.muted },
+  streakDoneText: { color: c.white },
+  streakTodayText: { color: c.peachInk },
+  heroNote: { fontFamily: 'PlusJakartaSans', fontSize: 12.5, color: c.navInactive, marginTop: 10, lineHeight: 18 },
   heroBtns: { flexDirection: 'row', gap: 8, marginTop: 14 },
-  checkedIn: { fontFamily: 'PlusJakartaSans', fontSize: 13, fontWeight: '700', color: C.navInactive, textAlign: 'center', marginTop: 4 },
-  leave: { fontFamily: 'PlusJakartaSans', fontSize: 13, fontWeight: '700', color: C.peachInk, textAlign: 'center', marginTop: 10 },
-  friendRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: C.line },
+  checkedIn: { fontFamily: 'PlusJakartaSans', fontSize: 13, fontWeight: '700', color: c.navInactive, textAlign: 'center', marginTop: 4 },
+  leave: { fontFamily: 'PlusJakartaSans', fontSize: 13, fontWeight: '700', color: c.peachInk, textAlign: 'center', marginTop: 10 },
+  friendRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: c.line },
   reqBtns: { flexDirection: 'row', gap: 6 },
   userBtns: { flexDirection: 'column', gap: 6, alignItems: 'flex-end' },
   targetRow: {
-    backgroundColor: C.teal100,
+    backgroundColor: c.teal100,
     borderRadius: 12,
     paddingHorizontal: 8,
     marginHorizontal: -8,
   },
-  avatar: { width: 44, height: 44, borderRadius: 22, backgroundColor: C.teal700, alignItems: 'center', justifyContent: 'center' },
-  avatarPeach: { backgroundColor: C.peachMid },
-  avatarText: { fontFamily: 'PlusJakartaSans', fontSize: 17, fontWeight: '800', color: C.white },
-  avatarTextPeach: { color: C.white },
-  friendName: { fontFamily: 'PlusJakartaSans', fontSize: 15, fontWeight: '700', color: C.ink, flex: 1 },
-  friendSub: { fontFamily: 'PlusJakartaSans', fontSize: 12.5, color: C.muted, marginTop: 2 },
+  avatar: { width: 44, height: 44, borderRadius: 22, backgroundColor: c.teal700, alignItems: 'center', justifyContent: 'center' },
+  avatarPeach: { backgroundColor: c.peachMid },
+  avatarText: { fontFamily: 'PlusJakartaSans', fontSize: 17, fontWeight: '800', color: c.white },
+  avatarTextPeach: { color: c.white },
+  friendName: { fontFamily: 'PlusJakartaSans', fontSize: 15, fontWeight: '700', color: c.ink, flex: 1 },
+  friendSub: { fontFamily: 'PlusJakartaSans', fontSize: 12.5, color: c.muted, marginTop: 2 },
   rankTag: {
     fontFamily: 'PlusJakartaSans',
     fontSize: 11,
     fontWeight: '800',
-    backgroundColor: C.teal100,
-    color: C.teal900,
+    backgroundColor: c.teal100,
+    color: c.teal900,
     borderRadius: 999,
     paddingHorizontal: 9,
     paddingVertical: 4,
     overflow: 'hidden',
   },
-  dareCard: { backgroundColor: C.peach, borderWidth: 1, borderColor: C.peach, borderRadius: 20, padding: 16, marginBottom: 12 },
-  dareTitle: { fontFamily: 'PlusJakartaSans', fontSize: 15.5, fontWeight: '800', color: C.peachInk },
-  dareBody: { fontFamily: 'PlusJakartaSans', fontSize: 14, color: C.peachInk, lineHeight: 22, marginTop: 6, marginBottom: 12 },
-  dareText: { fontFamily: 'PlusJakartaSans', fontSize: 14, fontWeight: '700', color: C.peachInk, lineHeight: 20, marginTop: 10 },
+  dareCard: { backgroundColor: c.peach, borderWidth: 1, borderColor: c.peach, borderRadius: 20, padding: 16, marginBottom: 12 },
+  dareTitle: { fontFamily: 'PlusJakartaSans', fontSize: 15.5, fontWeight: '800', color: c.peachInk },
+  dareBody: { fontFamily: 'PlusJakartaSans', fontSize: 14, color: c.peachInk, lineHeight: 22, marginTop: 6, marginBottom: 12 },
+  dareText: { fontFamily: 'PlusJakartaSans', fontSize: 14, fontWeight: '700', color: c.peachInk, lineHeight: 20, marginTop: 10 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', marginTop: 2 },
   addRow: { flexDirection: 'row', gap: 8, alignItems: 'center', marginTop: 8, marginBottom: 8 },
-  footnote: { fontFamily: 'PlusJakartaSans', fontSize: 12.5, color: C.muted, lineHeight: 18, marginTop: 10, textAlign: 'center' },
+  footnote: { fontFamily: 'PlusJakartaSans', fontSize: 12.5, color: c.muted, lineHeight: 18, marginTop: 10, textAlign: 'center' },
 });

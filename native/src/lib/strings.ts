@@ -69,6 +69,8 @@ const en = {
   navQuran: 'Quran',
   navFocus: 'Focus',
   navProfile: 'Profile',
+  navSalah: 'Salah',
+  navMore: 'More',
   screenNotFound: 'Screen not found',
   screenNotFoundBody: 'This screen does not exist. Go back and try again.',
   // ---- home ----
@@ -985,6 +987,8 @@ const hi: typeof en = {
   navQuran: 'Quran',
   navFocus: 'Focus',
   navProfile: 'Profile',
+  navSalah: 'Salah',
+  navMore: 'More',
   screenNotFound: 'Screen not found',
   screenNotFoundBody: 'Ye screen maujood nahi hai. Wapas jao aur dobara try karo.',
   // ---- home ----

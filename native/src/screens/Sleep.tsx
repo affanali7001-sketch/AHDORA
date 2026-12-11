@@ -26,7 +26,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { ActivityIndicator, AppState, ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { ScreenProps } from '../lib/nav';
 import { stringsFor } from '../lib/strings';
-import { C, L, T } from '../lib/theme';
+import { C, L, T, makeT, makeL, type Palette} from '../lib/theme';
+import { usePalette } from '../lib/appTheme';
 import { Card, PillButton, Switch, TealHead } from '../components/ui';
 import { getProfile, loadCachedProfile } from '../lib/apiSocial';
 import { formatTime12h } from '../lib/apiCore';
@@ -83,6 +84,7 @@ function isToday(d: Date): boolean {
 }
 
 export default function SleepScreen({ lang, goTo }: ScreenProps) {
+  const c = usePalette(); const t = makeT(c); const l = makeL(c); const styles = makeStyles(c);
   const s = stringsFor(lang);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -298,22 +300,22 @@ export default function SleepScreen({ lang, goTo }: ScreenProps) {
   }
 
   return (
-    <ScrollView contentContainerStyle={L.scroll} showsVerticalScrollIndicator={false}>
-      <Text style={T.title}>{s.sleepTitle}</Text>
-      <Text style={T.sub}>{s.sleepSub}</Text>
+    <ScrollView contentContainerStyle={l.scroll} showsVerticalScrollIndicator={false}>
+      <Text style={t.title}>{s.sleepTitle}</Text>
+      <Text style={t.sub}>{s.sleepSub}</Text>
 
       {loading ? (
-        <ActivityIndicator color={C.teal700} style={{ marginVertical: 24 }} />
+        <ActivityIndicator color={c.teal700} style={{ marginVertical: 24 }} />
       ) : error && !hasSchedule ? (
         <Card>
-          <Text style={T.error}>{error}</Text>
+          <Text style={t.error}>{error}</Text>
           <PillButton label={s.retry} onPress={() => void load()} />
         </Card>
       ) : (
         <View>
-          {error ? <Text style={T.error}>{error}</Text> : null}
+          {error ? <Text style={t.error}>{error}</Text> : null}
           {scheduleCached ? (
-            <Text style={[T.cardBody, { marginTop: 6 }]}>{s.sleepCachedNote}</Text>
+            <Text style={[t.cardBody, { marginTop: 6 }]}>{s.sleepCachedNote}</Text>
           ) : null}
 
           {/* Dark-teal header card: real schedule */}
@@ -331,8 +333,8 @@ export default function SleepScreen({ lang, goTo }: ScreenProps) {
 
           {/* Last night — real sleep only, never the schedule */}
           <Card>
-            <Text style={T.cardTitle}>{s.sleepLast}</Text>
-            <Text style={[T.cardBody, { marginTop: 6 }]}>{s.sleepNoActual}</Text>
+            <Text style={t.cardTitle}>{s.sleepLast}</Text>
+            <Text style={[t.cardBody, { marginTop: 6 }]}>{s.sleepNoActual}</Text>
           </Card>
 
           {/* Blocking settings */}
@@ -352,13 +354,13 @@ export default function SleepScreen({ lang, goTo }: ScreenProps) {
               <Switch value={warnFirst} onValueChange={(v) => void setWarn(v)} />
             </View>
           </Card>
-          {syncMsg ? <Text style={T.error}>{syncMsg}</Text> : null}
+          {syncMsg ? <Text style={t.error}>{syncMsg}</Text> : null}
 
           {/* Real warning state — what is actually scheduled, or why not */}
           <Card>
-            <Text style={T.cardTitle}>{s.sleepWarnT}</Text>
+            <Text style={t.cardTitle}>{s.sleepWarnT}</Text>
             <Text style={[styles.warnLine, { marginTop: 6 }]}>{warnLine}</Text>
-            {warnDetail ? <Text style={[T.cardBody, { marginTop: 4 }]}>{warnDetail}</Text> : null}
+            {warnDetail ? <Text style={[t.cardBody, { marginTop: 4 }]}>{warnDetail}</Text> : null}
             {hasSchedule && permStatus !== 'granted' ? (
               <View style={{ marginTop: 10 }}>
                 <PillButton label={s.sleepWarnPermBtn} small onPress={() => void askPermission()} />
@@ -382,8 +384,8 @@ export default function SleepScreen({ lang, goTo }: ScreenProps) {
                 plainly and open the exact page to allow it. */}
             {exactAlarm === false ? (
               <View style={{ marginTop: 14 }}>
-                <Text style={T.cardTitle}>{s.sleepExactT}</Text>
-                <Text style={[T.cardBody, { marginTop: 4 }]}>{s.sleepExactS}</Text>
+                <Text style={t.cardTitle}>{s.sleepExactT}</Text>
+                <Text style={[t.cardBody, { marginTop: 4 }]}>{s.sleepExactS}</Text>
                 <View style={{ marginTop: 10 }}>
                   <PillButton
                     label={s.sleepExactBtn}
@@ -396,7 +398,7 @@ export default function SleepScreen({ lang, goTo }: ScreenProps) {
               </View>
             ) : null}
             {exactAlarm === true ? (
-              <Text style={[T.cardBody, { marginTop: 10 }]}>{s.sleepExactOn}</Text>
+              <Text style={[t.cardBody, { marginTop: 10 }]}>{s.sleepExactOn}</Text>
             ) : null}
           </Card>
           <Text style={styles.note}>{s.sleepWarnNote}</Text>
@@ -409,22 +411,22 @@ export default function SleepScreen({ lang, goTo }: ScreenProps) {
   );
 }
 
-const styles = StyleSheet.create({
-  headLabel: { fontFamily: 'PlusJakartaSans', fontSize: 12.5, fontWeight: '700', color: C.navInactive },
-  headTime: { fontFamily: 'PlusJakartaSans', fontSize: 26, fontWeight: '800', color: C.white, marginTop: 4 },
-  headSub: { fontFamily: 'PlusJakartaSans', fontSize: 13, color: C.navInactive, marginTop: 4, lineHeight: 19 },
-  note: { fontFamily: 'PlusJakartaSans', fontSize: 13, color: C.muted, lineHeight: 19, marginBottom: 12 },
+const makeStyles = (c: Palette) => StyleSheet.create({
+  headLabel: { fontFamily: 'PlusJakartaSans', fontSize: 12.5, fontWeight: '700', color: c.navInactive },
+  headTime: { fontFamily: 'PlusJakartaSans', fontSize: 26, fontWeight: '800', color: c.white, marginTop: 4 },
+  headSub: { fontFamily: 'PlusJakartaSans', fontSize: 13, color: c.navInactive, marginTop: 4, lineHeight: 19 },
+  note: { fontFamily: 'PlusJakartaSans', fontSize: 13, color: c.muted, lineHeight: 19, marginBottom: 12 },
   switchRow: {
     flexDirection: 'row',
     alignItems: 'flex-start',
     gap: 12,
     paddingVertical: 13,
     borderBottomWidth: 1,
-    borderBottomColor: C.line,
+    borderBottomColor: c.line,
   },
   switchText: { flex: 1 },
-  switchLabel: { fontFamily: 'PlusJakartaSans', fontSize: 14.5, fontWeight: '700', color: C.ink },
-  switchSub: { fontFamily: 'PlusJakartaSans', fontSize: 12.5, color: C.muted, lineHeight: 18, marginTop: 2 },
-  warnLine: { fontFamily: 'PlusJakartaSans', fontSize: 14.5, fontWeight: '700', color: C.ink, lineHeight: 21 },
-  testMsg: { fontFamily: 'PlusJakartaSans', fontSize: 13, fontWeight: '700', color: C.teal700, marginTop: 10 },
+  switchLabel: { fontFamily: 'PlusJakartaSans', fontSize: 14.5, fontWeight: '700', color: c.ink },
+  switchSub: { fontFamily: 'PlusJakartaSans', fontSize: 12.5, color: c.muted, lineHeight: 18, marginTop: 2 },
+  warnLine: { fontFamily: 'PlusJakartaSans', fontSize: 14.5, fontWeight: '700', color: c.ink, lineHeight: 21 },
+  testMsg: { fontFamily: 'PlusJakartaSans', fontSize: 13, fontWeight: '700', color: c.teal700, marginTop: 10 },
 });

@@ -115,7 +115,7 @@ const CHANNEL_ID = 'ahdora-fasting';
 const IDS_KEY = '@ahdora/notif/fastingIds';
 const ENABLED_KEY = '@ahdora/notif/fastingEnabled';
 /** Mihrab primary green from the app theme (C.teal700) — on-brand, no new colour. */
-const TEAL = '#1F5E49';
+const TEAL = '#176B5B';
 
 /* ------------------------------------------------------------------ */
 /* Date helpers (local calendar, no timezone tricks)                  */

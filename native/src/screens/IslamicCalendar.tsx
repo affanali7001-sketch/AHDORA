@@ -41,7 +41,8 @@ import {
 } from 'react-native';
 import type { ScreenProps } from '../lib/nav';
 import { stringsFor } from '../lib/strings';
-import { C, F, L, T } from '../lib/theme';
+import { C, F, L, T, makeT, makeL, type Palette} from '../lib/theme';
+import { usePalette } from '../lib/appTheme';
 import { Card, Chip, EmptyState, Input, PillButton } from '../components/ui';
 import {
   fetchHijriEvents,
@@ -227,6 +228,7 @@ const JUMP_YEARS: number[] = [];
 for (let y = 2020; y <= 2060; y += 1) JUMP_YEARS.push(y);
 
 export default function IslamicCalendarScreen({ lang }: ScreenProps) {
+  const c = usePalette(); const t = makeT(c); const l = makeL(c); const styles = makeStyles(c);
   const s = stringsFor(lang);
   const now = new Date();
   const [view, setView] = useState({ year: now.getFullYear(), month: now.getMonth() + 1 });
@@ -441,17 +443,17 @@ export default function IslamicCalendarScreen({ lang }: ScreenProps) {
   };
 
   return (
-    <ScrollView contentContainerStyle={L.scroll} showsVerticalScrollIndicator={false}>
-      <Text style={T.title}>{s.islamicCalTitle}</Text>
-      <Text style={[T.sub, { marginBottom: 14 }]}>{s.islamicCalSub}</Text>
+    <ScrollView contentContainerStyle={l.scroll} showsVerticalScrollIndicator={false}>
+      <Text style={t.title}>{s.islamicCalTitle}</Text>
+      <Text style={[t.sub, { marginBottom: 14 }]}>{s.islamicCalSub}</Text>
 
       {/* Ask a question (user request 2026-11-22): type or tap a
           question — "Eid kab hai?", "Bakrid kab hai 2028 me?" —
           and the real date appears below, from the live events
           endpoint (never invented). */}
       <Card>
-        <Text style={T.cardTitle}>{s.askTitle}</Text>
-        <Text style={[T.cardBody, { marginTop: 4 }]}>{s.askSub}</Text>
+        <Text style={t.cardTitle}>{s.askTitle}</Text>
+        <Text style={[t.cardBody, { marginTop: 4 }]}>{s.askSub}</Text>
         <View style={styles.askRow}>
           <Input
             value={askText}
@@ -482,9 +484,9 @@ export default function IslamicCalendarScreen({ lang }: ScreenProps) {
           ))}
         </View>
         {askBusy ? (
-          <ActivityIndicator color={C.teal} style={{ marginTop: 12 }} />
+          <ActivityIndicator color={c.teal} style={{ marginTop: 12 }} />
         ) : null}
-        {askMsg ? <Text style={[T.error, { marginTop: 10 }]}>{askMsg}</Text> : null}
+        {askMsg ? <Text style={[t.error, { marginTop: 10 }]}>{askMsg}</Text> : null}
         {askAnswer ? (
           <View style={styles.askAnswer}>
             <Text style={styles.askAnswerUrdu}>
@@ -507,7 +509,7 @@ export default function IslamicCalendarScreen({ lang }: ScreenProps) {
           this Hijri/Islamic calendar grid IS the calendar —
           the big days live below it. */}
       {loading && !monthData ? (
-        <ActivityIndicator color={C.teal} style={{ marginVertical: 24 }} />
+        <ActivityIndicator color={c.teal} style={{ marginVertical: 24 }} />
       ) : error && !monthData ? (
         <View>
           <EmptyState title={s.islamicCalTitle} body={error} />
@@ -579,7 +581,7 @@ export default function IslamicCalendarScreen({ lang }: ScreenProps) {
                 );
               })}
             </View>
-            <Text style={[T.cardBody, { marginTop: 12 }]}>{s.hijriLiveNote}</Text>
+            <Text style={[t.cardBody, { marginTop: 12 }]}>{s.hijriLiveNote}</Text>
           </Card>
 
           <View style={styles.navRow}>
@@ -600,7 +602,7 @@ export default function IslamicCalendarScreen({ lang }: ScreenProps) {
 
           {monthEvents.length > 0 ? (
             <Card>
-              <Text style={T.cardTitle}>{s.hijriEvents}</Text>
+              <Text style={t.cardTitle}>{s.hijriEvents}</Text>
               <View style={{ marginTop: 8 }}>
                 {monthEvents.map((event) => (
                   <View key={event.key} style={styles.eventRow}>
@@ -643,7 +645,7 @@ export default function IslamicCalendarScreen({ lang }: ScreenProps) {
       {/* Big days for any year (2026–2050). */}
       {eventsData ? (
         <Card>
-          <Text style={T.cardTitle}>
+          <Text style={t.cardTitle}>
             {eventYear ? s.hijriYearEvents.replace('{n}', String(eventYear)) : s.hijriBigDays}
           </Text>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.yearRow}>
@@ -657,9 +659,9 @@ export default function IslamicCalendarScreen({ lang }: ScreenProps) {
             ))}
           </ScrollView>
           {yearLoading ? (
-            <ActivityIndicator color={C.teal700} style={{ marginVertical: 12 }} />
+            <ActivityIndicator color={c.teal700} style={{ marginVertical: 12 }} />
           ) : shownEvents.length === 0 ? (
-            <Text style={[T.cardBody, { marginTop: 6 }]}>{s.hijriNoEvents}</Text>
+            <Text style={[t.cardBody, { marginTop: 6 }]}>{s.hijriNoEvents}</Text>
           ) : (
             shownEvents.map((event) => (
               <View key={`${event.key}|${event.gregorianDate}`} style={styles.bigRow}>
@@ -682,15 +684,15 @@ export default function IslamicCalendarScreen({ lang }: ScreenProps) {
         </Card>
       ) : null}
 
-      {loading && monthData ? <ActivityIndicator color={C.teal} style={{ marginVertical: 16 }} /> : null}
-      {error && monthData ? <Text style={T.error}>{error}</Text> : null}
+      {loading && monthData ? <ActivityIndicator color={c.teal} style={{ marginVertical: 16 }} /> : null}
+      {error && monthData ? <Text style={t.error}>{error}</Text> : null}
 
       {/* Jump to any year + month (phone-calendar style). */}
       <Modal visible={jumpOpen} transparent animationType="slide" onRequestClose={() => setJumpOpen(false)}>
         <View style={styles.modalWrap}>
           <View style={styles.modalCard}>
-            <Text style={T.cardTitle}>{s.icJumpTitle}</Text>
-            <Text style={[T.cardBody, { marginTop: 6 }]}>{s.icJumpYear}</Text>
+            <Text style={t.cardTitle}>{s.icJumpTitle}</Text>
+            <Text style={[t.cardBody, { marginTop: 6 }]}>{s.icJumpYear}</Text>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.yearRow}>
               {JUMP_YEARS.map((y) => (
                 <Chip
@@ -701,7 +703,7 @@ export default function IslamicCalendarScreen({ lang }: ScreenProps) {
                 />
               ))}
             </ScrollView>
-            <Text style={[T.cardBody, { marginTop: 10 }]}>{s.icJumpMonth}</Text>
+            <Text style={[t.cardBody, { marginTop: 10 }]}>{s.icJumpMonth}</Text>
             <View style={styles.monthGrid}>
               {EN_GREG_MONTHS.map((name, i) => (
                 <Pressable
@@ -745,33 +747,33 @@ export default function IslamicCalendarScreen({ lang }: ScreenProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (c: Palette) => StyleSheet.create({
   /* ---- Ask a question ---- */
   askRow: { flexDirection: 'row', gap: 8, marginTop: 12, alignItems: 'center' },
   askInput: { flex: 1 },
   askChips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 10 },
   askAnswer: {
     marginTop: 12,
-    backgroundColor: C.teal100,
+    backgroundColor: c.teal100,
     borderRadius: 16,
     padding: 14,
     gap: 4,
     alignItems: 'flex-start',
   },
-  askAnswerUrdu: { fontFamily: F.arabic, fontSize: 20, fontWeight: '700', color: C.teal900 },
-  askAnswerName: { fontFamily: F.sans, fontSize: 16, fontWeight: '800', color: C.ink },
-  askAnswerDate: { fontFamily: F.sans, fontSize: 13.5, color: C.muted },
-  heroLabel: { fontFamily: F.sans, fontSize: 12.5, fontWeight: '800', color: C.muted },
+  askAnswerUrdu: { fontFamily: F.arabic, fontSize: 20, fontWeight: '700', color: c.teal900 },
+  askAnswerName: { fontFamily: F.sans, fontSize: 16, fontWeight: '800', color: c.ink },
+  askAnswerDate: { fontFamily: F.sans, fontSize: 13.5, color: c.muted },
+  heroLabel: { fontFamily: F.sans, fontSize: 12.5, fontWeight: '800', color: c.muted },
   heroNameUr: {
     fontFamily: F.arabic,
     fontSize: 22,
     fontWeight: '700',
-    color: C.ink,
+    color: c.ink,
     textAlign: 'right',
     marginTop: 6,
   },
-  heroName: { fontFamily: F.sans, fontSize: 17, fontWeight: '800', color: C.ink, marginTop: 2 },
-  heroDate: { fontFamily: F.sans, fontSize: 13.5, color: C.muted, marginTop: 4 },
+  heroName: { fontFamily: F.sans, fontSize: 17, fontWeight: '800', color: c.ink, marginTop: 2 },
+  heroDate: { fontFamily: F.sans, fontSize: 13.5, color: c.muted, marginTop: 4 },
   yearRow: { marginTop: 10, marginBottom: 4 },
   bigRow: {
     flexDirection: 'row',
@@ -779,29 +781,29 @@ const styles = StyleSheet.create({
     gap: 10,
     paddingVertical: 10,
     borderBottomWidth: 1,
-    borderBottomColor: C.line,
+    borderBottomColor: c.line,
   },
-  bigNameUr: { fontFamily: F.arabic, fontSize: 16, fontWeight: '700', color: C.ink, textAlign: 'right' },
-  bigName: { fontFamily: F.sans, fontSize: 14, fontWeight: '800', color: C.ink, marginTop: 1 },
-  bigDate: { fontFamily: F.sans, fontSize: 12.5, color: C.muted, marginTop: 2 },
+  bigNameUr: { fontFamily: F.arabic, fontSize: 16, fontWeight: '700', color: c.ink, textAlign: 'right' },
+  bigName: { fontFamily: F.sans, fontSize: 14, fontWeight: '800', color: c.ink, marginTop: 1 },
+  bigDate: { fontFamily: F.sans, fontSize: 12.5, color: c.muted, marginTop: 2 },
   hijriHeader: {
     fontFamily: F.arabic,
     fontSize: 20,
     fontWeight: '700',
-    color: C.ink,
+    color: c.ink,
     textAlign: 'right',
   },
   gregHeader: {
     fontFamily: F.arabic,
     fontSize: 14,
-    color: C.muted,
+    color: c.muted,
     textAlign: 'right',
     marginTop: 2,
   },
   headerEn: {
     fontFamily: F.sans,
     fontSize: 13,
-    color: C.muted,
+    color: c.muted,
     textAlign: 'right',
     marginTop: 4,
   },
@@ -809,7 +811,7 @@ const styles = StyleSheet.create({
     fontFamily: F.sans,
     fontSize: 12,
     fontWeight: '700',
-    color: C.teal700,
+    color: c.teal700,
     textAlign: 'right',
     marginTop: 6,
   },
@@ -821,7 +823,7 @@ const styles = StyleSheet.create({
     fontFamily: F.arabic,
     fontSize: 12,
     fontWeight: '700',
-    color: C.muted,
+    color: c.muted,
     paddingVertical: 2,
   },
   weekDayEn: {
@@ -830,7 +832,7 @@ const styles = StyleSheet.create({
     fontFamily: F.sans,
     fontSize: 10,
     fontWeight: '700',
-    color: C.muted,
+    color: c.muted,
     paddingVertical: 2,
   },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 4 },
@@ -839,9 +841,9 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     aspectRatio: 1 / 1.9, // tall enough for 4 number lines + event dot
     borderRadius: 10,
-    backgroundColor: C.white,
+    backgroundColor: c.white,
     borderWidth: 1,
-    borderColor: C.line,
+    borderColor: c.line,
     alignItems: 'center',
     justifyContent: 'center',
     gap: 0,
@@ -852,13 +854,13 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     aspectRatio: 1 / 1.9,
   },
-  cellJuma: { borderColor: C.peachMid, backgroundColor: C.peach2 },
-  cellToday: { backgroundColor: C.teal700, borderColor: C.teal700 },
+  cellJuma: { borderColor: c.peachMid, backgroundColor: c.peach2 },
+  cellToday: { backgroundColor: c.teal700, borderColor: c.teal700 },
   hijriNum: {
     fontFamily: F.arabic,
     fontSize: 14,
     fontWeight: '700',
-    color: C.ink,
+    color: c.ink,
   },
   /* English Hijri day — same number as hijriNum, in English
    * numerals, clearly visible (not a tiny footnote). */
@@ -866,27 +868,27 @@ const styles = StyleSheet.create({
     fontFamily: F.sans,
     fontSize: 12,
     fontWeight: '800',
-    color: C.ink,
+    color: c.ink,
   },
   gregNum: {
     fontFamily: F.arabic,
     fontSize: 10,
     fontWeight: '600',
-    color: C.muted,
+    color: c.muted,
   },
   gregNumEn: {
     fontFamily: F.sans,
     fontSize: 9.5,
     fontWeight: '600',
-    color: C.muted,
+    color: c.muted,
   },
-  textToday: { color: C.white },
-  gregToday: { color: C.navInactive },
+  textToday: { color: c.white },
+  gregToday: { color: c.navInactive },
   eventDot: {
     width: 5,
     height: 5,
     borderRadius: 3,
-    backgroundColor: C.peachMid,
+    backgroundColor: c.peachMid,
     marginTop: 1,
   },
   navRow: {
@@ -897,9 +899,9 @@ const styles = StyleSheet.create({
   },
   navBtn: {
     flex: 1,
-    backgroundColor: C.white,
+    backgroundColor: c.white,
     borderWidth: 1,
-    borderColor: C.line,
+    borderColor: c.line,
     borderRadius: 999,
     paddingVertical: 10,
     alignItems: 'center',
@@ -908,46 +910,46 @@ const styles = StyleSheet.create({
     fontFamily: F.sans,
     fontSize: 13.5,
     fontWeight: '700',
-    color: C.teal700,
+    color: c.teal700,
   },
   navBtnToday: {
     flex: 0,
     paddingHorizontal: 18,
-    backgroundColor: C.teal700,
-    borderColor: C.teal700,
+    backgroundColor: c.teal700,
+    borderColor: c.teal700,
   },
   navBtnTodayText: {
     fontFamily: F.arabic,
     fontSize: 15,
-    color: C.white,
+    color: c.white,
   },
   eventRow: { paddingVertical: 6 },
   eventName: {
     fontFamily: F.arabic,
     fontSize: 16,
     fontWeight: '700',
-    color: C.ink,
+    color: c.ink,
     textAlign: 'right',
   },
   eventNameEn: {
     fontFamily: F.sans,
     fontSize: 13.5,
     fontWeight: '700',
-    color: C.ink,
+    color: c.ink,
     textAlign: 'right',
     marginTop: 1,
   },
   eventDetail: {
     fontFamily: F.arabic,
     fontSize: 13,
-    color: C.muted,
+    color: c.muted,
     marginTop: 2,
     textAlign: 'right',
   },
   eventDetailEn: {
     fontFamily: F.sans,
     fontSize: 12.5,
-    color: C.muted,
+    color: c.muted,
     marginTop: 1,
     textAlign: 'right',
   },
@@ -957,7 +959,7 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
   },
   modalCard: {
-    backgroundColor: C.ice,
+    backgroundColor: c.ice,
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
     padding: 20,
@@ -972,16 +974,16 @@ const styles = StyleSheet.create({
   },
   monthBtn: {
     width: '31%',
-    backgroundColor: C.white,
+    backgroundColor: c.white,
     borderWidth: 1,
-    borderColor: C.line,
+    borderColor: c.line,
     borderRadius: 12,
     paddingVertical: 10,
     alignItems: 'center',
   },
-  monthBtnSel: { backgroundColor: C.teal700, borderColor: C.teal700 },
-  monthBtnUr: { fontFamily: F.arabic, fontSize: 15, fontWeight: '700', color: C.ink },
-  monthBtnEn: { fontFamily: F.sans, fontSize: 11.5, fontWeight: '700', color: C.muted, marginTop: 1 },
-  monthBtnSelText: { color: C.white },
+  monthBtnSel: { backgroundColor: c.teal700, borderColor: c.teal700 },
+  monthBtnUr: { fontFamily: F.arabic, fontSize: 15, fontWeight: '700', color: c.ink },
+  monthBtnEn: { fontFamily: F.sans, fontSize: 11.5, fontWeight: '700', color: c.muted, marginTop: 1 },
+  monthBtnSelText: { color: c.white },
   modalBtns: { flexDirection: 'row', gap: 10, marginTop: 16 },
 });

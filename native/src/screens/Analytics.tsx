@@ -33,7 +33,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { apiFetch } from '../lib/api';
 import type { ScreenProps } from '../lib/nav';
 import { stringsFor } from '../lib/strings';
-import { C, L, T } from '../lib/theme';
+import { C, L, T, makeT, makeL, type Palette} from '../lib/theme';
+import { usePalette } from '../lib/appTheme';
 import { Card, Chip, EmptyState, PillButton } from '../components/ui';
 import {
   salahCalendar,
@@ -76,6 +77,7 @@ function mondayOfWeek(now: Date): Date {
 }
 
 export default function AnalyticsScreen({ lang, user }: ScreenProps) {
+  const c = usePalette(); const t = makeT(c); const l = makeL(c); const styles = makeStyles(c);
   const s = stringsFor(lang);
   const [period, setPeriod] = useState<Period>('weekly');
   const [stats, setStats] = useState<StudyStats | null>(null);
@@ -242,9 +244,9 @@ export default function AnalyticsScreen({ lang, user }: ScreenProps) {
   const allFailed = Boolean(statsError && calError && histError) && !stats && days.length === 0 && history.length === 0;
 
   return (
-    <ScrollView contentContainerStyle={L.scroll} showsVerticalScrollIndicator={false}>
-      <Text style={T.title}>{s.anTitle}</Text>
-      <Text style={T.sub}>{s.anSub}</Text>
+    <ScrollView contentContainerStyle={l.scroll} showsVerticalScrollIndicator={false}>
+      <Text style={t.title}>{s.anTitle}</Text>
+      <Text style={t.sub}>{s.anSub}</Text>
 
       <View style={styles.chips}>
         {PERIODS.map((p) => (
@@ -259,19 +261,19 @@ export default function AnalyticsScreen({ lang, user }: ScreenProps) {
 
       {allFailed ? (
         <Card>
-          <Text style={T.error}>{statsError || calError || histError}</Text>
+          <Text style={t.error}>{statsError || calError || histError}</Text>
           <PillButton label={s.retry} onPress={loadAll} />
         </Card>
       ) : (
         <View>
           {/* 7-bar chart — renders as soon as the history arrives */}
           <Card>
-            <Text style={T.cardTitle}>{s.anStudy}</Text>
+            <Text style={t.cardTitle}>{s.anStudy}</Text>
             {!histLoaded ? (
-              <ActivityIndicator color={C.teal700} style={{ marginVertical: 24 }} />
+              <ActivityIndicator color={c.teal700} style={{ marginVertical: 24 }} />
             ) : histError && history.length === 0 ? (
               <View>
-                <Text style={[T.error, { marginTop: 8 }]}>{histError}</Text>
+                <Text style={[t.error, { marginTop: 8 }]}>{histError}</Text>
                 <PillButton label={s.retry} onPress={() => void loadHistory()} />
               </View>
             ) : (
@@ -286,7 +288,7 @@ export default function AnalyticsScreen({ lang, user }: ScreenProps) {
                             styles.barFill,
                             {
                               height: `${Math.max(4, (value / maxBar) * 100)}%`,
-                              backgroundColor: value === maxBar && value > 0 ? C.peachMid : C.teal500,
+                              backgroundColor: value === maxBar && value > 0 ? c.peachMid : c.teal500,
                             },
                           ]}
                         />
@@ -295,7 +297,7 @@ export default function AnalyticsScreen({ lang, user }: ScreenProps) {
                     </View>
                   ))}
                 </View>
-                {histError ? <Text style={[T.error, { marginTop: 8 }]}>{histError}</Text> : null}
+                {histError ? <Text style={[t.error, { marginTop: 8 }]}>{histError}</Text> : null}
               </View>
             )}
           </Card>
@@ -304,16 +306,16 @@ export default function AnalyticsScreen({ lang, user }: ScreenProps) {
               The monthly focus cell waits for the history (it is the
               only cell that needs it); "…" is a loading mark, not data. */}
           {!gridReady ? (
-            <ActivityIndicator color={C.teal700} style={{ marginVertical: 24 }} />
+            <ActivityIndicator color={c.teal700} style={{ marginVertical: 24 }} />
           ) : stats === null && days.length === 0 && (statsError || calError) ? (
             <Card>
-              <Text style={T.error}>{statsError || calError}</Text>
+              <Text style={t.error}>{statsError || calError}</Text>
               <PillButton label={s.retry} onPress={loadAll} />
             </Card>
           ) : !allLoaded || hasData ? (
             <View>
               {statsError || calError ? (
-                <Text style={[T.error, { marginBottom: 8 }]}>{statsError || calError}</Text>
+                <Text style={[t.error, { marginBottom: 8 }]}>{statsError || calError}</Text>
               ) : null}
               <View style={styles.statGrid}>
                 <View style={styles.stat}>
@@ -358,25 +360,25 @@ export default function AnalyticsScreen({ lang, user }: ScreenProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (c: Palette) => StyleSheet.create({
   chips: { flexDirection: 'row', flexWrap: 'wrap', marginTop: 14 },
   chart: { flexDirection: 'row', alignItems: 'flex-end', gap: 6, marginTop: 14, height: 150 },
   barCol: { flex: 1, alignItems: 'center', height: '100%', justifyContent: 'flex-end' },
-  barValue: { fontFamily: 'PlusJakartaSans', fontSize: 10.5, fontWeight: '800', color: C.ink, marginBottom: 4 },
+  barValue: { fontFamily: 'PlusJakartaSans', fontSize: 10.5, fontWeight: '800', color: c.ink, marginBottom: 4 },
   barTrack: { width: '70%', height: 100, justifyContent: 'flex-end' },
   barFill: { width: '100%', borderRadius: 5 },
-  barLabel: { fontFamily: 'PlusJakartaSans', fontSize: 10.5, fontWeight: '700', color: C.muted, marginTop: 6 },
+  barLabel: { fontFamily: 'PlusJakartaSans', fontSize: 10.5, fontWeight: '700', color: c.muted, marginTop: 6 },
   statGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 2, marginBottom: 14 },
   stat: {
     flex: 1,
     minWidth: '45%',
-    backgroundColor: C.white,
+    backgroundColor: c.white,
     borderWidth: 1,
-    borderColor: C.line,
+    borderColor: c.line,
     borderRadius: 18,
     padding: 14,
   },
-  statValue: { fontFamily: 'PlusJakartaSans', fontSize: 23, fontWeight: '800', color: C.ink },
-  statLabel: { fontFamily: 'PlusJakartaSans', fontSize: 12.5, color: C.muted, fontWeight: '600', marginTop: 2 },
-  note: { fontFamily: 'PlusJakartaSans', fontSize: 13, color: C.muted, lineHeight: 18, marginBottom: 12 },
+  statValue: { fontFamily: 'PlusJakartaSans', fontSize: 23, fontWeight: '800', color: c.ink },
+  statLabel: { fontFamily: 'PlusJakartaSans', fontSize: 12.5, color: c.muted, fontWeight: '600', marginTop: 2 },
+  note: { fontFamily: 'PlusJakartaSans', fontSize: 13, color: c.muted, lineHeight: 18, marginBottom: 12 },
 });

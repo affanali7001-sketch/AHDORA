@@ -23,7 +23,7 @@ export type BeadEffect = 'plain' | 'metallic' | 'chromatic' | '3d';
 
 export type TasbihDesign = {
   shape: BeadShape;
-  /** Hex colour, e.g. '#1F5E49'. */
+  /** Hex colour, e.g. '#176B5B'. */
   color: string;
   effect: BeadEffect;
 };
@@ -38,7 +38,7 @@ export type SavedDesign = {
 /** The green flower bead — the Mihrab-palette default (was gold; the theme has no gold). */
 export const DEFAULT_DESIGN: TasbihDesign = {
   shape: 'flower',
-  color: '#1F5E49',
+  color: '#176B5B',
   effect: 'metallic',
 };
 
@@ -59,7 +59,7 @@ export const PRESET_COLORS: readonly { name: string; color: string }[] = [
   { name: 'Black', color: '#262626' },
   { name: 'Brown', color: '#8B5E34' },
   { name: 'Blue', color: '#2F6F9F' },
-  { name: 'Deep Green', color: '#0F4C44' },
+  { name: 'Deep Green', color: '#176B5B' },
   { name: 'Rose', color: '#B0506A' },
 ];
 
@@ -70,7 +70,7 @@ export const BASE_COLORS: readonly string[] = [
   '#8B5E34',
   '#262626',
   '#1E6B52',
-  '#1F5E49',
+  '#176B5B',
   '#2F6F9F',
   '#6A4FA3',
   '#B0506A',

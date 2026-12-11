@@ -35,10 +35,12 @@ import {
   skipNotificationsAfterAuth,
 } from '../lib/notificationPrompt';
 import { stringsFor } from '../lib/strings';
-import { C, L, T } from '../lib/theme';
+import { C, L, T, makeT, makeL, type Palette} from '../lib/theme';
+import { usePalette } from '../lib/appTheme';
 import { Card, PillButton } from '../components/ui';
 
 export default function SignupScreen({ lang, goTo, onLoginSuccess }: ScreenProps) {
+  const c = usePalette(); const t = makeT(c); const l = makeL(c); const styles = makeStyles(c);
   const s = stringsFor(lang);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -152,7 +154,7 @@ export default function SignupScreen({ lang, goTo, onLoginSuccess }: ScreenProps
     >
     <ScrollView
       ref={scrollRef}
-      contentContainerStyle={L.scrollNoNav}
+      contentContainerStyle={l.scrollNoNav}
       showsVerticalScrollIndicator={false}
       keyboardShouldPersistTaps="handled"
     >
@@ -167,8 +169,8 @@ export default function SignupScreen({ lang, goTo, onLoginSuccess }: ScreenProps
 
       {showNotifPrompt && pendingUser ? (
         <Card>
-          <Text style={T.cardTitle}>{s.notifPromptT}</Text>
-          <Text style={[T.cardBody, { marginTop: 6 }]}>{s.notifPromptB}</Text>
+          <Text style={t.cardTitle}>{s.notifPromptT}</Text>
+          <Text style={[t.cardBody, { marginTop: 6 }]}>{s.notifPromptB}</Text>
           <View style={{ marginTop: 14 }}>
             <PillButton
               label={s.notifPromptAllow}
@@ -190,8 +192,8 @@ export default function SignupScreen({ lang, goTo, onLoginSuccess }: ScreenProps
         </Card>
       ) : showNotifBlocked && pendingUser ? (
         <Card>
-          <Text style={T.cardTitle}>{s.notifBlockedT}</Text>
-          <Text style={[T.cardBody, { marginTop: 6 }]}>{s.notifBlockedB}</Text>
+          <Text style={t.cardTitle}>{s.notifBlockedT}</Text>
+          <Text style={[t.cardBody, { marginTop: 6 }]}>{s.notifBlockedB}</Text>
           <View style={{ marginTop: 14 }}>
             <PillButton
               label={s.notifBlockedOpen}
@@ -213,26 +215,26 @@ export default function SignupScreen({ lang, goTo, onLoginSuccess }: ScreenProps
         </Card>
       ) : (
         <>
-          <Text style={T.label}>{s.fullName}</Text>
+          <Text style={t.label}>{s.fullName}</Text>
       <TextInput
         style={styles.input}
         value={name}
         onChangeText={setName}
         placeholder={s.namePlaceholder}
-        placeholderTextColor={C.muted}
+        placeholderTextColor={c.muted}
         autoCapitalize="words"
         autoCorrect={false}
         autoComplete="name"
         editable={!busy}
       />
 
-      <Text style={T.label}>{s.email}</Text>
+      <Text style={t.label}>{s.email}</Text>
       <TextInput
         style={styles.input}
         value={email}
         onChangeText={setEmail}
         placeholder={s.emailPlaceholder}
-        placeholderTextColor={C.muted}
+        placeholderTextColor={c.muted}
         keyboardType="email-address"
         autoCapitalize="none"
         autoCorrect={false}
@@ -240,14 +242,14 @@ export default function SignupScreen({ lang, goTo, onLoginSuccess }: ScreenProps
         editable={!busy}
       />
 
-      <Text style={T.label}>{s.password}</Text>
+      <Text style={t.label}>{s.password}</Text>
       <View style={styles.passwordRow}>
         <TextInput
           style={styles.passwordInput}
           value={password}
           onChangeText={setPassword}
           placeholder="••••••••••••"
-          placeholderTextColor={C.muted}
+          placeholderTextColor={c.muted}
           secureTextEntry={!showPassword}
           autoCapitalize="none"
           autoCorrect={false}
@@ -260,16 +262,16 @@ export default function SignupScreen({ lang, goTo, onLoginSuccess }: ScreenProps
           <Text style={styles.showToggle}>{showPassword ? s.hide : s.show}</Text>
         </Pressable>
       </View>
-      <Text style={T.note}>{s.passwordHint}</Text>
+      <Text style={t.note}>{s.passwordHint}</Text>
 
-      <Text style={T.label}>{s.confirmPassword}</Text>
+      <Text style={t.label}>{s.confirmPassword}</Text>
       <View style={styles.passwordRow}>
         <TextInput
           style={styles.passwordInput}
           value={confirmPassword}
           onChangeText={setConfirmPassword}
           placeholder="••••••••••••"
-          placeholderTextColor={C.muted}
+          placeholderTextColor={c.muted}
           secureTextEntry={!showConfirmPassword}
           autoCapitalize="none"
           autoCorrect={false}
@@ -283,13 +285,13 @@ export default function SignupScreen({ lang, goTo, onLoginSuccess }: ScreenProps
         </Pressable>
       </View>
 
-      {error ? <Text style={T.error}>{error}</Text> : null}
-      {notice ? <Text style={T.note}>{notice}</Text> : null}
+      {error ? <Text style={t.error}>{error}</Text> : null}
+      {notice ? <Text style={t.note}>{notice}</Text> : null}
 
       <View style={{ marginTop: 16 }}>
         <PillButton label={`${s.createAccount} →`} onPress={submit} disabled={busy} busy={busy} />
       </View>
-      {busy ? <Text style={T.note}>{s.creatingAccount}</Text> : null}
+      {busy ? <Text style={t.note}>{s.creatingAccount}</Text> : null}
 
       <Pressable onPress={() => goTo('login')} accessibilityRole="button">
         <Text style={styles.loginLink}>{s.alreadyHaveAccount}</Text>
@@ -301,62 +303,62 @@ export default function SignupScreen({ lang, goTo, onLoginSuccess }: ScreenProps
   );
 }
 
-const styles = StyleSheet.create({
-  back: { fontSize: 15, fontWeight: '700', color: C.teal, marginBottom: 20 },
+const makeStyles = (c: Palette) => StyleSheet.create({
+  back: { fontSize: 15, fontWeight: '700', color: c.teal, marginBottom: 20 },
   salamArabic: {
     fontSize: 26,
-    color: C.teal,
+    color: c.teal,
     textAlign: 'center',
     marginBottom: 6,
   },
   salam: {
     fontSize: 22,
     fontWeight: '800',
-    color: C.teal900,
+    color: c.teal900,
     textAlign: 'center',
     marginBottom: 26,
   },
   title: {
     fontSize: 34,
     fontWeight: '800',
-    color: C.ink,
+    color: c.ink,
     textAlign: 'center',
     letterSpacing: -0.5,
   },
   sub: {
     fontSize: 15,
-    color: C.muted,
+    color: c.muted,
     textAlign: 'center',
     marginTop: 8,
     marginBottom: 24,
   },
   input: {
-    backgroundColor: C.white,
+    backgroundColor: c.white,
     borderWidth: 1,
-    borderColor: C.line,
+    borderColor: c.line,
     borderRadius: 14,
     paddingHorizontal: 14,
     paddingVertical: 12,
     fontSize: 15,
-    color: C.ink,
+    color: c.ink,
     marginBottom: 16,
   },
   passwordRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: C.white,
+    backgroundColor: c.white,
     borderWidth: 1,
-    borderColor: C.line,
+    borderColor: c.line,
     borderRadius: 14,
     paddingHorizontal: 14,
     marginBottom: 8,
   },
-  passwordInput: { flex: 1, paddingVertical: 12, fontSize: 15, color: C.ink },
-  showToggle: { color: C.teal, fontWeight: '700', fontSize: 14, marginLeft: 8 },
+  passwordInput: { flex: 1, paddingVertical: 12, fontSize: 15, color: c.ink },
+  showToggle: { color: c.teal, fontWeight: '700', fontSize: 14, marginLeft: 8 },
   loginLink: {
     fontSize: 14,
     fontWeight: '700',
-    color: C.teal,
+    color: c.teal,
     textAlign: 'center',
     marginTop: 20,
   },

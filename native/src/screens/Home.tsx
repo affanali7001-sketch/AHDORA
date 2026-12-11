@@ -26,6 +26,7 @@ import {
   type PrayerRecord,
   type PrayerTimesResponse,
 } from '../lib/apiCore';
+import { CURATED_AYAHS } from './LifeAyahs';
 import {
   myChallenges,
   studyStats,
@@ -104,6 +105,8 @@ export default function HomeScreen({ lang, user, goTo }: ScreenProps) {
   const [minimal, setMinimal] = useState(false);
   /** The day's times in Minimal mode start collapsed; tap to expand. */
   const [timesOpen, setTimesOpen] = useState(false);
+  const [, setTick] = useState(0);
+  useEffect(() => { const id = setInterval(() => setTick((v) => v + 1), 30000); return () => clearInterval(id); }, []);
 
   /** Leave the Minimal view from inside it: turn the preference OFF
       (persisted, so it stays off on the next visit) and show the
@@ -173,9 +176,13 @@ export default function HomeScreen({ lang, user, goTo }: ScreenProps) {
       year: 'numeric',
     })
     .replace(', ', ' · ');
-  const hijriDate = times?.hijri?.month
-    ? `${times.hijri.month} ${times.hijri.year ?? ''}`.trim()
-    : '';
+  const hijriDate = times?.hijri?.date
+    ? `${times.hijri.date} ${times.hijri.month ?? ''} ${times.hijri.year ?? ''} AH`.replace(/\s+/g, ' ').trim()
+    : times?.hijri?.month
+      ? `${times.hijri.month} ${times.hijri.year ?? ''}`.trim()
+      : '';
+  const locationLine = times?.city ? `${times.city}${times.country ? `, ${times.country}` : ''}` : '';
+  const verse = CURATED_AYAHS[new Date().getDate() % CURATED_AYAHS.length];
 
   const next = times?.nextPrayer ?? (tomorrowFajr ? { name: 'Fajr' as const, time: tomorrowFajr } : null);
   const isTomorrow = times?.nextPrayer == null && tomorrowFajr !== null;
@@ -208,6 +215,16 @@ export default function HomeScreen({ lang, user, goTo }: ScreenProps) {
     { id: 'challenges', label: s.tileChallenges, icon: '🏆', peach: true },
     { id: 'salahCalendar', label: s.calTile, icon: '📅' },
     { id: 'islamic-calendar', label: s.tileIslamicCal, icon: '🕌', peach: true },
+    { id: 'friends', label: s.tileFriends, icon: '👥' },
+    { id: 'mosque', label: s.tileMosque, icon: '🕌' },
+    { id: 'appBlock', label: s.tileAppBlock, icon: '🛡️' },
+    { id: 'prayerJournal', label: s.journalTitle, icon: '📝' },
+    { id: 'ibadat', label: lang === 'hi' ? 'Ibadat Activity' : 'Ibadat Activity', icon: '🤲', peach: true },
+    { id: 'notifications', label: s.tileNotifications, icon: '🔔' },
+    { id: 'search', label: s.searchTitle, icon: '🔍' },
+    { id: 'profile', label: lang === 'hi' ? 'Profile' : 'Profile', icon: '👤' },
+    { id: 'support', label: lang === 'hi' ? 'Support' : 'Support', icon: '💬' },
+    { id: 'more', label: s.navMore, icon: '🧭' },
     { id: 'analytics', label: s.tileAnalytics, icon: '📈' },
   ];
 
@@ -236,7 +253,7 @@ export default function HomeScreen({ lang, user, goTo }: ScreenProps) {
       ) : null}
       <Text style={styles.dateLine}>
         {dateLine}
-        {hijriDate ? ` · ${hijriDate}` : ''}
+        {hijriDate ? ` · ${hijriDate}` : ''}{locationLine ? ` · ${locationLine}` : ''}
       </Text>
       {loading ? (
         <ActivityIndicator color={C.white} style={{ marginTop: 16 }} />
@@ -337,6 +354,15 @@ export default function HomeScreen({ lang, user, goTo }: ScreenProps) {
           green — NOT inside the green where the salam is. */}
       <View style={[styles.topBar, th.dark && styles.topBarDark]}>
         <Text style={[styles.brand, th.dark && styles.textDark]}>AHDORA</Text>
+        <View style={{ flexDirection: 'row', gap: 8 }}>
+        <Pressable
+          onPress={() => goTo('notifications')}
+          style={[styles.searchBtn, th.dark && styles.searchBtnDark]}
+          accessibilityRole="button"
+          accessibilityLabel={s.tileNotifications}
+        >
+          <Text style={styles.searchIcon}>🔔</Text>
+        </Pressable>
         <Pressable
           onPress={() => goTo('search')}
           style={[styles.searchBtn, th.dark && styles.searchBtnDark]}
@@ -345,10 +371,21 @@ export default function HomeScreen({ lang, user, goTo }: ScreenProps) {
         >
           <Text style={styles.searchIcon}>🔍</Text>
         </Pressable>
+        </View>
       </View>
       {/* Extra top padding (+10px over the default 20) so the salam
           and the rest of the header sit a bit lower (user request). */}
       {tealHead}
+
+      <Card style={th.dark ? styles.cardDark : undefined}>
+        <Text style={[T.cardTitle, th.dark && styles.textDark]}>{lang === 'hi' ? 'Aaj ki Aayat' : 'Verse of the Day'}</Text>
+        <Text style={[styles.arabic, { color: th.dark ? DARK.text : C.teal900, fontSize: 22, lineHeight: 36, marginTop: 8 }]}>{verse.arabic}</Text>
+        <Text style={[T.cardBody, { marginTop: 6 }, th.dark && styles.mutedDark]}>{lang === 'hi' ? verse.meaning : verse.english}</Text>
+        <Text style={[T.cardBody, { marginTop: 4 }, th.dark && styles.mutedDark]}>{verse.surah} {verse.reference}</Text>
+        <View style={{ marginTop: 10 }}>
+          <PillButton label={s.tileLifeAyahs} variant="ghost" small onPress={() => goTo('lifeAyahs')} />
+        </View>
+      </Card>
 
       <TileGrid>
         {tiles.map((tile) => (

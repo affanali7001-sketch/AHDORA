@@ -38,7 +38,8 @@ import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { ScreenProps } from '../lib/nav';
 import { stringsFor } from '../lib/strings';
-import { C, F, L, T } from '../lib/theme';
+import { C, F, L, T, makeT, makeL, type Palette} from '../lib/theme';
+import { usePalette } from '../lib/appTheme';
 import { Card, EmptyState, PillButton, StatusPill, Switch, type PrayerStatus } from '../components/ui';
 import {
   fetchPrayerTimes,
@@ -137,6 +138,7 @@ function formatCountdown(
 }
 
 export default function PrayerScreen({ lang, user, goTo }: ScreenProps) {
+  const c = usePalette(); const t = makeT(c); const l = makeL(c); const styles = makeStyles(c);
   const s = stringsFor(lang);
   const today = todayKey();
   const [times, setTimes] = useState<PrayerTimesResponse | null>(null);
@@ -363,19 +365,19 @@ export default function PrayerScreen({ lang, user, goTo }: ScreenProps) {
   const hijriLine = times ? formatHijri(times.hijri) : '';
 
   return (
-    <ScrollView contentContainerStyle={L.scroll} showsVerticalScrollIndicator={false}>
-      <Text style={T.title}>{s.namazTitle}</Text>
-      <Text style={[T.sub, { marginBottom: 14 }]}>{sub}</Text>
+    <ScrollView contentContainerStyle={l.scroll} showsVerticalScrollIndicator={false}>
+      <Text style={t.title}>{s.namazTitle}</Text>
+      <Text style={[t.sub, { marginBottom: 14 }]}>{sub}</Text>
 
       {hijriLine ? (
-        <Text style={[T.note, { marginBottom: 12, textAlign: 'left' }]}>
+        <Text style={[t.note, { marginBottom: 12, textAlign: 'left' }]}>
           {s.hijriLabel}: {hijriLine}
         </Text>
       ) : null}
 
       {times && next && countdownMins !== null ? (
         <Card>
-          <Text style={T.cardTitle}>
+          <Text style={t.cardTitle}>
             {s.dashNextPrayer}
             {isTomorrow ? ` · ${s.tomorrowTag}` : ''}
             {next.isTahajjud ? ` · ${s.tahajjudOptional}` : ''}
@@ -388,7 +390,7 @@ export default function PrayerScreen({ lang, user, goTo }: ScreenProps) {
       ) : null}
 
       {loading ? (
-        <ActivityIndicator color={C.teal} style={{ marginVertical: 24 }} />
+        <ActivityIndicator color={c.teal} style={{ marginVertical: 24 }} />
       ) : times ? (
         <View>
           <Card>
@@ -418,7 +420,7 @@ export default function PrayerScreen({ lang, user, goTo }: ScreenProps) {
                   {row.prayer === null ? (
                     <Text style={styles.rowDash}>—</Text>
                   ) : saving === row.prayer ? (
-                    <ActivityIndicator color={C.teal} />
+                    <ActivityIndicator color={c.teal} />
                   ) : (
                     <StatusPill
                       state={statusToPill(day?.[row.prayer].status ?? 'pending')}
@@ -431,17 +433,17 @@ export default function PrayerScreen({ lang, user, goTo }: ScreenProps) {
             })}
           </Card>
 
-          <Text style={[T.note, { marginBottom: 16, textAlign: 'left' }]}>
+          <Text style={[t.note, { marginBottom: 16, textAlign: 'left' }]}>
             {s.namazHint}
           </Text>
 
           {sourceLine ? (
-            <Text style={[T.note, { marginBottom: 16, textAlign: 'left' }]}>
+            <Text style={[t.note, { marginBottom: 16, textAlign: 'left' }]}>
               {sourceLine}
             </Text>
           ) : null}
           {times.notice ? (
-            <Text style={[T.note, { marginBottom: 16, textAlign: 'left' }]}>
+            <Text style={[t.note, { marginBottom: 16, textAlign: 'left' }]}>
               {times.notice}
             </Text>
           ) : null}
@@ -472,8 +474,8 @@ export default function PrayerScreen({ lang, user, goTo }: ScreenProps) {
       {!loading ? (
         <View>
           <Card>
-            <Text style={T.cardTitle}>{s.methodTitle}</Text>
-            <Text style={[T.cardBody, { marginTop: 6 }]}>{s.methodSub}</Text>
+            <Text style={t.cardTitle}>{s.methodTitle}</Text>
+            <Text style={[t.cardBody, { marginTop: 6 }]}>{s.methodSub}</Text>
             {PRAYER_METHODS.map((m) => {
               const selected = method === m.value;
               return (
@@ -492,18 +494,18 @@ export default function PrayerScreen({ lang, user, goTo }: ScreenProps) {
                 </Pressable>
               );
             })}
-            <Text style={[T.note, { marginTop: 8, textAlign: 'left' }]}>{s.methodNote}</Text>
+            <Text style={[t.note, { marginTop: 8, textAlign: 'left' }]}>{s.methodNote}</Text>
             {methodSaving ? (
-              <ActivityIndicator color={C.teal} style={{ marginTop: 8 }} />
+              <ActivityIndicator color={c.teal} style={{ marginTop: 8 }} />
             ) : null}
-            {methodNote ? <Text style={T.note}>{methodNote}</Text> : null}
+            {methodNote ? <Text style={t.note}>{methodNote}</Text> : null}
           </Card>
 
           <Card>
             <View style={styles.adhanHead}>
               <View style={{ flex: 1 }}>
-                <Text style={T.cardTitle}>{s.adhanTitle}</Text>
-                <Text style={[T.cardBody, { marginTop: 6 }]}>{s.adhanSub}</Text>
+                <Text style={t.cardTitle}>{s.adhanTitle}</Text>
+                <Text style={[t.cardBody, { marginTop: 6 }]}>{s.adhanSub}</Text>
               </View>
               <Switch value={adhanPrefs.enabled} onValueChange={(v) => void toggleAdhan(v)} />
             </View>
@@ -537,17 +539,17 @@ export default function PrayerScreen({ lang, user, goTo }: ScreenProps) {
                 })}
               </View>
             ) : null}
-            <Text style={[T.note, { marginTop: 8, textAlign: 'left' }]}>{s.adhanNote}</Text>
+            <Text style={[t.note, { marginTop: 8, textAlign: 'left' }]}>{s.adhanNote}</Text>
           </Card>
         </View>
       ) : null}
 
-      {error ? <Text style={T.error}>{error}</Text> : null}
+      {error ? <Text style={t.error}>{error}</Text> : null}
     </ScrollView>
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (c: Palette) => StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -557,32 +559,32 @@ const styles = StyleSheet.create({
   },
   rowBorder: {
     borderBottomWidth: 1,
-    borderBottomColor: C.line,
+    borderBottomColor: c.line,
   },
   rowNext: {
-    backgroundColor: C.peach,
+    backgroundColor: c.peach,
     borderRadius: 14,
     paddingHorizontal: 10,
   },
-  rowNextText: { color: C.peachInk },
+  rowNextText: { color: c.peachInk },
   rowName: {
     flex: 1,
     fontFamily: F.sans,
     fontSize: 15,
     fontWeight: '700',
-    color: C.ink,
+    color: c.ink,
   },
   rowTime: {
     fontFamily: F.sans,
     fontSize: 15,
     fontWeight: '800',
-    color: C.ink,
+    color: c.ink,
   },
   rowDash: {
     fontFamily: F.sans,
     fontSize: 13,
     fontWeight: '700',
-    color: C.muted,
+    color: c.muted,
     paddingHorizontal: 12,
     paddingVertical: 7,
   },
@@ -590,14 +592,14 @@ const styles = StyleSheet.create({
     fontFamily: F.sans,
     fontSize: 22,
     fontWeight: '800',
-    color: C.ink,
+    color: c.ink,
     marginTop: 8,
   },
   countdownMins: {
     fontFamily: F.sans,
     fontSize: 17,
     fontWeight: '700',
-    color: C.teal700,
+    color: c.teal700,
     marginTop: 4,
   },
   methodRow: {
@@ -607,25 +609,25 @@ const styles = StyleSheet.create({
     paddingVertical: 11,
     paddingHorizontal: 4,
     borderBottomWidth: 1,
-    borderBottomColor: C.line,
+    borderBottomColor: c.line,
   },
   methodRowSelected: {
-    backgroundColor: C.peach,
+    backgroundColor: c.peach,
     borderRadius: 12,
     paddingHorizontal: 10,
   },
   methodDot: {
     fontFamily: F.sans,
     fontSize: 15,
-    color: C.muted,
+    color: c.muted,
   },
-  methodDotSelected: { color: C.teal700 },
+  methodDotSelected: { color: c.teal700 },
   methodLabel: {
     flex: 1,
     fontFamily: F.sans,
     fontSize: 14.5,
     fontWeight: '700',
-    color: C.ink,
+    color: c.ink,
   },
   adhanHead: {
     flexDirection: 'row',
@@ -636,7 +638,7 @@ const styles = StyleSheet.create({
     fontFamily: F.sans,
     fontSize: 13.5,
     fontWeight: '800',
-    color: C.ink,
+    color: c.ink,
     marginBottom: 4,
   },
   voiceRow: {
@@ -645,14 +647,14 @@ const styles = StyleSheet.create({
     gap: 10,
     paddingVertical: 8,
     borderBottomWidth: 1,
-    borderBottomColor: C.line,
+    borderBottomColor: c.line,
   },
   voiceNameWrap: { flex: 1 },
   voiceName: {
     fontFamily: F.sans,
     fontSize: 14.5,
     fontWeight: '600',
-    color: C.ink,
+    color: c.ink,
   },
-  voiceNameSelected: { color: C.teal700, fontWeight: '800' },
+  voiceNameSelected: { color: c.teal700, fontWeight: '800' },
 });

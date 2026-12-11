@@ -16,8 +16,8 @@ import {
   type TextInputProps,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { C, F, S } from '../lib/theme';
-import { DARK, useAppTheme } from '../lib/appTheme';
+import { C, F, S, makeT, makeL, type Palette} from '../lib/theme';
+import { DARK, useAppTheme, usePalette} from '../lib/appTheme';
 
 export function Card({
   children,
@@ -26,6 +26,7 @@ export function Card({
   children: ReactNode;
   style?: object;
 }) {
+  const c = usePalette(); const t = makeT(c); const l = makeL(c); const styles = makeStyles(c);
   return <View style={[styles.card, style]}>{children}</View>;
 }
 
@@ -38,6 +39,7 @@ export function SectionTitle({
   sub?: string;
   action?: ReactNode;
 }) {
+  const c = usePalette(); const t = makeT(c); const l = makeL(c); const styles = makeStyles(c);
   return (
     <View style={styles.sectionHead}>
       <View style={{ flex: 1 }}>
@@ -70,6 +72,7 @@ export function PillButton({
   block?: boolean;
   style?: object;
 }) {
+  const c = usePalette(); const t = makeT(c); const l = makeL(c); const styles = makeStyles(c);
   const { animations } = useAppTheme();
   const btnStyle =
     variant === 'primary'
@@ -103,7 +106,7 @@ export function PillButton({
       accessibilityRole="button"
     >
       {busy ? (
-        <ActivityIndicator color={variant === 'ghost' || variant === 'soft' ? C.teal700 : C.white} />
+        <ActivityIndicator color={variant === 'ghost' || variant === 'soft' ? c.teal700 : c.white} />
       ) : (
         <Text style={[textStyle, small && styles.btnTextSmall]}>{label}</Text>
       )}
@@ -114,16 +117,17 @@ export function PillButton({
 export function ProgressBar({
   value,
   max,
-  color = C.teal500,
+  color,
 }: {
   value: number;
   max: number;
   color?: string;
 }) {
+  const c = usePalette(); const t = makeT(c); const l = makeL(c); const styles = makeStyles(c);
   const pct = max > 0 ? Math.min(1, Math.max(0, value / max)) : 0;
   return (
     <View style={styles.progressTrack}>
-      <View style={[styles.progressFill, { width: `${pct * 100}%`, backgroundColor: color }]} />
+      <View style={[styles.progressFill, { width: `${pct * 100}%`, backgroundColor: color ?? c.teal500 }]} />
     </View>
   );
 }
@@ -139,26 +143,27 @@ export function Chip({
   onPress?: () => void;
   tone?: 'teal' | 'peach' | 'red' | 'muted';
 }) {
+  const c = usePalette(); const t = makeT(c); const l = makeL(c); const styles = makeStyles(c);
   const isOn = !!selected;
   const { animations } = useAppTheme();
   const toneBg =
-    tone === 'peach' ? C.peach : tone === 'red' ? C.missedBg : tone === 'muted' ? C.ice : C.white;
+    tone === 'peach' ? c.peach : tone === 'red' ? c.missedBg : tone === 'muted' ? c.ice : c.white;
   const toneText =
-    tone === 'peach' ? C.peachInk : tone === 'red' ? C.red : tone === 'muted' ? C.muted : C.ink;
+    tone === 'peach' ? c.peachInk : tone === 'red' ? c.red : tone === 'muted' ? c.muted : c.ink;
   return (
     <Pressable
       onPress={onPress}
       disabled={!onPress}
       style={({ pressed }) => [
         styles.chip,
-        { backgroundColor: isOn ? C.teal700 : toneBg },
+        { backgroundColor: isOn ? c.teal700 : toneBg },
         isOn && styles.chipOn,
         pressed && onPress && animations && styles.pressed,
       ]}
       accessibilityRole={onPress ? 'button' : undefined}
       accessibilityState={selected !== undefined ? { selected } : undefined}
     >
-      <Text style={[styles.chipText, { color: isOn ? C.white : toneText }]}>{label}</Text>
+      <Text style={[styles.chipText, { color: isOn ? c.white : toneText }]}>{label}</Text>
     </Pressable>
   );
 }
@@ -173,13 +178,14 @@ export function Switch({
   onValueChange: (v: boolean) => void;
   disabled?: boolean;
 }) {
+  const c = usePalette(); const t = makeT(c); const l = makeL(c); const styles = makeStyles(c);
   return (
     <Pressable
       onPress={() => onValueChange(!value)}
       disabled={disabled}
       style={[
         styles.switchTrack,
-        { backgroundColor: value ? C.teal500 : C.switchOff },
+        { backgroundColor: value ? c.teal500 : c.switchOff },
         disabled && styles.btnDisabled,
       ]}
       accessibilityRole="switch"
@@ -198,9 +204,10 @@ export function TealHead({
   children: ReactNode;
   style?: object;
 }) {
+  const c = usePalette(); const t = makeT(c); const l = makeL(c); const styles = makeStyles(c);
   return (
     <LinearGradient
-      colors={[C.teal900, C.teal700]}
+      colors={[c.teal900, c.teal700]}
       start={{ x: 0, y: 0 }}
       end={{ x: 0.9, y: 1 }}
       style={[styles.tealHead, style]}
@@ -212,6 +219,7 @@ export function TealHead({
 
 /** 3-column tile grid (preview .tiles). */
 export function TileGrid({ children }: { children: ReactNode }) {
+  const c = usePalette(); const t = makeT(c); const l = makeL(c); const styles = makeStyles(c);
   return <View style={styles.tiles}>{children}</View>;
 }
 
@@ -230,6 +238,7 @@ export function Tile({
   /** Dark-theme variant: dark navy card, light label. */
   dark?: boolean;
 }) {
+  const c = usePalette(); const t = makeT(c); const l = makeL(c); const styles = makeStyles(c);
   const { animations } = useAppTheme();
   return (
     <Pressable
@@ -261,6 +270,7 @@ export function SegmentedControl<T extends string>({
   value: T;
   onChange: (v: T) => void;
 }) {
+  const c = usePalette(); const t = makeT(c); const l = makeL(c); const styles = makeStyles(c);
   return (
     <View style={styles.segmented}>
       {options.map((opt) => {
@@ -293,6 +303,7 @@ export function StatusPill({
   label?: string;
   onPress?: () => void;
 }) {
+  const c = usePalette(); const t = makeT(c); const l = makeL(c); const styles = makeStyles(c);
   const { animations } = useAppTheme();
   const norm = state === 'none' ? 'not-yet' : state;
   const text =
@@ -340,6 +351,7 @@ export function Field({
   label: string;
   children: ReactNode;
 }) {
+  const c = usePalette(); const t = makeT(c); const l = makeL(c); const styles = makeStyles(c);
   return (
     <View style={styles.field}>
       <Text style={styles.fieldLabel}>{label}</Text>
@@ -350,9 +362,10 @@ export function Field({
 
 /** Text input: radius 16, 1.5px line border, 13px/16px padding, 15px text. */
 export function Input(props: TextInputProps) {
+  const c = usePalette(); const t = makeT(c); const l = makeL(c); const styles = makeStyles(c);
   return (
     <TextInput
-      placeholderTextColor={C.muted}
+      placeholderTextColor={c.muted}
       {...props}
       style={[styles.input, props.style]}
     />
@@ -360,6 +373,7 @@ export function Input(props: TextInputProps) {
 }
 
 export function EmptyState({ title, body, dark = false }: { title: string; body?: string; dark?: boolean }) {
+  const c = usePalette(); const t = makeT(c); const l = makeL(c); const styles = makeStyles(c);
   return (
     <View style={styles.empty}>
       <Text style={[styles.emptyTitle, dark && styles.emptyTitleDark]}>{title}</Text>
@@ -368,18 +382,18 @@ export function EmptyState({ title, body, dark = false }: { title: string; body?
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (c: Palette) => StyleSheet.create({
   card: {
-    backgroundColor: C.white,
+    backgroundColor: c.white,
     borderRadius: S.radius,
     borderWidth: 1,
-    borderColor: C.line,
+    borderColor: c.line,
     padding: 16,
     marginBottom: S.gap,
   },
   sectionHead: { flexDirection: 'row', alignItems: 'flex-start', marginBottom: 10, marginTop: 18 },
-  sectionTitle: { fontFamily: F.sans, fontSize: 19, fontWeight: '800', color: C.ink },
-  sectionSub: { fontFamily: F.sans, fontSize: 14, color: C.muted, marginTop: 4, lineHeight: 22 },
+  sectionTitle: { fontFamily: F.sans, fontSize: 19, fontWeight: '800', color: c.ink },
+  sectionSub: { fontFamily: F.sans, fontSize: 14, color: c.muted, marginTop: 4, lineHeight: 22 },
   pressed: { transform: [{ scale: 0.96 }] },
   btn: {
     borderRadius: 999,
@@ -390,36 +404,36 @@ const styles = StyleSheet.create({
     paddingVertical: 13,
     marginBottom: 12,
   },
-  btnSmall: { minHeight: 40, paddingHorizontal: 16, paddingVertical: 8 },
+  btnSmall: { minHeight: 44, paddingHorizontal: 16, paddingVertical: 8 },
   btnBlock: { width: '100%' },
-  btnPrimary: { backgroundColor: C.teal700 },
-  btnPeach: { backgroundColor: C.peachMid },
-  btnGhost: { backgroundColor: C.teal100 },
-  btnSoft: { backgroundColor: C.white, borderWidth: 1, borderColor: C.line },
-  btnDark: { backgroundColor: C.teal900 },
+  btnPrimary: { backgroundColor: c.teal700 },
+  btnPeach: { backgroundColor: c.peachMid },
+  btnGhost: { backgroundColor: c.teal100 },
+  btnSoft: { backgroundColor: c.white, borderWidth: 1, borderColor: c.line },
+  btnDark: { backgroundColor: c.teal900 },
   btnDisabled: { opacity: 0.55 },
   btnPressed: { transform: [{ scale: 0.96 }] },
-  btnTextLight: { fontFamily: F.sans, color: C.white, fontSize: 15, fontWeight: '800' },
-  btnTextPeach: { fontFamily: F.sans, color: C.white, fontSize: 15, fontWeight: '800' },
-  btnTextGhost: { fontFamily: F.sans, color: C.teal900, fontSize: 15, fontWeight: '800' },
+  btnTextLight: { fontFamily: F.sans, color: c.white, fontSize: 15, fontWeight: '800' },
+  btnTextPeach: { fontFamily: F.sans, color: c.white, fontSize: 15, fontWeight: '800' },
+  btnTextGhost: { fontFamily: F.sans, color: c.teal900, fontSize: 15, fontWeight: '800' },
   btnTextSmall: { fontSize: 13.5 },
   progressTrack: {
     height: 8,
     borderRadius: 999,
-    backgroundColor: C.teal100,
+    backgroundColor: c.teal100,
     overflow: 'hidden',
   },
   progressFill: { height: '100%', borderRadius: 999 },
   chip: {
     borderRadius: 999,
     borderWidth: 1,
-    borderColor: C.line,
+    borderColor: c.line,
     paddingHorizontal: 14,
     paddingVertical: 8,
     marginRight: 8,
     marginBottom: 8,
   },
-  chipOn: { borderColor: C.teal700 },
+  chipOn: { borderColor: c.teal700 },
   chipText: { fontFamily: F.sans, fontSize: 13, fontWeight: '700' },
   switchTrack: {
     width: 52,
@@ -432,7 +446,7 @@ const styles = StyleSheet.create({
     width: 26,
     height: 26,
     borderRadius: 13,
-    backgroundColor: C.white,
+    backgroundColor: c.white,
     marginLeft: 3,
     shadowColor: '#000',
     shadowOpacity: 0.25,
@@ -451,9 +465,9 @@ const styles = StyleSheet.create({
   tile: {
     flexGrow: 1,
     flexBasis: '30%',
-    backgroundColor: C.white,
+    backgroundColor: c.white,
     borderWidth: 1,
-    borderColor: C.line,
+    borderColor: c.line,
     borderRadius: 18,
     paddingHorizontal: 8,
     paddingTop: 14,
@@ -470,85 +484,86 @@ const styles = StyleSheet.create({
     width: 42,
     height: 42,
     borderRadius: 14,
-    backgroundColor: C.teal100,
+    backgroundColor: c.teal100,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  tileIconPeach: { backgroundColor: C.peach },
+  tileIconPeach: { backgroundColor: c.peach },
   tileLabel: {
     fontFamily: F.sans,
     fontSize: 12.5,
     fontWeight: '700',
-    color: C.ink,
+    color: c.ink,
     textAlign: 'center',
   },
   segmented: {
     flexDirection: 'row',
-    backgroundColor: C.teal100,
+    backgroundColor: c.teal100,
     borderRadius: 999,
     padding: 5,
     marginTop: 16,
   },
   segmentBtn: {
     flex: 1,
+    minHeight: 44,
+    justifyContent: 'center',
     borderRadius: 999,
     paddingVertical: 11,
     alignItems: 'center',
-    justifyContent: 'center',
   },
-  segmentBtnOn: { backgroundColor: C.teal900 },
-  segmentText: { fontFamily: F.sans, fontSize: 14.5, fontWeight: '800', color: C.teal900 },
-  segmentTextOn: { color: C.white },
+  segmentBtnOn: { backgroundColor: c.teal900 },
+  segmentText: { fontFamily: F.sans, fontSize: 14.5, fontWeight: '800', color: c.teal900 },
+  segmentTextOn: { color: c.white },
   statusPill: {
     borderRadius: 999,
     borderWidth: 1,
-    borderColor: C.line,
-    backgroundColor: C.white,
+    borderColor: c.line,
+    backgroundColor: c.white,
     paddingHorizontal: 12,
     paddingVertical: 7,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  statusPrayed: { backgroundColor: C.teal500, borderColor: C.teal500 },
-  statusMissed: { backgroundColor: C.missedBg, borderColor: C.missedBorder },
-  statusQaza: { backgroundColor: C.qazaBg, borderColor: C.qazaBorder },
+  statusPrayed: { backgroundColor: c.teal500, borderColor: c.teal500 },
+  statusMissed: { backgroundColor: c.missedBg, borderColor: c.missedBorder },
+  statusQaza: { backgroundColor: c.qazaBg, borderColor: c.qazaBorder },
   statusNotYet: {},
-  statusTextPrayed: { fontFamily: F.sans, fontSize: 12, fontWeight: '800', color: C.white },
-  statusTextMissed: { fontFamily: F.sans, fontSize: 12, fontWeight: '800', color: C.red },
-  statusTextQaza: { fontFamily: F.sans, fontSize: 12, fontWeight: '800', color: C.amber },
-  statusTextNotYet: { fontFamily: F.sans, fontSize: 12, fontWeight: '800', color: C.muted },
+  statusTextPrayed: { fontFamily: F.sans, fontSize: 12, fontWeight: '800', color: c.white },
+  statusTextMissed: { fontFamily: F.sans, fontSize: 12, fontWeight: '800', color: c.red },
+  statusTextQaza: { fontFamily: F.sans, fontSize: 12, fontWeight: '800', color: c.amber },
+  statusTextNotYet: { fontFamily: F.sans, fontSize: 12, fontWeight: '800', color: c.muted },
   field: { marginTop: 14 },
   fieldLabel: {
     fontFamily: F.sans,
     fontSize: 12.5,
     fontWeight: '700',
-    color: C.teal700,
+    color: c.teal700,
     marginBottom: 6,
     marginLeft: 4,
   },
   input: {
     fontFamily: F.sans,
-    backgroundColor: C.white,
+    backgroundColor: c.white,
     borderWidth: 1.5,
-    borderColor: C.line,
+    borderColor: c.line,
     borderRadius: S.radiusSm,
     paddingHorizontal: 16,
     paddingVertical: 13,
     fontSize: 15,
-    color: C.ink,
+    color: c.ink,
     minHeight: 50,
   },
   empty: {
-    backgroundColor: C.white,
+    backgroundColor: c.white,
     borderRadius: S.radius,
     borderWidth: 1,
     borderStyle: 'dashed',
-    borderColor: C.line,
+    borderColor: c.line,
     padding: 18,
     marginBottom: S.gap,
   },
-  emptyTitle: { fontFamily: F.sans, fontSize: 15, fontWeight: '700', color: C.ink },
+  emptyTitle: { fontFamily: F.sans, fontSize: 15, fontWeight: '700', color: c.ink },
   emptyTitleDark: { color: DARK.text },
-  emptyBody: { fontFamily: F.sans, fontSize: 13, color: C.muted, marginTop: 4, lineHeight: 18 },
+  emptyBody: { fontFamily: F.sans, fontSize: 13, color: c.muted, marginTop: 4, lineHeight: 18 },
   emptyBodyDark: { color: DARK.muted },
 });

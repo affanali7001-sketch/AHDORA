@@ -10,7 +10,8 @@ import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { ScreenProps } from '../lib/nav';
 import { stringsFor } from '../lib/strings';
-import { C, L, T } from '../lib/theme';
+import { C, L, T, makeT, makeL, type Palette} from '../lib/theme';
+import { usePalette } from '../lib/appTheme';
 import { Card, Chip, Input, PillButton } from '../components/ui';
 import {
   createSubject,
@@ -34,6 +35,7 @@ function cap(value: string): string {
 }
 
 export default function StudyScreen({ lang, goTo }: ScreenProps) {
+  const c = usePalette(); const t = makeT(c); const l = makeL(c); const styles = makeStyles(c);
   const s = stringsFor(lang);
   const [subjects, setSubjects] = useState<StudySubject[]>([]);
   const [tasks, setTasks] = useState<StudyTask[]>([]);
@@ -193,20 +195,20 @@ export default function StudyScreen({ lang, goTo }: ScreenProps) {
   const todayTasks = visibleTasks;
 
   return (
-    <ScrollView contentContainerStyle={L.scroll} showsVerticalScrollIndicator={false}>
-      <Text style={T.title}>{s.studyTitle}</Text>
-      <Text style={T.sub}>{s.studySub}</Text>
+    <ScrollView contentContainerStyle={l.scroll} showsVerticalScrollIndicator={false}>
+      <Text style={t.title}>{s.studyTitle}</Text>
+      <Text style={t.sub}>{s.studySub}</Text>
 
       {loading ? (
-        <ActivityIndicator color={C.teal700} style={{ marginVertical: 24 }} />
+        <ActivityIndicator color={c.teal700} style={{ marginVertical: 24 }} />
       ) : error && subjects.length === 0 && tasks.length === 0 ? (
         <Card>
-          <Text style={T.error}>{error}</Text>
+          <Text style={t.error}>{error}</Text>
           <PillButton label={s.retry} onPress={() => void load()} />
         </Card>
       ) : (
         <View>
-          {error ? <Text style={T.error}>{error}</Text> : null}
+          {error ? <Text style={t.error}>{error}</Text> : null}
 
           {/* Subject chips — tap to select; tap the selected one
               again and the remove option appears below. */}
@@ -237,7 +239,7 @@ export default function StudyScreen({ lang, goTo }: ScreenProps) {
                   onPress={() => void removeSubject()}
                   busy={deletingId === confirmDeleteSubject.id}
                   disabled={deletingId !== null}
-                  style={{ backgroundColor: C.red }}
+                  style={{ backgroundColor: c.red }}
                 />
                 <PillButton
                   label={s.cancel}
@@ -277,9 +279,9 @@ export default function StudyScreen({ lang, goTo }: ScreenProps) {
 
           {/* Today's tasks — one card, small Done button per row */}
           <Card>
-            <Text style={T.cardTitle}>{s.studyToday}</Text>
+            <Text style={t.cardTitle}>{s.studyToday}</Text>
             {todayTasks.length === 0 ? (
-              <Text style={[T.cardBody, { marginTop: 8 }]}>{s.studyNoTasks}</Text>
+              <Text style={[t.cardBody, { marginTop: 8 }]}>{s.studyNoTasks}</Text>
             ) : (
               todayTasks.map((task) => {
                 const done = task.status === 'Completed';
@@ -324,8 +326,8 @@ export default function StudyScreen({ lang, goTo }: ScreenProps) {
               (friends + new people), with a name search. The Challenge
               button opens Challenges with that person pre-selected. */}
           <Card>
-            <Text style={T.cardTitle}>{s.studyChallengeTitle}</Text>
-            <Text style={[T.cardBody, { marginTop: 6 }]}>{s.studyChallengeBody}</Text>
+            <Text style={t.cardTitle}>{s.studyChallengeTitle}</Text>
+            <Text style={[t.cardBody, { marginTop: 6 }]}>{s.studyChallengeBody}</Text>
             <View style={{ marginTop: 10 }}>
               <Input
                 value={challengeQuery}
@@ -340,7 +342,7 @@ export default function StudyScreen({ lang, goTo }: ScreenProps) {
               const rows = allUsers.filter((u) => !q || u.name.toLowerCase().includes(q));
               if (rows.length === 0) {
                 return (
-                  <Text style={[T.cardBody, { marginTop: 8 }]}>{s.studyNoFriendsCh}</Text>
+                  <Text style={[t.cardBody, { marginTop: 8 }]}>{s.studyNoFriendsCh}</Text>
                 );
               }
               return rows.slice(0, 5).map((f) => {
@@ -398,59 +400,59 @@ export default function StudyScreen({ lang, goTo }: ScreenProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (c: Palette) => StyleSheet.create({
   chips: { flexDirection: 'row', flexWrap: 'wrap', marginTop: 14 },
   removeRow: {
     marginTop: 10,
-    backgroundColor: C.white,
+    backgroundColor: c.white,
     borderWidth: 1,
-    borderColor: C.line,
+    borderColor: c.line,
     borderRadius: 14,
     padding: 12,
   },
-  removeText: { fontFamily: 'PlusJakartaSans', fontSize: 13.5, color: C.ink, lineHeight: 19 },
+  removeText: { fontFamily: 'PlusJakartaSans', fontSize: 13.5, color: c.ink, lineHeight: 19 },
   removeBtns: { flexDirection: 'row', gap: 8, marginTop: 10 },
   addRow: { flexDirection: 'row', gap: 8, alignItems: 'center', marginTop: 4, marginBottom: 8 },
-  note: { fontSize: 13, color: C.muted, marginTop: 4, lineHeight: 18 },
+  note: { fontSize: 13, color: c.muted, marginTop: 4, lineHeight: 18 },
   taskRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
     paddingVertical: 12,
     borderBottomWidth: 1,
-    borderBottomColor: C.line,
+    borderBottomColor: c.line,
   },
-  taskTitle: { fontFamily: 'PlusJakartaSans', fontSize: 14.5, fontWeight: '700', color: C.ink },
-  taskDone: { textDecorationLine: 'line-through', color: C.muted },
-  taskMeta: { fontFamily: 'PlusJakartaSans', fontSize: 12.5, color: C.muted, marginTop: 2 },
+  taskTitle: { fontFamily: 'PlusJakartaSans', fontSize: 14.5, fontWeight: '700', color: c.ink },
+  taskDone: { textDecorationLine: 'line-through', color: c.muted },
+  taskMeta: { fontFamily: 'PlusJakartaSans', fontSize: 12.5, color: c.muted, marginTop: 2 },
   friendRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
     paddingVertical: 10,
     borderBottomWidth: 1,
-    borderBottomColor: C.line,
+    borderBottomColor: c.line,
   },
   friendAvatar: {
     width: 38,
     height: 38,
     borderRadius: 19,
-    backgroundColor: C.teal700,
+    backgroundColor: c.teal700,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  friendAvatarText: { fontFamily: 'PlusJakartaSans', fontSize: 15, fontWeight: '800', color: C.white },
-  friendName: { fontFamily: 'PlusJakartaSans', fontSize: 14.5, fontWeight: '700', color: C.ink },
+  friendAvatarText: { fontFamily: 'PlusJakartaSans', fontSize: 15, fontWeight: '800', color: c.white },
+  friendName: { fontFamily: 'PlusJakartaSans', fontSize: 14.5, fontWeight: '700', color: c.ink },
   userBtns: { flexDirection: 'column', gap: 6, alignItems: 'flex-end' },
   statGrid: { flexDirection: 'row', gap: 10, marginBottom: 14 },
   stat: {
     flex: 1,
-    backgroundColor: C.white,
+    backgroundColor: c.white,
     borderWidth: 1,
-    borderColor: C.line,
+    borderColor: c.line,
     borderRadius: 18,
     padding: 14,
   },
-  statValue: { fontFamily: 'PlusJakartaSans', fontSize: 23, fontWeight: '800', color: C.ink },
-  statLabel: { fontFamily: 'PlusJakartaSans', fontSize: 12.5, color: C.muted, fontWeight: '600', marginTop: 2 },
+  statValue: { fontFamily: 'PlusJakartaSans', fontSize: 23, fontWeight: '800', color: c.ink },
+  statLabel: { fontFamily: 'PlusJakartaSans', fontSize: 12.5, color: c.muted, fontWeight: '600', marginTop: 2 },
 });

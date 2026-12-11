@@ -10,7 +10,8 @@
  */
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { C, F } from '../lib/theme';
+import { C, F, makeT, makeL, type Palette} from '../lib/theme';
+import { usePalette } from '../lib/appTheme';
 import {
   getQuranAudioState,
   nextQuranAyah,
@@ -27,6 +28,7 @@ function fmtTime(totalSeconds: number): string {
 }
 
 export default function MiniPlayer({ onOpenReader }: { onOpenReader: () => void }) {
+  const c = usePalette(); const t = makeT(c); const l = makeL(c); const styles = makeStyles(c);
   const [state, setState] = useState<QuranAudioState>(() => getQuranAudioState());
 
   useEffect(() => subscribeQuranAudio(setState), []);
@@ -101,9 +103,9 @@ export default function MiniPlayer({ onOpenReader }: { onOpenReader: () => void 
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (c: Palette) => StyleSheet.create({
   wrap: {
-    backgroundColor: C.navy,
+    backgroundColor: c.navy,
     borderTopLeftRadius: 16,
     borderTopRightRadius: 16,
     overflow: 'hidden',
@@ -114,7 +116,7 @@ const styles = StyleSheet.create({
   },
   progressFill: {
     height: 2,
-    backgroundColor: C.skyBlue,
+    backgroundColor: c.skyBlue,
   },
   bar: {
     height: 48,
@@ -132,12 +134,12 @@ const styles = StyleSheet.create({
     fontFamily: F.sans,
     fontWeight: '700',
     fontSize: 12.5,
-    color: C.white,
+    color: c.white,
   },
   time: {
     fontFamily: F.sans,
     fontSize: 10.5,
-    color: C.navInactive,
+    color: c.navInactive,
     marginTop: 1,
   },
   btn: {
@@ -152,14 +154,14 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: C.peach,
+    backgroundColor: c.peach,
   },
   btnText: {
     fontSize: 14,
-    color: C.white,
+    color: c.white,
     textAlign: 'center',
   },
   playBtnText: {
-    color: C.teal900,
+    color: c.teal900,
   },
 });

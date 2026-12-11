@@ -59,7 +59,8 @@ import {
   View,
 } from 'react-native';
 import { stringsFor, type AppLanguage } from '../lib/strings';
-import { C, F, S } from '../lib/theme';
+import { C, F, S, makeT, makeL, type Palette} from '../lib/theme';
+import { usePalette } from '../lib/appTheme';
 import { Chip, Input, PillButton, Switch } from './ui';
 import {
   QURAN_PLAYBACK_RATES,
@@ -141,6 +142,7 @@ function Scrubber({
   onSeekRatio: (ratio: number) => void;
   label: string;
 }) {
+  const c = usePalette(); const t = makeT(c); const l = makeL(c); const styles = makeStyles(c);
   const [width, setWidth] = useState(0);
   const [dragging, setDragging] = useState<number | null>(null);
   const widthRef = useRef(0);
@@ -216,6 +218,7 @@ export default function TilawahPlayer({
   /** Open the surah list (the list pill). */
   onOpenList: () => void;
 }) {
+  const c = usePalette(); const t = makeT(c); const l = makeL(c); const styles = makeStyles(c);
   const s = stringsFor(lang);
   const [audio, setAudio] = useState<QuranAudioState>(() => getQuranAudioState());
   useEffect(() => subscribeQuranAudio(setAudio), []);
@@ -352,8 +355,8 @@ export default function TilawahPlayer({
         : s.tilawahRepeatOff;
 
   // The player card stays dark navy in both themes — the Mihrab
-  // Tilawah card (sampled #232C49, 11-33-42-51), never the green.
-  const cardBg = C.navy;
+  // Tilawah card (sampled #182626, 11-33-42-51), never the green.
+  const cardBg = c.navy;
 
   return (
     <View style={[styles.card, { backgroundColor: cardBg }]}>
@@ -466,7 +469,7 @@ export default function TilawahPlayer({
           hitSlop={6}
         >
           {audio.busy && audioActive ? (
-            <ActivityIndicator color={C.white} size="large" />
+            <ActivityIndicator color={c.white} size="large" />
           ) : (
             <Text style={styles.playGlyph}>{audio.playing ? '❚❚' : '▶'}</Text>
           )}
@@ -689,7 +692,7 @@ export default function TilawahPlayer({
                       hitSlop={6}
                     >
                       {previewing ? (
-                        <ActivityIndicator color={C.navy} size="small" />
+                        <ActivityIndicator color={c.navy} size="small" />
                       ) : (
                         <Text style={styles.previewGlyph}>▶</Text>
                       )}
@@ -761,13 +764,13 @@ export default function TilawahPlayer({
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (c: Palette) => StyleSheet.create({
   card: {
     borderRadius: 16,
     paddingHorizontal: 14,
     paddingVertical: 12,
     marginTop: 12,
-    shadowColor: C.teal950,
+    shadowColor: c.teal950,
     shadowOpacity: 0.3,
     shadowRadius: 14,
     shadowOffset: { width: 0, height: 7 },
@@ -782,7 +785,7 @@ const styles = StyleSheet.create({
   topLabel: {
     fontFamily: F.sans,
     fontSize: 12,
-    color: C.navInactive,
+    color: c.navInactive,
     flexShrink: 1,
   },
   dismissBtn: {
@@ -793,7 +796,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  dismissGlyph: { fontSize: 12, color: C.navInactive, textAlign: 'center' },
+  dismissGlyph: { fontSize: 12, color: c.navInactive, textAlign: 'center' },
   /* 2 — surah names. */
   namesRow: {
     flexDirection: 'row',
@@ -806,10 +809,10 @@ const styles = StyleSheet.create({
     fontFamily: F.sans,
     fontSize: 20,
     fontWeight: '800',
-    color: C.white,
+    color: c.white,
     flexShrink: 1,
   },
-  surahArabic: { fontFamily: F.arabic, fontSize: 18, color: C.white, flexShrink: 0 },
+  surahArabic: { fontFamily: F.arabic, fontSize: 18, color: c.white, flexShrink: 0 },
   /* 3 — reciter row: a choice, not a card. */
   reciterLine: {
     flexDirection: 'row',
@@ -818,8 +821,8 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-start',
     marginTop: 2,
   },
-  reciterName: { fontFamily: F.sans, fontSize: 12.5, color: C.skyBlue },
-  reciterChevron: { fontSize: 14, color: C.skyBlue },
+  reciterName: { fontFamily: F.sans, fontSize: 12.5, color: c.skyBlue },
+  reciterChevron: { fontSize: 14, color: c.skyBlue },
   /* 4 — ayah seek bar (draggable, thumb) + time. */
   scrubTouch: { height: 24, justifyContent: 'center', marginTop: 4 },
   scrubTrack: {
@@ -828,17 +831,17 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255,255,255,0.22)',
     overflow: 'hidden',
   },
-  scrubFill: { height: 4, borderRadius: 2, backgroundColor: C.skyBlue },
+  scrubFill: { height: 4, borderRadius: 2, backgroundColor: c.skyBlue },
   scrubThumb: {
     position: 'absolute',
     width: 10,
     height: 10,
     borderRadius: 5,
-    backgroundColor: C.skyBlue,
+    backgroundColor: c.skyBlue,
     marginLeft: -5,
   },
   timeRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 },
-  timeText: { fontFamily: F.sans, fontSize: 11.5, color: C.navInactive, flexShrink: 1 },
+  timeText: { fontFamily: F.sans, fontSize: 11.5, color: c.navInactive, flexShrink: 1 },
   error: {
     fontFamily: F.sans,
     fontSize: 13,
@@ -859,18 +862,18 @@ const styles = StyleSheet.create({
   },
   transportBtn: { padding: 8, minWidth: 40, alignItems: 'center' },
   /* The surah step: a chevron at the transport's ends, quiet by size. */
-  surahStepGlyph: { fontSize: 24, color: C.white, lineHeight: 28 },
-  ayahStepGlyph: { fontSize: 19, color: C.white, textAlign: 'center' },
+  surahStepGlyph: { fontSize: 24, color: c.white, lineHeight: 28 },
+  ayahStepGlyph: { fontSize: 19, color: c.white, textAlign: 'center' },
   glyphDim: { color: 'rgba(255,255,255,0.35)' },
   playBtn: {
     width: 56,
     height: 56,
     borderRadius: 28,
-    backgroundColor: C.skyBlue,
+    backgroundColor: c.skyBlue,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  playGlyph: { fontSize: 20, color: C.navy, textAlign: 'center' },
+  playGlyph: { fontSize: 20, color: c.navy, textAlign: 'center' },
   /* Mode row — Tilawat / Tarjuma / Auto-play, on the card. */
   modeRow: {
     flexDirection: 'row',
@@ -898,13 +901,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  pillOn: { backgroundColor: C.skyBlue },
-  pillText: { fontFamily: F.sans, fontSize: 12.5, fontWeight: '700', color: C.white },
-  pillTextOn: { color: C.navy },
+  pillOn: { backgroundColor: c.skyBlue },
+  pillText: { fontFamily: F.sans, fontSize: 12.5, fontWeight: '700', color: c.white },
+  pillTextOn: { color: c.navy },
   sleepStatus: {
     fontFamily: F.sans,
     fontSize: 12.5,
-    color: C.skyBlue,
+    color: c.skyBlue,
     textAlign: 'center',
     marginTop: 6,
   },
@@ -920,7 +923,7 @@ const styles = StyleSheet.create({
     fontFamily: F.sans,
     fontSize: 13,
     fontWeight: '800',
-    color: C.white,
+    color: c.white,
     marginBottom: 8,
   },
   /* "Choose reciter" sheet: search + rows. */
@@ -942,24 +945,24 @@ const styles = StyleSheet.create({
   },
   reciterRowOn: { backgroundColor: 'rgba(135,165,217,0.28)' },
   reciterMain: { flex: 1 },
-  reciterRowName: { fontFamily: F.sans, fontSize: 14.5, fontWeight: '700', color: C.white },
-  reciterRowMeta: { fontFamily: F.sans, fontSize: 12, color: C.navInactive, marginTop: 2 },
-  reciterCheck: { fontSize: 16, fontWeight: '800', color: C.skyBlue },
+  reciterRowName: { fontFamily: F.sans, fontSize: 14.5, fontWeight: '700', color: c.white },
+  reciterRowMeta: { fontFamily: F.sans, fontSize: 12, color: c.navInactive, marginTop: 2 },
+  reciterCheck: { fontSize: 16, fontWeight: '800', color: c.skyBlue },
   previewBtn: {
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: C.skyBlue,
+    backgroundColor: c.skyBlue,
     alignItems: 'center',
     justifyContent: 'center',
     flexShrink: 0,
   },
-  previewGlyph: { fontSize: 14, color: C.navy, textAlign: 'center' },
+  previewGlyph: { fontSize: 14, color: c.navy, textAlign: 'center' },
   chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   credit: {
     fontFamily: F.sans,
     fontSize: 12.5,
-    color: C.navInactive,
+    color: c.navInactive,
     textAlign: 'center',
     marginTop: 10,
     lineHeight: 18,
@@ -976,8 +979,8 @@ const styles = StyleSheet.create({
     marginTop: 12,
   },
   switchText: { flex: 1 },
-  switchTitle: { fontFamily: F.sans, fontSize: 14.5, fontWeight: '700', color: C.white },
-  switchNote: { fontFamily: F.sans, fontSize: 12.5, color: C.navInactive, marginTop: 2 },
+  switchTitle: { fontFamily: F.sans, fontSize: 14.5, fontWeight: '700', color: c.white },
+  switchNote: { fontFamily: F.sans, fontSize: 12.5, color: c.navInactive, marginTop: 2 },
   skipRow: {
     flexDirection: 'row',
     gap: 8,

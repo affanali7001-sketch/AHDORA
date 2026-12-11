@@ -47,7 +47,9 @@ export type ScreenId =
   | 'analytics'
   | 'notifications'
   | 'support'
-  | 'profile';
+  | 'profile'
+  | 'more'
+  | 'ibadat';
 
 export type ScreenProps = {
   lang: AppLanguage;
@@ -66,5 +68,16 @@ export type ScreenProps = {
   freshOnboarding?: boolean;
 };
 
-/** Bottom pill nav (shown only after login): Home, Dashboard, Quran, Focus, Profile. */
-export const PILL_NAV: ScreenId[] = ['home', 'dashboard', 'quran', 'focus', 'profile'];
+/** Bottom pill nav (PDF grouping): Home, Quran, Salah, Focus, More.
+ * No screen is deleted: Dashboard/Profile and every other screen stay
+ * reachable from More (and existing Home tiles / entry points). */
+export const PILL_NAV: ScreenId[] = ['home', 'quran', 'prayer', 'focus', 'more'];
+
+/** PDF navigation grouping — every existing screen mapped to a destination. */
+export const NAV_GROUPS: { title: string; screens: ScreenId[] }[] = [
+  { title: 'Home', screens: ['home', 'dashboard', 'search', 'notifications'] },
+  { title: 'Quran', screens: ['quran', 'reader', 'now-playing', 'para', 'duas', 'lifeAyahs', 'hifz', 'khatmah'] },
+  { title: 'Salah', screens: ['prayer', 'prayerJournal', 'salahCalendar', 'qibla', 'islamic-calendar', 'fasting', 'mosque'] },
+  { title: 'Focus', screens: ['study', 'focus', 'sleep', 'appBlock'] },
+  { title: 'More', screens: ['tasbeeh', 'tasbihDesign', 'ibadat', 'challenges', 'friends', 'analytics', 'moodRemedy', 'profile', 'support'] },
+];

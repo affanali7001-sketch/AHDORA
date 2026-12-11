@@ -31,7 +31,8 @@ import {
 } from 'react-native';
 import type { ScreenProps } from '../lib/nav';
 import { stringsFor } from '../lib/strings';
-import { C, L, T } from '../lib/theme';
+import { C, L, T, makeT, makeL, type Palette} from '../lib/theme';
+import { usePalette } from '../lib/appTheme';
 import { Card, EmptyState, PillButton, SectionTitle, Switch } from '../components/ui';
 import {
   confirmPrayer,
@@ -109,6 +110,7 @@ function PermRow({
   openLabel: string;
   onOpen: () => void;
 }) {
+  const c = usePalette(); const t = makeT(c); const l = makeL(c); const styles = makeStyles(c);
   return (
     <View style={styles.permRow}>
       <View style={styles.permText}>
@@ -126,6 +128,7 @@ function PermRow({
 }
 
 export default function AppBlockScreen({ lang, goTo }: ScreenProps) {
+  const c = usePalette(); const t = makeT(c); const l = makeL(c); const styles = makeStyles(c);
   const s = stringsFor(lang);
   const available = isAppBlockAvailable();
   const [loading, setLoading] = useState(true);
@@ -288,20 +291,20 @@ export default function AppBlockScreen({ lang, goTo }: ScreenProps) {
 
   if (loading) {
     return (
-      <View style={[L.safe, styles.center]}>
-        <ActivityIndicator size="large" color={C.teal} />
-        <Text style={T.sub}>{s.loading}</Text>
+      <View style={[l.safe, styles.center]}>
+        <ActivityIndicator size="large" color={c.teal} />
+        <Text style={t.sub}>{s.loading}</Text>
       </View>
     );
   }
 
   return (
-    <ScrollView contentContainerStyle={L.scroll} showsVerticalScrollIndicator={false}>
+    <ScrollView contentContainerStyle={l.scroll} showsVerticalScrollIndicator={false}>
       <Pressable onPress={() => goTo('dashboard')} accessibilityRole="button">
         <Text style={styles.back}>{s.back}</Text>
       </Pressable>
-      <Text style={T.title}>{s.abTitle}</Text>
-      <Text style={T.sub}>{s.abSub}</Text>
+      <Text style={t.title}>{s.abTitle}</Text>
+      <Text style={t.sub}>{s.abSub}</Text>
 
       {!available ? (
         <Card style={styles.warnCard}>
@@ -309,7 +312,7 @@ export default function AppBlockScreen({ lang, goTo }: ScreenProps) {
         </Card>
       ) : (
         <>
-          {errorMsg ? <Text style={T.error}>{errorMsg}</Text> : null}
+          {errorMsg ? <Text style={t.error}>{errorMsg}</Text> : null}
           {savedMsg ? <Text style={styles.savedText}>{savedMsg}</Text> : null}
 
           {lockedPrayer ? (
@@ -397,7 +400,7 @@ export default function AppBlockScreen({ lang, goTo }: ScreenProps) {
 
           <SectionTitle title={s.abPrayerTitle} />
           <Card>
-            <Text style={T.cardBody}>{s.abPrayerSub}</Text>
+            <Text style={t.cardBody}>{s.abPrayerSub}</Text>
             <View style={styles.toggleRow}>
               <View style={styles.toggleText}>
                 <Text style={styles.toggleLabel}>
@@ -428,13 +431,13 @@ export default function AppBlockScreen({ lang, goTo }: ScreenProps) {
                 </Text>
               ))
             ) : (
-              <Text style={T.cardBody}>{s.abPrayerTimesMissing}</Text>
+              <Text style={t.cardBody}>{s.abPrayerTimesMissing}</Text>
             )}
           </Card>
 
           <SectionTitle title={s.abSleepTitle} />
           <Card>
-            <Text style={T.cardBody}>{s.abSleepSub}</Text>
+            <Text style={t.cardBody}>{s.abSleepSub}</Text>
             <View style={styles.toggleRow}>
               <View style={styles.toggleText}>
                 <Text style={styles.toggleLabel}>
@@ -459,7 +462,7 @@ export default function AppBlockScreen({ lang, goTo }: ScreenProps) {
                 {config.sleep_start} — {config.sleep_end}
               </Text>
             ) : (
-              <Text style={T.cardBody}>{s.abSleepWindowMissing}</Text>
+              <Text style={t.cardBody}>{s.abSleepWindowMissing}</Text>
             )}
             <View style={styles.toggleRow}>
               <View style={styles.toggleText}>
@@ -478,7 +481,7 @@ export default function AppBlockScreen({ lang, goTo }: ScreenProps) {
 
           <SectionTitle title={s.abStudyTitle} />
           <Card>
-            <Text style={T.cardBody}>{s.abStudySub}</Text>
+            <Text style={t.cardBody}>{s.abStudySub}</Text>
             <View style={styles.toggleRow}>
               <View style={styles.toggleText}>
                 <Text style={styles.toggleLabel}>
@@ -498,7 +501,7 @@ export default function AppBlockScreen({ lang, goTo }: ScreenProps) {
               />
             </View>
             {studyActiveNow ? (
-              <Text style={[T.cardBody, { marginTop: 10 }]}>{s.abStudyActive}</Text>
+              <Text style={[t.cardBody, { marginTop: 10 }]}>{s.abStudyActive}</Text>
             ) : null}
           </Card>
 
@@ -506,7 +509,7 @@ export default function AppBlockScreen({ lang, goTo }: ScreenProps) {
             title={`${s.abPickTitle} (${config.blocked_packages.length})`}
           />
           <Card>
-            <Text style={T.cardBody}>{s.abPickSub}</Text>
+            <Text style={t.cardBody}>{s.abPickSub}</Text>
             <View style={styles.pickActions}>
               <PillButton
                 label={s.abSelectAll}
@@ -527,7 +530,7 @@ export default function AppBlockScreen({ lang, goTo }: ScreenProps) {
               value={query}
               onChangeText={setQuery}
               placeholder={s.abSearchApps}
-              placeholderTextColor={C.muted}
+              placeholderTextColor={c.muted}
               style={styles.search}
             />
             {filteredApps.length === 0 ? (
@@ -575,40 +578,40 @@ export default function AppBlockScreen({ lang, goTo }: ScreenProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (c: Palette) => StyleSheet.create({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12 },
-  back: { fontSize: 16, fontWeight: '700', color: C.teal, marginBottom: 16 },
-  warnCard: { backgroundColor: C.peach2, borderColor: C.peach, marginTop: 16 },
-  warnText: { fontSize: 15, fontWeight: '700', color: C.peachDeep, lineHeight: 21 },
-  warnSub: { fontSize: 14, color: C.muted, lineHeight: 20, marginTop: 6 },
-  savedText: { fontSize: 14, fontWeight: '700', color: C.teal, marginTop: 12 },
-  lockCard: { backgroundColor: C.teal950, borderColor: C.teal950, marginTop: 16 },
-  lockTitle: { color: C.white, fontSize: 20, fontWeight: '800' },
-  lockBody: { color: C.navInactive, fontSize: 14, lineHeight: 21, marginTop: 8, marginBottom: 16 },
+  back: { fontSize: 16, fontWeight: '700', color: c.teal, marginBottom: 16 },
+  warnCard: { backgroundColor: c.peach2, borderColor: c.peach, marginTop: 16 },
+  warnText: { fontSize: 15, fontWeight: '700', color: c.peachDeep, lineHeight: 21 },
+  warnSub: { fontSize: 14, color: c.muted, lineHeight: 20, marginTop: 6 },
+  savedText: { fontSize: 14, fontWeight: '700', color: c.teal, marginTop: 12 },
+  lockCard: { backgroundColor: c.teal950, borderColor: c.teal950, marginTop: 16 },
+  lockTitle: { color: c.white, fontSize: 20, fontWeight: '800' },
+  lockBody: { color: c.navInactive, fontSize: 14, lineHeight: 21, marginTop: 8, marginBottom: 16 },
   permRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 6 },
   permText: { flex: 1 },
-  permTitle: { fontSize: 15, fontWeight: '800', color: C.ink },
-  permSub: { fontSize: 13, color: C.muted, lineHeight: 18, marginTop: 2 },
+  permTitle: { fontSize: 15, fontWeight: '800', color: c.ink },
+  permSub: { fontSize: 13, color: c.muted, lineHeight: 18, marginTop: 2 },
   permState: { fontSize: 13, fontWeight: '800', marginTop: 6 },
-  permOk: { color: C.teal2 },
-  permBad: { color: C.red },
-  divider: { height: 1, backgroundColor: C.line, marginVertical: 10 },
+  permOk: { color: c.teal2 },
+  permBad: { color: c.red },
+  divider: { height: 1, backgroundColor: c.line, marginVertical: 10 },
   toggleRow: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 12 },
   toggleText: { flex: 1 },
-  toggleLabel: { fontSize: 15, fontWeight: '800', color: C.ink },
-  toggleSub: { fontSize: 13, color: C.muted, lineHeight: 18, marginTop: 2 },
-  miniLabel: { fontSize: 12, fontWeight: '800', letterSpacing: 1, color: C.muted, marginTop: 14 },
+  toggleLabel: { fontSize: 15, fontWeight: '800', color: c.ink },
+  toggleSub: { fontSize: 13, color: c.muted, lineHeight: 18, marginTop: 2 },
+  miniLabel: { fontSize: 12, fontWeight: '800', letterSpacing: 1, color: c.muted, marginTop: 14 },
   pickActions: { flexDirection: 'row', gap: 8, marginTop: 12 },
-  timeRow: { fontSize: 15, color: C.ink, marginTop: 6, fontWeight: '600' },
+  timeRow: { fontSize: 15, color: c.ink, marginTop: 6, fontWeight: '600' },
   search: {
-    backgroundColor: C.ice,
+    backgroundColor: c.ice,
     borderWidth: 1,
-    borderColor: C.line,
+    borderColor: c.line,
     borderRadius: 14,
     paddingHorizontal: 14,
     paddingVertical: 10,
     fontSize: 15,
-    color: C.ink,
+    color: c.ink,
     marginTop: 12,
     marginBottom: 6,
   },
@@ -618,11 +621,11 @@ const styles = StyleSheet.create({
     gap: 12,
     paddingVertical: 10,
     borderBottomWidth: 1,
-    borderBottomColor: C.line,
+    borderBottomColor: c.line,
   },
   appText: { flex: 1 },
-  appLabel: { fontSize: 15, fontWeight: '700', color: C.ink },
-  appPkg: { fontSize: 12, color: C.muted, marginTop: 2 },
+  appLabel: { fontSize: 15, fontWeight: '700', color: c.ink },
+  appPkg: { fontSize: 12, color: c.muted, marginTop: 2 },
   checkbox: {
     width: 26,
     height: 26,
@@ -631,7 +634,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  checkboxOn: { backgroundColor: C.teal, borderColor: C.teal },
-  checkboxOff: { backgroundColor: C.white, borderColor: C.line },
-  checkMark: { color: C.white, fontSize: 15, fontWeight: '800' },
+  checkboxOn: { backgroundColor: c.teal, borderColor: c.teal },
+  checkboxOff: { backgroundColor: c.white, borderColor: c.line },
+  checkMark: { color: c.white, fontSize: 15, fontWeight: '800' },
 });

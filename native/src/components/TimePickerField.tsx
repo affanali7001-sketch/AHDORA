@@ -17,7 +17,8 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import DateTimePicker, { type DateTimePickerEvent } from '@react-native-community/datetimepicker';
 import { formatTime12h } from '../lib/apiCore';
-import { C } from '../lib/theme';
+import { C, makeT, makeL, type Palette} from '../lib/theme';
+import { usePalette } from '../lib/appTheme';
 
 type Props = {
   /** Current value as "HH:mm" (24h). Empty string means "not set". */
@@ -44,6 +45,7 @@ function toHHMM(date: Date): string {
 }
 
 export default function TimePickerField({ value, onChange, placeholder, editable = true }: Props) {
+  const c = usePalette(); const t = makeT(c); const l = makeL(c); const styles = makeStyles(c);
   const [open, setOpen] = useState(false);
 
   function handleChange(event: DateTimePickerEvent, selected?: Date) {
@@ -87,20 +89,20 @@ export default function TimePickerField({ value, onChange, placeholder, editable
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (c: Palette) => StyleSheet.create({
   field: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: C.white,
+    backgroundColor: c.white,
     borderWidth: 1,
-    borderColor: C.line,
+    borderColor: c.line,
     borderRadius: 14,
     paddingHorizontal: 14,
     paddingVertical: 12,
   },
   disabled: { opacity: 0.6 },
-  text: { fontSize: 15, color: C.ink },
-  placeholder: { color: C.muted },
+  text: { fontSize: 15, color: c.ink },
+  placeholder: { color: c.muted },
   clock: { fontSize: 16, marginLeft: 8 },
 });

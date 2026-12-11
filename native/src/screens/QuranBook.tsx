@@ -102,8 +102,8 @@ const ALQURAN_BASE = 'https://api.alquran.cloud/v1';
  * the foundation tokens. */
 const MUSHAF_BG = '#FFFFFF';
 const MUSHAF_INK = '#191814';
-const MUSHAF_BG_DARK = '#0F1630';
-const MUSHAF_INK_DARK = '#FAF7F2';
+const MUSHAF_BG_DARK = '#182626';
+const MUSHAF_INK_DARK = '#F6F5F0';
 const PLAYING_BG = '#E2EEEA';
 
 /** Render tajweed segments as coloured spans (plain ink for rule null). */

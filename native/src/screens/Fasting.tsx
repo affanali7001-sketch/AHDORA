@@ -19,7 +19,8 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { ScreenProps } from '../lib/nav';
 import type { AppLanguage } from '../lib/strings';
-import { C, F, L, T } from '../lib/theme';
+import { C, F, L, T, makeT, makeL, type Palette} from '../lib/theme';
+import { usePalette } from '../lib/appTheme';
 import {
   Card,
   Chip,
@@ -226,6 +227,7 @@ function weekdayShort(iso: string): string {
 }
 
 export default function FastingScreen({ lang, user }: ScreenProps) {
+  const c = usePalette(); const t = makeT(c); const l = makeL(c); const styles = makeStyles(c);
   const s = STRINGS[lang];
   const uid = user?.id ?? 'anon';
   const [loading, setLoading] = useState(true);
@@ -365,12 +367,12 @@ export default function FastingScreen({ lang, user }: ScreenProps) {
   }
 
   return (
-    <ScrollView style={styles.scroll} contentContainerStyle={L.scroll}>
-      <Text style={T.title}>{s.title}</Text>
-      <Text style={T.sub}>{s.subtitle}</Text>
+    <ScrollView style={styles.scroll} contentContainerStyle={l.scroll}>
+      <Text style={t.title}>{s.title}</Text>
+      <Text style={t.sub}>{s.subtitle}</Text>
 
       {loading && upcoming.length === 0 ? (
-        <ActivityIndicator color={C.teal} style={{ marginVertical: 24 }} />
+        <ActivityIndicator color={c.teal} style={{ marginVertical: 24 }} />
       ) : error && upcoming.length === 0 ? (
         <View>
           <EmptyState title={s.title} body={error} />
@@ -397,7 +399,7 @@ export default function FastingScreen({ lang, user }: ScreenProps) {
 
           {/* Real summary — counts stored entries only. */}
           <Card>
-            <Text style={T.cardTitle}>{s.summaryTitle}</Text>
+            <Text style={t.cardTitle}>{s.summaryTitle}</Text>
             <View style={styles.summaryRow}>
               <View style={styles.summaryCell}>
                 <Text style={styles.summaryNum}>{summary.kept}</Text>
@@ -415,15 +417,15 @@ export default function FastingScreen({ lang, user }: ScreenProps) {
             {summary.totalLogged > 0 ? (
               <ProgressBar value={summary.kept} max={summary.totalLogged} />
             ) : null}
-            <Text style={[T.cardBody, { marginTop: 8 }]}>{s.shawwalNote}</Text>
+            <Text style={[t.cardBody, { marginTop: 8 }]}>{s.shawwalNote}</Text>
           </Card>
 
           {/* Evening-before reminder toggle. */}
           <Card>
             <View style={styles.reminderRow}>
               <View style={{ flex: 1 }}>
-                <Text style={T.cardTitle}>{s.reminderTitle}</Text>
-                <Text style={[T.cardBody, { marginTop: 4 }]}>{s.reminderSub}</Text>
+                <Text style={t.cardTitle}>{s.reminderTitle}</Text>
+                <Text style={[t.cardBody, { marginTop: 4 }]}>{s.reminderSub}</Text>
               </View>
               <Switch
                 value={reminderEnabled}
@@ -432,9 +434,9 @@ export default function FastingScreen({ lang, user }: ScreenProps) {
               />
             </View>
             {reminderBusy ? (
-              <ActivityIndicator color={C.teal} style={{ marginTop: 10 }} />
+              <ActivityIndicator color={c.teal} style={{ marginTop: 10 }} />
             ) : null}
-            {reminderMsg ? <Text style={[T.cardBody, { marginTop: 8 }]}>{reminderMsg}</Text> : null}
+            {reminderMsg ? <Text style={[t.cardBody, { marginTop: 8 }]}>{reminderMsg}</Text> : null}
           </Card>
 
           {/* Mark your fast — today + last 7 days. */}
@@ -522,7 +524,7 @@ export default function FastingScreen({ lang, user }: ScreenProps) {
                           />
                         </View>
                       </View>
-                      {noteMsg ? <Text style={T.note}>{noteMsg}</Text> : null}
+                      {noteMsg ? <Text style={t.note}>{noteMsg}</Text> : null}
                     </View>
                   ) : null}
                 </Card>
@@ -589,37 +591,37 @@ export default function FastingScreen({ lang, user }: ScreenProps) {
             ))
           )}
 
-          <Text style={T.note}>{s.sourceNote}</Text>
+          <Text style={t.note}>{s.sourceNote}</Text>
         </View>
       )}
       {loading && upcoming.length > 0 ? (
-        <ActivityIndicator color={C.teal} style={{ marginVertical: 16 }} />
+        <ActivityIndicator color={c.teal} style={{ marginVertical: 16 }} />
       ) : null}
-      {error && upcoming.length > 0 ? <Text style={T.error}>{error}</Text> : null}
+      {error && upcoming.length > 0 ? <Text style={t.error}>{error}</Text> : null}
     </ScrollView>
   );
 }
 
-const styles = StyleSheet.create({
-  scroll: { flex: 1, backgroundColor: C.ice },
+const makeStyles = (c: Palette) => StyleSheet.create({
+  scroll: { flex: 1, backgroundColor: c.ice },
   heroLabel: {
     fontFamily: F.sans,
     fontSize: 12.5,
     fontWeight: '800',
-    color: C.navInactive,
+    color: c.navInactive,
   },
   heroDate: {
     fontFamily: F.sans,
     fontSize: 19,
     fontWeight: '800',
-    color: C.white,
+    color: c.white,
     marginTop: 6,
   },
   heroCount: {
     fontFamily: F.sans,
     fontSize: 14,
     fontWeight: '700',
-    color: C.peach,
+    color: c.peach,
     marginTop: 4,
   },
   summaryRow: { flexDirection: 'row', marginTop: 12, marginBottom: 10 },
@@ -628,26 +630,26 @@ const styles = StyleSheet.create({
     fontFamily: F.sans,
     fontSize: 26,
     fontWeight: '800',
-    color: C.teal900,
+    color: c.teal900,
   },
   summaryLabel: {
     fontFamily: F.sans,
     fontSize: 11.5,
     fontWeight: '700',
-    color: C.muted,
+    color: c.muted,
     textAlign: 'center',
     marginTop: 2,
     paddingHorizontal: 4,
   },
   reminderRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   fastRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
-  fastDate: { fontFamily: F.sans, fontSize: 15, fontWeight: '800', color: C.ink },
-  fastHijri: { fontFamily: F.sans, fontSize: 13.5, color: C.muted, marginTop: 3 },
+  fastDate: { fontFamily: F.sans, fontSize: 15, fontWeight: '800', color: c.ink },
+  fastHijri: { fontFamily: F.sans, fontSize: 13.5, color: c.muted, marginTop: 3 },
   chipRow: { flexDirection: 'row', flexWrap: 'wrap', marginTop: 8 },
   entryNote: {
     fontFamily: F.sans,
     fontSize: 13,
-    color: C.muted,
+    color: c.muted,
     fontStyle: 'italic',
     marginTop: 6,
   },
@@ -660,8 +662,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  statusKept: { backgroundColor: C.teal500, borderColor: C.teal500 },
-  statusMissed: { backgroundColor: C.missedBg, borderColor: C.missedBorder },
-  statusKeptText: { fontFamily: F.sans, fontSize: 12, fontWeight: '800', color: C.white },
-  statusMissedText: { fontFamily: F.sans, fontSize: 12, fontWeight: '800', color: C.red },
+  statusKept: { backgroundColor: c.teal500, borderColor: c.teal500 },
+  statusMissed: { backgroundColor: c.missedBg, borderColor: c.missedBorder },
+  statusKeptText: { fontFamily: F.sans, fontSize: 12, fontWeight: '800', color: c.white },
+  statusMissedText: { fontFamily: F.sans, fontSize: 12, fontWeight: '800', color: c.red },
 });

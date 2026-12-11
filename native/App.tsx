@@ -1,6 +1,6 @@
 /**
  * App shell ONLY: language state, user state, screen state per nav.ts,
- * bottom pill nav (Home, Dashboard, Quran, Focus, Profile) after login,
+ * bottom pill nav (Home, Quran, Salah, Focus, More — PDF grouping) after login,
  * and logout. Screens live in src/screens/ and receive ScreenProps.
  *
  * Post-login routing: after a successful login the profile's onboarding
@@ -79,23 +79,25 @@ import AnalyticsScreen from './src/screens/Analytics';
 import NotificationsScreen from './src/screens/Notifications';
 import SupportScreen from './src/screens/Support';
 import ProfileScreen from './src/screens/Profile';
+import MoreScreen from './src/screens/More';
+import IbadatScreen from './src/screens/Ibadat';
 import PlaceholderScreen from './src/screens/Placeholder';
 
 const PILL_LABELS: Record<string, keyof ReturnType<typeof stringsFor>> = {
   home: 'navHome',
-  dashboard: 'navDashboard',
   quran: 'navQuran',
+  prayer: 'navSalah',
   focus: 'navFocus',
-  profile: 'navProfile',
+  more: 'navMore',
 };
 
 /** Preview pill-nav icons (Ionicons, 20px): home, grid, book, target, person. */
 const PILL_ICONS: Record<string, { on: keyof typeof Ionicons.glyphMap; off: keyof typeof Ionicons.glyphMap }> = {
   home: { on: 'home', off: 'home-outline' },
-  dashboard: { on: 'grid', off: 'grid-outline' },
   quran: { on: 'book', off: 'book-outline' },
+  prayer: { on: 'moon', off: 'moon-outline' },
   focus: { on: 'locate', off: 'locate-outline' },
-  profile: { on: 'person', off: 'person-outline' },
+  more: { on: 'grid', off: 'grid-outline' },
 };
 
 // Keep the splash screen visible until the fonts are ready, so text never
@@ -438,6 +440,10 @@ function renderScreen(screen: ScreenId, props: ScreenProps) {
       return <SupportScreen {...props} />;
     case 'profile':
       return <ProfileScreen {...props} />;
+    case 'more':
+      return <MoreScreen {...props} />;
+    case 'ibadat':
+      return <IbadatScreen {...props} />;
     default:
       return <PlaceholderScreen {...props} />;
   }

@@ -26,7 +26,8 @@ import {
   View,
 } from 'react-native';
 import { VideoView, useVideoPlayer, type VideoPlayerStatus } from 'expo-video';
-import { C, F } from '../lib/theme';
+import { C, F, makeT, makeL, type Palette} from '../lib/theme';
+import { usePalette } from '../lib/appTheme';
 import { PillButton } from './ui';
 
 export default function TutorialVideo({
@@ -38,6 +39,7 @@ export default function TutorialVideo({
   title: string;
   note?: string;
 }) {
+  const c = usePalette(); const t = makeT(c); const l = makeL(c); const styles = makeStyles(c);
   const player = useVideoPlayer(url, (p) => {
     p.loop = false;
   });
@@ -94,7 +96,7 @@ export default function TutorialVideo({
               </View>
             ) : status === 'loading' ? (
               <View style={styles.loadingBox}>
-                <ActivityIndicator color={C.white} size="large" />
+                <ActivityIndicator color={c.white} size="large" />
                 <Text style={styles.loadingText}>Video load ho raha hai…</Text>
               </View>
             ) : (
@@ -115,13 +117,13 @@ export default function TutorialVideo({
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (c: Palette) => StyleSheet.create({
   wrap: { marginTop: 20 },
   title: {
     fontFamily: F.sans,
     fontSize: 16.5,
     fontWeight: '800',
-    color: C.ink,
+    color: c.ink,
     marginBottom: 10,
   },
   videoWrap: {
@@ -129,7 +131,7 @@ const styles = StyleSheet.create({
     width: '100%',
     aspectRatio: 9 / 16,
     maxHeight: 520,
-    backgroundColor: C.teal950,
+    backgroundColor: c.teal950,
     borderRadius: 20,
     overflow: 'hidden',
   },
@@ -152,13 +154,13 @@ const styles = StyleSheet.create({
     borderRadius: 36,
     backgroundColor: 'rgba(31,94,73,0.85)',
     borderWidth: 2,
-    borderColor: C.white,
+    borderColor: c.white,
     alignItems: 'center',
     justifyContent: 'center',
   },
   playIcon: {
     fontSize: 28,
-    color: C.white,
+    color: c.white,
     marginLeft: 4,
   },
   loadingBox: {
@@ -170,7 +172,7 @@ const styles = StyleSheet.create({
     fontFamily: F.sans,
     fontSize: 13.5,
     fontWeight: '700',
-    color: C.white,
+    color: c.white,
     textAlign: 'center',
   },
   errorBox: {
@@ -182,7 +184,7 @@ const styles = StyleSheet.create({
     fontFamily: F.sans,
     fontSize: 13.5,
     fontWeight: '700',
-    color: C.white,
+    color: c.white,
     textAlign: 'center',
     lineHeight: 20,
   },
@@ -195,7 +197,7 @@ const styles = StyleSheet.create({
   note: {
     fontFamily: F.sans,
     fontSize: 13,
-    color: C.muted,
+    color: c.muted,
     marginTop: 8,
     lineHeight: 20,
   },

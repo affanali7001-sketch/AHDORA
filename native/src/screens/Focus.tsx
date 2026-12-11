@@ -17,7 +17,8 @@ import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-nat
 import { apiFetch } from '../lib/api';
 import type { ScreenProps } from '../lib/nav';
 import { stringsFor } from '../lib/strings';
-import { C, L, T } from '../lib/theme';
+import { C, L, T, makeT, makeL, type Palette} from '../lib/theme';
+import { usePalette } from '../lib/appTheme';
 import { Card, Chip, PillButton } from '../components/ui';
 import {
   listSubjects,
@@ -59,6 +60,7 @@ async function sessionsThisWeek(): Promise<number> {
 }
 
 export default function FocusScreen({ lang }: ScreenProps) {
+  const c = usePalette(); const t = makeT(c); const l = makeL(c); const styles = makeStyles(c);
   const s = stringsFor(lang);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -243,26 +245,26 @@ export default function FocusScreen({ lang }: ScreenProps) {
   const onStartPress = !session ? start : session.status === 'paused' ? resume : pause;
 
   return (
-    <ScrollView contentContainerStyle={L.scroll} showsVerticalScrollIndicator={false}>
-      <Text style={T.title}>{s.focusTitle}</Text>
-      <Text style={T.sub}>{s.focusSub}</Text>
+    <ScrollView contentContainerStyle={l.scroll} showsVerticalScrollIndicator={false}>
+      <Text style={t.title}>{s.focusTitle}</Text>
+      <Text style={t.sub}>{s.focusSub}</Text>
 
       {loading ? (
-        <ActivityIndicator color={C.teal700} style={{ marginVertical: 24 }} />
+        <ActivityIndicator color={c.teal700} style={{ marginVertical: 24 }} />
       ) : error && !session ? (
         <Card>
-          <Text style={T.error}>{error}</Text>
+          <Text style={t.error}>{error}</Text>
           <PillButton label={s.retry} onPress={() => void load()} />
         </Card>
       ) : (
         <View>
-          {error ? <Text style={T.error}>{error}</Text> : null}
+          {error ? <Text style={t.error}>{error}</Text> : null}
           {savedNote ? <Text style={styles.savedNote}>{savedNote}</Text> : null}
 
           {/* Huge plain timer on the ice background — no dark card */}
           <View style={styles.timerWrap}>
             <Text style={styles.timer}>{formatMs(session ? remainingMs : selectedMinutes * 60_000)}</Text>
-            <Text style={T.sub}>{modeLine}</Text>
+            <Text style={t.sub}>{modeLine}</Text>
           </View>
 
           <View style={styles.presets}>
@@ -301,14 +303,14 @@ export default function FocusScreen({ lang }: ScreenProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (c: Palette) => StyleSheet.create({
   timerWrap: { alignItems: 'center', marginTop: 20 },
   timer: {
     fontFamily: 'PlusJakartaSans',
     fontSize: 64,
     fontWeight: '800',
     letterSpacing: -2,
-    color: C.ink,
+    color: c.ink,
     fontVariant: ['tabular-nums'],
   },
   presets: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', marginTop: 16 },
@@ -317,19 +319,19 @@ const styles = StyleSheet.create({
     fontFamily: 'PlusJakartaSans',
     fontSize: 13,
     fontWeight: '700',
-    color: C.teal500,
+    color: c.teal500,
     textAlign: 'center',
     marginTop: 12,
   },
   statGrid: { flexDirection: 'row', gap: 10, marginTop: 6, marginBottom: 14 },
   stat: {
     flex: 1,
-    backgroundColor: C.white,
+    backgroundColor: c.white,
     borderWidth: 1,
-    borderColor: C.line,
+    borderColor: c.line,
     borderRadius: 18,
     padding: 14,
   },
-  statValue: { fontFamily: 'PlusJakartaSans', fontSize: 23, fontWeight: '800', color: C.ink },
-  statLabel: { fontFamily: 'PlusJakartaSans', fontSize: 12.5, color: C.muted, fontWeight: '600', marginTop: 2 },
+  statValue: { fontFamily: 'PlusJakartaSans', fontSize: 23, fontWeight: '800', color: c.ink },
+  statLabel: { fontFamily: 'PlusJakartaSans', fontSize: 12.5, color: c.muted, fontWeight: '600', marginTop: 2 },
 });

@@ -28,7 +28,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { ScreenProps } from '../lib/nav';
 import { stringsFor } from '../lib/strings';
-import { C, L, T } from '../lib/theme';
+import { C, L, T, makeT, makeL, type Palette} from '../lib/theme';
+import { usePalette } from '../lib/appTheme';
 import { Card, PillButton, Switch } from '../components/ui';
 import {
   getNotificationSettings,
@@ -51,6 +52,7 @@ import {
 const MISSED_KEY = '@ahdora/notif/missedTeaching';
 
 export default function NotificationsScreen({ lang }: ScreenProps) {
+  const c = usePalette(); const t = makeT(c); const l = makeL(c); const styles = makeStyles(c);
   const s = stringsFor(lang);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -225,24 +227,24 @@ export default function NotificationsScreen({ lang }: ScreenProps) {
   );
 
   return (
-    <ScrollView contentContainerStyle={L.scroll} showsVerticalScrollIndicator={false}>
-      <Text style={T.title}>{s.ntTitle}</Text>
-      <Text style={T.sub}>{s.ntSub}</Text>
+    <ScrollView contentContainerStyle={l.scroll} showsVerticalScrollIndicator={false}>
+      <Text style={t.title}>{s.ntTitle}</Text>
+      <Text style={t.sub}>{s.ntSub}</Text>
 
       {loading ? (
-        <ActivityIndicator color={C.teal700} style={{ marginVertical: 24 }} />
+        <ActivityIndicator color={c.teal700} style={{ marginVertical: 24 }} />
       ) : error && !settings ? (
         <Card>
-          <Text style={T.error}>{error}</Text>
+          <Text style={t.error}>{error}</Text>
           <PillButton label={s.retry} onPress={() => void load()} />
         </Card>
       ) : settings ? (
         <View>
-          {error ? <Text style={T.error}>{error}</Text> : null}
+          {error ? <Text style={t.error}>{error}</Text> : null}
 
           <Card>
-            <Text style={T.cardTitle}>{s.ntSysT}</Text>
-            <Text style={[T.cardBody, { marginTop: 6 }]}>{s.ntSysS}</Text>
+            <Text style={t.cardTitle}>{s.ntSysT}</Text>
+            <Text style={[t.cardBody, { marginTop: 6 }]}>{s.ntSysS}</Text>
             <Text
               style={[
                 styles.permLine,
@@ -274,8 +276,8 @@ export default function NotificationsScreen({ lang }: ScreenProps) {
           <Text style={styles.note}>{s.ntSavedLocal}</Text>
 
           <Card>
-            <Text style={T.cardTitle}>{s.ntQuiet}</Text>
-            <Text style={[T.cardBody, { marginTop: 6 }]}>{quietText}</Text>
+            <Text style={t.cardTitle}>{s.ntQuiet}</Text>
+            <Text style={[t.cardBody, { marginTop: 6 }]}>{quietText}</Text>
           </Card>
         </View>
       ) : null}
@@ -283,20 +285,20 @@ export default function NotificationsScreen({ lang }: ScreenProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (c: Palette) => StyleSheet.create({
   switchRow: {
     flexDirection: 'row',
     alignItems: 'flex-start',
     gap: 12,
     paddingVertical: 13,
     borderBottomWidth: 1,
-    borderBottomColor: C.line,
+    borderBottomColor: c.line,
   },
   switchText: { flex: 1 },
-  switchLabel: { fontFamily: 'PlusJakartaSans', fontSize: 14.5, fontWeight: '700', color: C.ink },
-  switchSub: { fontFamily: 'PlusJakartaSans', fontSize: 12.5, color: C.muted, lineHeight: 18, marginTop: 2 },
+  switchLabel: { fontFamily: 'PlusJakartaSans', fontSize: 14.5, fontWeight: '700', color: c.ink },
+  switchSub: { fontFamily: 'PlusJakartaSans', fontSize: 12.5, color: c.muted, lineHeight: 18, marginTop: 2 },
   permLine: { fontFamily: 'PlusJakartaSans', fontSize: 13.5, fontWeight: '700', marginTop: 10 },
-  permOn: { color: C.teal700 },
-  permOff: { color: C.red },
-  note: { fontFamily: 'PlusJakartaSans', fontSize: 13, color: C.muted, lineHeight: 18, marginBottom: 12 },
+  permOn: { color: c.teal700 },
+  permOff: { color: c.red },
+  note: { fontFamily: 'PlusJakartaSans', fontSize: 13, color: c.muted, lineHeight: 18, marginBottom: 12 },
 });

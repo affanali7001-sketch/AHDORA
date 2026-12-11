@@ -21,7 +21,8 @@ import { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { ScreenProps } from '../lib/nav';
 import type { AppLanguage } from '../lib/strings';
-import { C, F, L, T } from '../lib/theme';
+import { C, F, L, T, makeT, makeL, type Palette} from '../lib/theme';
+import { usePalette } from '../lib/appTheme';
 import { Card, Chip, Field, Input, PillButton, ProgressBar } from '../components/ui';
 import { setQuranPageTarget } from '../lib/navTarget';
 import {
@@ -151,6 +152,7 @@ const PRESETS = [30, 60, 90] as const;
 type Preset = (typeof PRESETS)[number] | 'custom';
 
 export default function KhatmahScreen({ lang, user, goTo }: ScreenProps) {
+  const c = usePalette(); const t = makeT(c); const l = makeL(c); const styles = makeStyles(c);
   const s = STRINGS[lang];
   const uid = user?.id ?? 'anon';
 
@@ -234,12 +236,12 @@ export default function KhatmahScreen({ lang, user, goTo }: ScreenProps) {
   }
 
   return (
-    <ScrollView style={styles.scroll} contentContainerStyle={L.scroll}>
-      <Text style={T.title}>{s.title}</Text>
-      <Text style={T.sub}>{s.subtitle}</Text>
+    <ScrollView style={styles.scroll} contentContainerStyle={l.scroll}>
+      <Text style={t.title}>{s.title}</Text>
+      <Text style={t.sub}>{s.subtitle}</Text>
 
       {loading ? (
-        <Text style={T.note}>{s.loading}</Text>
+        <Text style={t.note}>{s.loading}</Text>
       ) : plan == null || portion == null ? (
         <Card>
           <Field label={s.choosePlan}>
@@ -294,8 +296,8 @@ export default function KhatmahScreen({ lang, user, goTo }: ScreenProps) {
           </Field>
 
           {preview != null ? <Text style={styles.preview}>{s.preview(preview)}</Text> : null}
-          {inputError === 'days' ? <Text style={T.error}>{s.invalidDays}</Text> : null}
-          {inputError === 'page' ? <Text style={T.error}>{s.invalidPage}</Text> : null}
+          {inputError === 'days' ? <Text style={t.error}>{s.invalidDays}</Text> : null}
+          {inputError === 'page' ? <Text style={t.error}>{s.invalidPage}</Text> : null}
 
           <View style={styles.startWrap}>
             <PillButton
@@ -308,8 +310,8 @@ export default function KhatmahScreen({ lang, user, goTo }: ScreenProps) {
         </Card>
       ) : portion.complete ? (
         <Card>
-          <Text style={T.cardTitle}>{s.planComplete}</Text>
-          <Text style={[T.cardBody, styles.bodyGap]}>{s.planCompleteBody}</Text>
+          <Text style={t.cardTitle}>{s.planComplete}</Text>
+          <Text style={[t.cardBody, styles.bodyGap]}>{s.planCompleteBody}</Text>
           <Text style={styles.readLine}>{s.pagesRead(portion.pagesRead)}</Text>
           <ProgressBar value={portion.pagesRead} max={TOTAL_PAGES} />
           <View style={styles.startWrap}>
@@ -324,8 +326,8 @@ export default function KhatmahScreen({ lang, user, goTo }: ScreenProps) {
       ) : (
         <View>
           <Card>
-            <Text style={T.cardTitle}>{s.planSummary(plan.totalDays, plan.startPage)}</Text>
-            <Text style={[T.cardBody, styles.bodyGap]}>
+            <Text style={t.cardTitle}>{s.planSummary(plan.totalDays, plan.startPage)}</Text>
+            <Text style={[t.cardBody, styles.bodyGap]}>
               {s.dayOf(portion.dayNumber, plan.totalDays)} · {s.daysLeft(portion.daysLeft)}
             </Text>
 
@@ -363,7 +365,7 @@ export default function KhatmahScreen({ lang, user, goTo }: ScreenProps) {
 
           {confirmCancel ? (
             <Card>
-              <Text style={T.cardBody}>{s.cancelConfirm}</Text>
+              <Text style={t.cardBody}>{s.cancelConfirm}</Text>
               <View style={styles.confirmRow}>
                 <PillButton
                   label={s.cancelYes}
@@ -393,13 +395,13 @@ export default function KhatmahScreen({ lang, user, goTo }: ScreenProps) {
   );
 }
 
-const styles = StyleSheet.create({
-  scroll: { flex: 1, backgroundColor: C.ice },
+const makeStyles = (c: Palette) => StyleSheet.create({
+  scroll: { flex: 1, backgroundColor: c.ice },
   chipRow: { flexDirection: 'row', flexWrap: 'wrap' },
   hint: {
     fontFamily: F.sans,
     fontSize: 12.5,
-    color: C.muted,
+    color: c.muted,
     marginTop: 6,
     lineHeight: 18,
   },
@@ -407,7 +409,7 @@ const styles = StyleSheet.create({
     fontFamily: F.sans,
     fontSize: 14,
     fontWeight: '700',
-    color: C.teal700,
+    color: c.teal700,
     marginTop: 12,
   },
   startWrap: { marginTop: 16 },
@@ -416,7 +418,7 @@ const styles = StyleSheet.create({
     fontFamily: F.sans,
     fontSize: 12.5,
     fontWeight: '700',
-    color: C.teal700,
+    color: c.teal700,
     marginTop: 16,
     marginBottom: 4,
   },
@@ -424,13 +426,13 @@ const styles = StyleSheet.create({
     fontFamily: F.sans,
     fontSize: 19,
     fontWeight: '800',
-    color: C.ink,
+    color: c.ink,
     letterSpacing: -0.2,
   },
   overdue: {
     fontFamily: F.sans,
     fontSize: 13,
-    color: C.amber,
+    color: c.amber,
     marginTop: 10,
     lineHeight: 18,
   },
@@ -438,21 +440,21 @@ const styles = StyleSheet.create({
     fontFamily: F.sans,
     fontSize: 13.5,
     fontWeight: '700',
-    color: C.teal700,
+    color: c.teal700,
     marginTop: 10,
   },
   progressWrap: { marginTop: 16 },
   readLine: {
     fontFamily: F.sans,
     fontSize: 13,
-    color: C.muted,
+    color: c.muted,
     marginTop: 8,
     textAlign: 'center',
   },
   saved: {
     fontFamily: F.sans,
     fontSize: 13,
-    color: C.teal700,
+    color: c.teal700,
     textAlign: 'center',
     marginTop: -4,
     marginBottom: 12,
