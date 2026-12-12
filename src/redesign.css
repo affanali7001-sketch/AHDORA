@@ -235,3 +235,96 @@ button{cursor:pointer}
   /* System theme only; explicit in-app theme controls can override these variables. */
   body:has(.app-shell[data-theme="system"]){--ah-page:#111a15;--ah-surface:#19251d;--ah-ink:#e7eee7;--ah-muted:#a4b3a7;--ah-border:#2d3b31}
 }
+
+/* Page-specific layouts */
+.deen-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+.deen-quick-card,.deen-reflection,.prayer-panel,.source-panel,.quran-duas-card,.support-panel,.study-tip,.subjects-card,.schedule-card,.timer-card,.focus-main,.focus-safety,.focus-status,.metric-card,.progress-breakdown,.history-card,.profile-card,.settings-card{background:#fffefa!important;border:1px solid #e6e9df!important;border-radius:16px!important;box-shadow:0 7px 22px rgba(34,62,43,.045)!important}
+.quick-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.quick-tile{background:#fffefa!important;border:1px solid #e6e9df!important;border-radius:14px!important;color:#2b533d!important;padding:14px!important;transition:transform .16s,border-color .16s}
+.quick-tile:hover{transform:translateY(-2px);border-color:#bfd6c2!important}
+.quick-tile>div:first-child,.quick-tile .quick-arrow{color:#367a53!important}
+.prayer-panel .prayer-item{border-bottom:1px solid #edf0e9!important;padding:11px 0!important;color:#607568!important}
+.prayer-panel .prayer-item strong{color:#28563c!important}
+.reference-chip,.account-status,.native-badge{background:#edf4eb!important;color:#39764f!important;border:1px solid #dfebdc!important;border-radius:20px!important}
+.guidance-layout{display:grid;grid-template-columns:260px minmax(0,1fr);gap:15px;align-items:start}
+.guidance-side{background:#fffefa!important;border:1px solid #e6e9df!important;border-radius:16px!important;padding:14px!important}
+.guidance-tabs{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:14px}
+.guidance-tabs button,.segmented button{border-radius:10px!important}
+.guidance-tabs button.active,.segmented button.active{background:#e9f3e8!important;color:#286747!important}
+.guidance-main{background:#fffefa!important;border:1px solid #e6e9df!important;border-radius:16px!important;padding:18px!important}
+.guidance-result{background:#f6f8f2!important;border:1px solid #e7ece3!important;border-radius:13px!important;padding:14px!important}
+.guidance-result-top{color:#397750!important}
+.study-page-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(260px,.8fr);gap:15px;align-items:start}
+.subjects-card,.schedule-card,.study-tip{padding:17px!important}
+.subject-row{background:#f8faf6!important;border:1px solid #e8ece5!important;border-radius:12px!important;padding:11px!important;margin:7px 0!important}
+.subject-row strong{color:#2a523c!important}
+.subject-form,.form-row{gap:10px}
+.add-row{border:1px dashed #cbdacb!important;border-radius:12px!important;background:#f7faf5!important;color:#397750!important;padding:12px!important}
+.task-list{display:grid;gap:8px}
+.task-row.large-task{padding:14px!important}
+.task-actions button,.subject-actions button,.challenge-card-actions button{border-radius:9px!important}
+.schedule-summary{background:#f3f6ef!important;border-radius:12px!important;padding:13px!important}
+.timer-card{padding:20px!important}
+.timer-circle{background:radial-gradient(circle,#fffefa 55%,#edf4eb 56%)!important;border:8px solid #dce9dc!important;color:#245d3e!important;box-shadow:0 10px 28px rgba(34,92,57,.08)}
+.timer-presets{display:flex;flex-wrap:wrap;gap:8px}
+.timer-presets button{background:#f1f5ed!important;border:1px solid #e2e9de!important;color:#52745e!important;border-radius:20px!important;padding:8px 12px!important}
+.timer-actions button{border-radius:10px!important}
+.study-tip{display:flex;gap:12px;align-items:flex-start}
+.tip-icon{background:#edf4eb!important;color:#3c8056!important;border-radius:12px!important;padding:10px}
+.focus-layout{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(270px,.8fr);gap:15px;align-items:start}
+.focus-main,.focus-side{padding:18px!important}
+.focus-setting-row,.setting-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px 0;border-bottom:1px solid #edf0e9}
+.focus-setting-row:last-child,.setting-row:last-child{border-bottom:0}
+.focus-setting-head{display:flex;align-items:center;gap:10px;color:#2c6445}
+.focus-lock-icon,.setting-icon{background:#edf4eb!important;color:#34764f!important;border-radius:11px!important;padding:9px}
+.focus-safety{background:#f4f7ef!important;padding:14px!important}
+.sleep-window{background:#edf4eb!important;border-radius:13px!important;padding:15px!important}
+.sleep-line{background:#d9e8d9!important;border-radius:20px!important}
+.app-chip-list{display:flex;flex-wrap:wrap;gap:8px}
+.app-chip-dot{background:#f2f5ee!important;border:1px solid #e2e9df!important;border-radius:20px!important;padding:7px 10px!important;color:#5d7565!important}
+.always-allowed{color:#3b8056!important}
+.challenge-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.challenge-card{background:#fffefa!important;border:1px solid #e6e9df!important;border-radius:16px!important;padding:17px!important;box-shadow:0 7px 22px rgba(34,62,43,.045)!important}
+.challenge-card-icon{background:#f4f0e2!important;color:#a78a4e!important;border-radius:13px!important;padding:11px}
+.challenge-highlight{background:linear-gradient(135deg,#f0f5eb,#fffefa)!important;border:1px solid #e3ebdf!important;border-radius:16px!important}
+.challenge-highlight-art{color:#b49a5b!important}
+.challenge-meta,.challenge-stat-row{display:flex;flex-wrap:wrap;gap:9px}
+.challenge-meta span,.challenge-stat-row>div{background:#f4f7f1!important;border-radius:10px!important;padding:9px!important;color:#607669!important}
+.challenge-rules-box,.challenge-rules{background:#f6f8f2!important;border:1px solid #e8ece4!important;border-radius:12px!important;padding:13px!important}
+.challenge-progress-list{display:grid;gap:8px}
+.challenge-progress-row{background:#f8faf6!important;border:1px solid #e8ece5!important;border-radius:11px!important;padding:11px!important}
+.challenge-day-dot{background:#edf4eb!important;color:#3d7c54!important;border-radius:50%!important}
+.challenge-day-dot.done{background:#347b52!important;color:white!important}
+.challenge-consent,.consent-row{background:#f4f7f1!important;border-radius:11px!important;padding:12px!important}
+.analytics-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.metric-card,.progress-breakdown,.history-card{padding:16px!important}
+.metric-card strong{font:800 27px Manrope;color:#286b49!important}
+.metric-trend{color:#44815a!important}
+.analytics-footnote,.muted-footnote{color:#829086!important;font-size:10px!important;line-height:1.6}
+.history-list{display:grid;gap:8px}
+.history-row{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.profile-layout{display:grid;grid-template-columns:minmax(240px,.75fr) minmax(0,1.5fr);gap:15px;align-items:start}
+.profile-card,.profile-section,.settings-card{padding:18px!important}
+.profile-cover{background:linear-gradient(120deg,#174d37,#367a54)!important;border-radius:14px!important;min-height:100px}
+.profile-avatar-large{background:#e6d6ad!important;color:#28523a!important;border:4px solid #fffefa!important}
+.profile-details{color:#708176!important}
+.setting-row{color:#2b503a!important}
+.setting-row small{color:#829086!important}
+.colour-picker{display:flex;gap:8px;flex-wrap:wrap}
+.colour-picker button{border:2px solid #fffefa!important;outline:1px solid #dce6da;border-radius:50%!important;width:27px;height:27px}
+.privacy-callout,.privacy-hint{background:#f2f6ef!important;border:1px solid #e2ebdf!important;border-radius:12px!important;padding:13px!important;color:#64796a!important}
+.modal-backdrop{background:rgba(19,42,29,.42)!important;backdrop-filter:blur(4px)}
+.modal-card{background:#fffefa!important;border:1px solid #e6e9df!important;border-radius:17px!important;box-shadow:0 20px 55px rgba(19,45,29,.18)!important}
+.modal-head{border-bottom:1px solid #edf0e9!important}
+.modal-note{background:#f5f7f1!important;border-radius:10px!important;padding:12px!important}
+@media(max-width:900px){
+.guidance-layout,.study-page-grid,.focus-layout,.profile-layout{grid-template-columns:1fr}
+.guidance-side{display:flex;flex-wrap:wrap;gap:8px}
+.analytics-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:620px){
+.quick-grid,.challenge-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+.analytics-grid{grid-template-columns:1fr 1fr}
+.deen-grid{grid-template-columns:1fr}
+.challenge-card{padding:13px!important}
+}
