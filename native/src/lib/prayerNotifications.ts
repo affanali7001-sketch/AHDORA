@@ -98,7 +98,7 @@ export const SLEEP_WARN_KEY = '@ahdora/sleep/warn5min';
 const SLEEP_CHANNEL_ID = 'ahdora-sleep';
 const SLEEP_IDS_KEY = '@ahdora/notif/sleepIds';
 /** Mihrab primary green from the app theme (C.teal700) — on-brand, no new colour. */
-const TEAL = '#176B5B';
+const TEAL = '#0F766E';
 
 export type PermissionStatus = 'granted' | 'denied' | 'undetermined';
 

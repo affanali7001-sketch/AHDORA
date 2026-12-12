@@ -15,6 +15,8 @@ import { stringsFor, type AppLanguage } from '../lib/strings';
 import { C, F, L, T, makeT, makeL, type Palette} from '../lib/theme';
 import { usePalette } from '../lib/appTheme';
 import { Card, Chip, EmptyState, PillButton, ProgressBar } from '../components/ui';
+import { HeroImageCard } from '../components/premium';
+import { CURATED_AYAHS } from './LifeAyahs';
 import {
   fetchPrayerTimes,
   fetchSalahDay,
@@ -137,6 +139,26 @@ export default function DashboardScreen({ lang, user, goTo }: ScreenProps) {
     <ScrollView contentContainerStyle={l.scroll} showsVerticalScrollIndicator={false}>
       <Text style={t.title}>{s.dashTitle}</Text>
       <Text style={[t.sub, { marginBottom: 14 }]}>{s.dashSub}</Text>
+
+      {/* Daily reflection — verified Verse of the Day (same pick as Home). */}
+      {(() => {
+        const verse = CURATED_AYAHS[new Date().getDate() % CURATED_AYAHS.length];
+        return (
+          <HeroImageCard
+            image={require('../../assets/images/reflection-hero.png')}
+            eyebrow={lang === 'hi' ? 'Aaj ki Aayat' : 'Verse of the Day'}
+            title={`${verse.surah} ${verse.reference}`}
+            subtitle={lang === 'hi' ? verse.meaning : verse.english}
+            actionLabel={s.tileLifeAyahs}
+            onAction={() => goTo('lifeAyahs')}
+            height={230}
+          >
+            <Text style={{ fontFamily: F.arabic, color: '#F5EBDD', fontSize: 20, lineHeight: 32, marginTop: 8 }}>
+              {verse.arabic}
+            </Text>
+          </HeroImageCard>
+        );
+      })()}
 
       {loading ? (
         <ActivityIndicator color={c.teal} style={{ marginVertical: 24 }} />

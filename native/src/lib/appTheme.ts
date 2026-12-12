@@ -16,7 +16,7 @@
  * Mood Remedy — the screens the user opens first — plus the press
  * animations gate in the shared ui components. Other screens still
  * render the light theme until they are migrated; the light theme
- * colors (Mihrab cream / green, see src/lib/theme.ts) are unchanged.
+ * colors (warm ivory / emerald, see src/lib/theme.ts) are unchanged.
  */
 import { useSyncExternalStore } from 'react';
 import { Appearance } from 'react-native';
@@ -26,20 +26,24 @@ import { C, type Palette } from './theme';
 export type ThemePref = 'light' | 'system' | 'dark';
 export type ResolvedTheme = 'light' | 'dark';
 
-/** Dark palette — PDF master spec (2026-12-12): bg #101B1B, surface
- * #182626, text #F3F5F0, secondary #AAB8B2, primary #35A88B, gold
- * #D3AA63 rare accent, divider #2B3D3A, Quran page #FBF7EC. */
+/** Dark palette — premium redesign (2026-12-12): bg #071321,
+ * secondary #101C2A, card #162536, emerald #0F766E/#16877D, gold
+ * #E8C98E, text #F5EBDD, secondary #AAB6C2, muted #718096,
+ * border #293849, Quran page #FBF7EC. */
 export const DARK = {
-  bg: '#101B1B',
-  card: '#182626',
-  border: '#2B3D3A',
-  text: '#F3F5F0',
-  muted: '#AAB8B2',
-  accent: '#35A88B',
-  chip: '#182626',
-  peachBg: '#E5E6DF',
-  peachText: '#176B5B',
-  gold: '#D3AA63',
+  bg: '#071321',
+  secondary: '#101C2A',
+  card: '#162536',
+  border: '#293849',
+  text: '#F5EBDD',
+  muted: '#AAB6C2',
+  mutedSoft: '#718096',
+  accent: '#16877D',
+  primary: '#0F766E',
+  chip: '#101C2A',
+  peachBg: '#162536',
+  peachText: '#E8C98E',
+  gold: '#E8C98E',
   quranPage: '#FBF7EC',
 } as const;
 
@@ -204,19 +208,20 @@ export function setHomeGreetingPref(uid: string, on: boolean): void {
   void AsyncStorage.setItem(homeGreetKey(uid), on ? 'true' : 'false').catch(() => undefined);
 }
 
-/** Semantic palette: same keys as light C, PDF dark tokens in dark.
+/** Semantic palette: same keys as light C, premium dark tokens in dark.
  * Quran mushaf page stays #FBF7EC with dark ink in both themes. */
 export const DARK_PALETTE: Palette = {
-  green: '#35A88B', greenDeep: '#35A88B', cream: '#101B1B', tint: '#182626',
-  bronze: '#D3AA63', navy: '#182626', skyBlue: '#35A88B',
-  mushafBg: '#FBF7EC', mushafInk: '#172B2A',
-  ice: '#101B1B', white: '#182626', ink: '#F3F5F0', muted: '#AAB8B2',
-  teal950: '#35A88B', teal900: '#35A88B', teal700: '#35A88B', teal500: '#35A88B',
-  teal100: '#182626', peach: '#182626', peachMid: '#35A88B', peachInk: '#35A88B',
-  red: '#FF9D8A', amber: '#D3AA63', line: '#2B3D3A',
-  switchOff: '#687875', navInactive: '#AAB8B2', peachText: '#35A88B',
+  green: '#16877D', greenDeep: '#0F766E', cream: '#071321', tint: '#101C2A',
+  bronze: '#E8C98E', navy: '#101C2A', skyBlue: '#16877D',
+  mushafBg: '#FBF7EC', mushafInk: '#20313A',
+  gold: '#E8C98E', onPrimary: '#F5EBDD', surfaceAlt: '#101C2A',
+  ice: '#071321', white: '#162536', ink: '#F5EBDD', muted: '#AAB6C2',
+  teal950: '#0F766E', teal900: '#0F766E', teal700: '#16877D', teal500: '#16877D',
+  teal100: '#101C2A', peach: '#101C2A', peachMid: '#16877D', peachInk: '#E8C98E',
+  red: '#FF9D8A', amber: '#E8C98E', line: '#293849',
+  switchOff: '#718096', navInactive: '#AAB6C2', peachText: '#E8C98E',
   missedBg: '#3A2320', missedBorder: '#7A4038', qazaBg: '#3A2F1A', qazaBorder: '#7A5F2E',
-  teal: '#35A88B', teal2: '#35A88B', peach2: '#182626', peachDeep: '#35A88B',
+  teal: '#16877D', teal2: '#16877D', peach2: '#101C2A', peachDeep: '#E8C98E',
 };
 
 export function paletteFor(dark: boolean): Palette {

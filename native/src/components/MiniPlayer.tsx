@@ -105,9 +105,14 @@ export default function MiniPlayer({ onOpenReader }: { onOpenReader: () => void 
 
 const makeStyles = (c: Palette) => StyleSheet.create({
   wrap: {
+    // In-flow above the pill nav (App.tsx column) — never overlaps it.
     backgroundColor: c.navy,
-    borderTopLeftRadius: 16,
-    borderTopRightRadius: 16,
+    borderTopLeftRadius: 20,
+    borderTopRightRadius: 20,
+    borderWidth: 1,
+    borderColor: c.line,
+    marginHorizontal: 12,
+    marginTop: 8,
     overflow: 'hidden',
   },
   progressTrack: {
@@ -134,7 +139,7 @@ const makeStyles = (c: Palette) => StyleSheet.create({
     fontFamily: F.sans,
     fontWeight: '700',
     fontSize: 12.5,
-    color: c.white,
+    color: c.onPrimary,
   },
   time: {
     fontFamily: F.sans,
@@ -154,14 +159,14 @@ const makeStyles = (c: Palette) => StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: c.peach,
+    backgroundColor: c.gold,
   },
   btnText: {
     fontSize: 14,
-    color: c.white,
+    color: c.onPrimary,
     textAlign: 'center',
   },
   playBtnText: {
-    color: c.teal900,
+    color: '#071321',
   },
 });

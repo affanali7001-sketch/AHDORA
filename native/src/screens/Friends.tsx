@@ -19,6 +19,7 @@ import { stringsFor } from '../lib/strings';
 import { C, L, T, makeT, makeL, type Palette} from '../lib/theme';
 import { usePalette } from '../lib/appTheme';
 import { Card, Field, Input, PillButton } from '../components/ui';
+import { Avatar } from '../components/premium';
 import {
   acceptChallengeInvite,
   acceptFriendRequest,
@@ -163,9 +164,7 @@ export default function FriendsScreen({ lang, goTo }: ScreenProps) {
     const sent = sentIds.has(person.id) || outgoingIds.has(person.id);
     return (
       <View key={person.id} style={styles.row}>
-        <View style={[styles.avatar, index % 2 === 1 && styles.avatarPeach]}>
-          <Text style={[styles.avatarText, index % 2 === 1 && styles.avatarTextPeach]}>{person.initial}</Text>
-        </View>
+        <Avatar name={person.name} size={44} />
         <View style={{ flex: 1 }}>
           <Text style={styles.name}>{person.name}</Text>
           <Text style={styles.sub}>
@@ -232,11 +231,7 @@ export default function FriendsScreen({ lang, goTo }: ScreenProps) {
                 {incoming.map((r, i) =>
                   r.other ? (
                     <View key={r.id} style={styles.row}>
-                      <View style={[styles.avatar, i % 2 === 1 && styles.avatarPeach]}>
-                        <Text style={[styles.avatarText, i % 2 === 1 && styles.avatarTextPeach]}>
-                          {r.other.initial}
-                        </Text>
-                      </View>
+                      <Avatar name={r.other.name} size={44} />
                       <View style={{ flex: 1 }}>
                         <Text style={styles.name}>{r.other.name}</Text>
                         <Text style={styles.sub}>{s.frSentYou}</Text>
@@ -261,9 +256,7 @@ export default function FriendsScreen({ lang, goTo }: ScreenProps) {
                 )}
                 {invites.map((inv) => (
                   <View key={inv.id} style={styles.row}>
-                    <View style={styles.avatar}>
-                      <Text style={styles.avatarText}>{inv.other?.initial ?? '?'}</Text>
-                    </View>
+                    <Avatar name={inv.other?.name ?? '?'} size={44} />
                     <View style={{ flex: 1 }}>
                       <Text style={styles.name}>{inv.other?.name ?? ''}</Text>
                       <Text style={styles.sub}>
@@ -312,11 +305,7 @@ export default function FriendsScreen({ lang, goTo }: ScreenProps) {
               outgoing.map((r, i) =>
                 r.other ? (
                   <View key={r.id} style={styles.row}>
-                    <View style={[styles.avatar, i % 2 === 1 && styles.avatarPeach]}>
-                      <Text style={[styles.avatarText, i % 2 === 1 && styles.avatarTextPeach]}>
-                        {r.other.initial}
-                      </Text>
-                    </View>
+                    <Avatar name={r.other.name} size={44} />
                     <View style={{ flex: 1 }}>
                       <Text style={styles.name}>{r.other.name}</Text>
                       <Text style={styles.sub}>
@@ -340,11 +329,7 @@ export default function FriendsScreen({ lang, goTo }: ScreenProps) {
                 const shared = streaks[f.id];
                 return (
                   <View key={f.id} style={styles.row}>
-                    <View style={[styles.avatar, i % 2 === 1 && styles.avatarPeach]}>
-                      <Text style={[styles.avatarText, i % 2 === 1 && styles.avatarTextPeach]}>
-                        {f.initial}
-                      </Text>
-                    </View>
+                    <Avatar name={f.name} size={44} />
                     <View style={{ flex: 1 }}>
                       <Text style={styles.name}>{f.name}</Text>
                       <Text style={styles.sub}>
@@ -375,10 +360,6 @@ const makeStyles = (c: Palette) => StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: c.line,
   },
-  avatar: { width: 44, height: 44, borderRadius: 22, backgroundColor: c.teal700, alignItems: 'center', justifyContent: 'center' },
-  avatarPeach: { backgroundColor: c.peachMid },
-  avatarText: { fontFamily: 'PlusJakartaSans', fontSize: 17, fontWeight: '800', color: c.white },
-  avatarTextPeach: { color: c.white },
   name: { fontFamily: 'PlusJakartaSans', fontSize: 14.5, fontWeight: '700', color: c.ink },
   sub: { fontFamily: 'PlusJakartaSans', fontSize: 12.5, color: c.muted, marginTop: 2 },
   reqBtns: { flexDirection: 'row', gap: 6 },

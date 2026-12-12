@@ -34,6 +34,7 @@ import {
 } from '../lib/appTheme';
 import { C, L, T } from '../lib/theme';
 import { Card, Input, PillButton, SegmentedControl, Switch } from '../components/ui';
+import { Avatar } from '../components/premium';
 import TutorialVideo from '../components/TutorialVideo';
 import { HOW_TO_USE_VIDEO_URL } from '../lib/videos';
 import { getNotificationPermissionDetail } from '../lib/prayerNotifications';
@@ -392,7 +393,6 @@ export default function ProfileScreen({ lang, goTo, user, onLogout }: ScreenProp
     }
   }
 
-  const initial = (user?.name ?? '?').trim().charAt(0).toUpperCase() || '?';
   const subParts = [
     profileStr(profile, 'course'),
     eduDetail(profile),
@@ -403,9 +403,7 @@ export default function ProfileScreen({ lang, goTo, user, onLogout }: ScreenProp
     <ScrollView contentContainerStyle={L.scroll} showsVerticalScrollIndicator={false}>
       {/* Identity row — no email, no verified line, no dark card */}
       <View style={styles.identity}>
-        <View style={styles.avatar}>
-          <Text style={styles.avatarText}>{initial}</Text>
-        </View>
+        <Avatar name={user?.name ?? '?'} size={58} />
         <View style={{ flex: 1 }}>
           <Text style={[T.h2, th.dark && styles.textDark]}>{user?.name ?? ''}</Text>
           {subParts.length > 0 ? (
@@ -736,8 +734,6 @@ export default function ProfileScreen({ lang, goTo, user, onLogout }: ScreenProp
 
 const styles = StyleSheet.create({
   identity: { flexDirection: 'row', alignItems: 'center', gap: 14, marginBottom: 4 },
-  avatar: { width: 58, height: 58, borderRadius: 29, backgroundColor: C.teal700, alignItems: 'center', justifyContent: 'center' },
-  avatarText: { fontFamily: 'PlusJakartaSans', fontSize: 23, fontWeight: '800', color: C.white },
   row: {
     flexDirection: 'row',
     alignItems: 'flex-start',

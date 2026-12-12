@@ -46,6 +46,7 @@ import { C, F, L, S, T } from '../lib/theme';
 import { DARK, useAppTheme } from '../lib/appTheme';
 import { Chip, Field, Input, PillButton, Switch, TealHead } from '../components/ui';
 import TilawahPlayer from '../components/TilawahPlayer';
+import { HeroImageCard } from '../components/premium';
 import {
   fetchTajweedSurah,
   TAJWEED_FAMILIES,
@@ -96,15 +97,15 @@ const TAJWEED_TOGGLE_KEY = 'ahdora:quran:tajweed:on';
 const NIGHT_KEY = 'ahdora:quran:night';
 const BISMILLAH = 'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ';
 const ALQURAN_BASE = 'https://api.alquran.cloud/v1';
-/* Mihrab mushaf colours (sampled 11-33-31-61 + 11-33-40-59): white
- * page, near-black ink, dark-navy dark page, cream dark ink, pale
- * green tint for the playing ayah — the only hex values outside
- * the foundation tokens. */
-const MUSHAF_BG = '#FFFFFF';
-const MUSHAF_INK = '#191814';
-const MUSHAF_BG_DARK = '#182626';
-const MUSHAF_INK_DARK = '#F6F5F0';
-const PLAYING_BG = '#E2EEEA';
+/* Mushaf colours (premium redesign): Quran page #FBF7EC with dark
+ * ink in BOTH modes — night mode darkens the app around the page,
+ * never the page itself. Pale emerald tint for the playing ayah. */
+const MUSHAF_BG = '#FBF7EC';
+const MUSHAF_INK = '#20313A';
+const MUSHAF_BG_DARK = '#FBF7EC';
+const MUSHAF_INK_DARK = '#20313A';
+const MUSHAF_MUTED = '#718096';
+const PLAYING_BG = '#E6F0EC';
 
 /** Render tajweed segments as coloured spans (plain ink for rule null). */
 function TajweedSpans({ segments, dark }: { segments: TajweedSegment[]; dark: boolean }) {
@@ -1020,7 +1021,23 @@ export default function QuranBookScreen({
     return (
       <ScrollView style={styles.scroll} contentContainerStyle={L.scroll}>
         <Text style={T.title}>{shared.quranTitle}</Text>
-        <Text style={T.sub}>{shared.quranSub}</Text>
+        <Text style={[T.sub, { marginBottom: 14 }]}>{shared.quranSub}</Text>
+
+        {/* Quran entry hero — Continue opens the real mushaf at the
+            saved position, same as the button in the card below. */}
+        <HeroImageCard
+          image={require('../../assets/images/quran-hero.png')}
+          eyebrow={shared.quranTitle}
+          title={
+            lastEntry && lastSurahName
+              ? s.lastRead(lastSurahName, lastEntry.lastAyahNumber)
+              : shared.quranTitle
+          }
+          subtitle={shared.quranSub}
+          actionLabel={s.continueBtn}
+          onAction={() => void continueReading()}
+          height={210}
+        />
 
         <TealHead style={styles.tealHead}>
           <Text style={styles.todayTitle}>{s.todayRead}</Text>
@@ -1357,7 +1374,7 @@ export default function QuranBookScreen({
           <View style={[styles.mushaf, nightOn && styles.mushafDark]}>
             <View style={[styles.mushafInner, nightOn && styles.mushafInnerDark]}>
               <View style={styles.stripe} />
-              <Text style={[styles.pageNo, nightOn && { color: DARK.muted }]}>
+              <Text style={[styles.pageNo, nightOn && { color: MUSHAF_MUTED }]}>
                 — {page} —
               </Text>
               {segments.map((seg) => {
@@ -1385,7 +1402,7 @@ export default function QuranBookScreen({
                             ۞ {seg.surah.name} ۞
                           </Text>
                           <Text
-                            style={[styles.surahBandMeta, nightOn && { color: DARK.muted }]}
+                            style={[styles.surahBandMeta, nightOn && { color: MUSHAF_MUTED }]}
                           >
                             Surah {seg.surah.number} · {seg.surah.englishName} ·{' '}
                             {seg.surah.numberOfAyahs} {s.aayatWord} ·{' '}
@@ -1397,7 +1414,7 @@ export default function QuranBookScreen({
                     {startsHere && seg.surah.number !== 9 ? (
                       <Text style={[styles.bismillah, nightOn && { color: MUSHAF_INK_DARK }]}>
                         {bismillahSegs && bismillahSegs.length > 0 ? (
-                          <TajweedSpans segments={bismillahSegs} dark={nightOn} />
+                          <TajweedSpans segments={bismillahSegs} dark={false} />
                         ) : (
                           BISMILLAH
                         )}
@@ -1420,15 +1437,13 @@ export default function QuranBookScreen({
                             style={
                               playing
                                 ? {
-                                    backgroundColor: nightOn
-                                      ? 'rgba(135,165,217,0.25)'
-                                      : PLAYING_BG,
+                                    backgroundColor: PLAYING_BG,
                                   }
                                 : undefined
                             }
                           >
                             {segs && segs.length > 0 ? (
-                              <TajweedSpans segments={segs} dark={nightOn} />
+                              <TajweedSpans segments={segs} dark={false} />
                             ) : (
                               a.text.trim()
                             )}{' '}
@@ -1444,13 +1459,13 @@ export default function QuranBookScreen({
               })}
               <View style={styles.stripe} />
               <View style={styles.mushafFoot}>
-                <Text style={[styles.footText, nightOn && { color: DARK.muted }]}>
+                <Text style={[styles.footText, nightOn && { color: MUSHAF_MUTED }]}>
                   PARA {firstAyah?.juz ?? ''}
                 </Text>
-                <Text style={[styles.footText, nightOn && { color: DARK.muted }]}>
+                <Text style={[styles.footText, nightOn && { color: MUSHAF_MUTED }]}>
                   SURAH {firstSeg?.surah.englishName.toUpperCase() ?? ''}
                 </Text>
-                <Text style={[styles.footText, nightOn && { color: DARK.muted }]}>
+                <Text style={[styles.footText, nightOn && { color: MUSHAF_MUTED }]}>
                   PAGE {page}
                 </Text>
               </View>
@@ -2020,10 +2035,10 @@ const styles = StyleSheet.create({
     backgroundColor: C.teal100,
     borderRadius: 13,
   },
-  markerDark: { color: DARK.muted, backgroundColor: 'rgba(255,255,255,0.12)' },
+  markerDark: { color: MUSHAF_MUTED, backgroundColor: 'rgba(15,118,110,0.12)' },
   mushafDark: { backgroundColor: MUSHAF_BG_DARK, borderColor: DARK.border },
   mushafInnerDark: { backgroundColor: MUSHAF_BG_DARK, borderColor: DARK.border },
-  surahBandDark: { backgroundColor: DARK.chip, borderColor: DARK.border },
+  surahBandDark: { backgroundColor: '#F3ECDD', borderColor: '#E8C98E' },
   surahBandMeta: {
     fontFamily: F.sans,
     fontSize: 12.5,

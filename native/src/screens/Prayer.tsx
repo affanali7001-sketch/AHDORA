@@ -41,6 +41,7 @@ import { stringsFor } from '../lib/strings';
 import { C, F, L, T, makeT, makeL, type Palette} from '../lib/theme';
 import { usePalette } from '../lib/appTheme';
 import { Card, EmptyState, PillButton, StatusPill, Switch, type PrayerStatus } from '../components/ui';
+import { HeroImageCard } from '../components/premium';
 import {
   fetchPrayerTimes,
   fetchSalahDay,
@@ -368,6 +369,20 @@ export default function PrayerScreen({ lang, user, goTo }: ScreenProps) {
     <ScrollView contentContainerStyle={l.scroll} showsVerticalScrollIndicator={false}>
       <Text style={t.title}>{s.namazTitle}</Text>
       <Text style={[t.sub, { marginBottom: 14 }]}>{sub}</Text>
+
+      {/* Prayer overview hero — next prayer when times are loaded,
+          otherwise the plain title (never an invented time). */}
+      <HeroImageCard
+        image={require('../../assets/images/prayer-hero.png')}
+        eyebrow={s.namazTitle}
+        title={
+          times && next
+            ? `${next.name} · ${formatTime12h(next.time)}`
+            : s.namazTitle
+        }
+        subtitle={hijriLine ? `${s.hijriLabel}: ${hijriLine}` : sub}
+        height={200}
+      />
 
       {hijriLine ? (
         <Text style={[t.note, { marginBottom: 12, textAlign: 'left' }]}>

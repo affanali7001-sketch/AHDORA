@@ -15,6 +15,7 @@ import { loadMinimal, saveMinimal } from '../lib/minimal';
 import { DARK, useAppTheme } from '../lib/appTheme';
 import { C, F, L, T } from '../lib/theme';
 import { Card, Chip, EmptyState, PillButton, TealHead, Tile, TileGrid } from '../components/ui';
+import { HeroImageCard } from '../components/premium';
 import {
   fetchPrayerTimes,
   fetchSalahDay,
@@ -377,15 +378,21 @@ export default function HomeScreen({ lang, user, goTo }: ScreenProps) {
           and the rest of the header sit a bit lower (user request). */}
       {tealHead}
 
-      <Card style={th.dark ? styles.cardDark : undefined}>
-        <Text style={[T.cardTitle, th.dark && styles.textDark]}>{lang === 'hi' ? 'Aaj ki Aayat' : 'Verse of the Day'}</Text>
-        <Text style={[styles.arabic, { color: th.dark ? DARK.text : C.teal900, fontSize: 22, lineHeight: 36, marginTop: 8 }]}>{verse.arabic}</Text>
-        <Text style={[T.cardBody, { marginTop: 6 }, th.dark && styles.mutedDark]}>{lang === 'hi' ? verse.meaning : verse.english}</Text>
-        <Text style={[T.cardBody, { marginTop: 4 }, th.dark && styles.mutedDark]}>{verse.surah} {verse.reference}</Text>
-        <View style={{ marginTop: 10 }}>
-          <PillButton label={s.tileLifeAyahs} variant="ghost" small onPress={() => goTo('lifeAyahs')} />
-        </View>
-      </Card>
+      {/* Daily reflection — same verified Verse of the Day, on the
+          reflection hero image. */}
+      <HeroImageCard
+        image={require('../../assets/images/reflection-hero.png')}
+        eyebrow={lang === 'hi' ? 'Aaj ki Aayat' : 'Verse of the Day'}
+        title={`${verse.surah} ${verse.reference}`}
+        subtitle={lang === 'hi' ? verse.meaning : verse.english}
+        actionLabel={s.tileLifeAyahs}
+        onAction={() => goTo('lifeAyahs')}
+        height={250}
+      >
+        <Text style={[styles.arabic, { color: '#F5EBDD', fontSize: 21, lineHeight: 34, marginTop: 8 }]}>
+          {verse.arabic}
+        </Text>
+      </HeroImageCard>
 
       <TileGrid>
         {tiles.map((tile) => (

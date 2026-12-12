@@ -13,6 +13,7 @@ import { stringsFor } from '../lib/strings';
 import { C, L, T, makeT, makeL, type Palette} from '../lib/theme';
 import { usePalette } from '../lib/appTheme';
 import { Card, Chip, Input, PillButton } from '../components/ui';
+import { HeroImageCard } from '../components/premium';
 import {
   createSubject,
   deleteSubject,
@@ -197,7 +198,14 @@ export default function StudyScreen({ lang, goTo }: ScreenProps) {
   return (
     <ScrollView contentContainerStyle={l.scroll} showsVerticalScrollIndicator={false}>
       <Text style={t.title}>{s.studyTitle}</Text>
-      <Text style={t.sub}>{s.studySub}</Text>
+      <Text style={[t.sub, { marginBottom: 14 }]}>{s.studySub}</Text>
+
+      <HeroImageCard
+        image={require('../../assets/images/study-hero.png')}
+        title={s.studyTitle}
+        subtitle={s.studySub}
+        height={180}
+      />
 
       {loading ? (
         <ActivityIndicator color={c.teal700} style={{ marginVertical: 24 }} />

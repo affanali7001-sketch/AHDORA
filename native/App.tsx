@@ -330,7 +330,7 @@ export default function App() {
           <View style={styles.screenWrap}>{renderScreen(screen, props)}</View>
           {user !== null ? <MiniPlayer onOpenReader={() => goTo('now-playing')} /> : null}
           {showPillNav ? (
-            <View style={[styles.pillNav, th.dark && { backgroundColor: DARK.card, borderColor: DARK.border, borderWidth: 1 }]}>
+            <View style={styles.pillNav}>
               {PILL_NAV.map((id) => {
                 const active = screen === id;
                 const icon = PILL_ICONS[id];
@@ -349,9 +349,9 @@ export default function App() {
                     <Ionicons
                       name={active ? icon.on : icon.off}
                       size={20}
-                      color={active ? (th.dark ? DARK.accent : C.teal900) : (th.dark ? DARK.muted : C.navInactive)}
+                      color={active ? C.onPrimary : C.navInactive}
                     />
-                    <Text style={[styles.pillText, th.dark && { color: DARK.muted }, active && styles.pillTextActive, active && th.dark && { color: DARK.accent }]} numberOfLines={1}>
+                    <Text style={[styles.pillText, active && styles.pillTextActive]} numberOfLines={1}>
                       {s[PILL_LABELS[id]]}
                     </Text>
                   </Pressable>
@@ -464,7 +464,9 @@ const styles = StyleSheet.create({
     // pill look (rounded, side margins, shadow) is unchanged.
     flexDirection: 'row',
     gap: 2,
-    backgroundColor: C.teal900,
+    backgroundColor: '#101C2A',
+    borderWidth: 1,
+    borderColor: '#293849',
     borderRadius: 999,
     padding: 6,
     marginHorizontal: 16,
@@ -484,7 +486,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 2,
   },
-  pillItemActive: { backgroundColor: C.white },
+  pillItemActive: { backgroundColor: C.teal700 },
   pillItemPressed: { transform: [{ scale: 0.94 }] },
   pillText: {
     fontFamily: F.sans,
@@ -493,7 +495,7 @@ const styles = StyleSheet.create({
     color: C.navInactive,
     textAlign: 'center',
   },
-  pillTextActive: { color: C.teal900 },
+  pillTextActive: { color: C.onPrimary },
   backBar: {
     // Top clearance comes from the root SafeAreaView's real status-bar
     // inset (SafeAreaProvider) + S.screenTop — the button sits BELOW

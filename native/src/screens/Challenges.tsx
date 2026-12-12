@@ -19,6 +19,7 @@ import { stringsFor, type AppLanguage } from '../lib/strings';
 import { C, L, T, makeT, makeL, type Palette} from '../lib/theme';
 import { usePalette } from '../lib/appTheme';
 import { Card, Chip, EmptyState, Input, PillButton, TealHead } from '../components/ui';
+import { HeroImageCard } from '../components/premium';
 import {
   acceptChallengeInvite,
   acceptFriendRequest,
@@ -348,7 +349,16 @@ export default function ChallengesScreen({ lang }: ScreenProps) {
   return (
     <ScrollView contentContainerStyle={l.scroll} showsVerticalScrollIndicator={false}>
       <Text style={t.title}>{s.chTitle}</Text>
-      <Text style={t.sub}>{s.chSub}</Text>
+      <Text style={[t.sub, { marginBottom: 14 }]}>{s.chSub}</Text>
+
+      {/* Featured challenge hero (image only — real challenge data
+          stays in the cards below). */}
+      <HeroImageCard
+        image={require('../../assets/images/challenge-hero.png')}
+        title={s.chTitle}
+        subtitle={s.chSub}
+        height={190}
+      />
 
       {loading ? (
         <ActivityIndicator color={c.teal700} style={{ marginVertical: 24 }} />

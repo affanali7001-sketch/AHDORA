@@ -421,7 +421,7 @@ export default function TasbeehScreen({ lang, user, goTo, goBack }: ScreenProps)
 }
 
 // Mihrab primary green — the Tasbih accent (was gold; the theme has no gold).
-const GREEN = '#176B5B';
+const GREEN = '#0F766E';
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: '#000000' },
@@ -458,7 +458,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 8,
   },
-  chipOn: { borderColor: GREEN, backgroundColor: '#176B5B' },
+  chipOn: { borderColor: GREEN, backgroundColor: '#0F766E' },
   chipText: { fontFamily: F.sans, fontSize: 13.5, fontWeight: '700', color: '#999999' },
   chipTextOn: { color: '#FFFFFF' },
   targetRow: {
@@ -553,7 +553,7 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     borderColor: GREEN,
     borderRadius: 16,
-    backgroundColor: '#176B5B',
+    backgroundColor: '#0F766E',
     padding: 14,
   },
   completeText: { fontFamily: F.sans, fontSize: 15, fontWeight: '800', color: '#FFFFFF' },
@@ -564,7 +564,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 9,
   },
-  continueBtnText: { fontFamily: F.sans, fontSize: 13.5, fontWeight: '800', color: '#F6F5F0' },
+  continueBtnText: { fontFamily: F.sans, fontSize: 13.5, fontWeight: '800', color: '#F5EBDD' },
   completeResetBtn: {
     borderWidth: 1,
     borderColor: '#555555',

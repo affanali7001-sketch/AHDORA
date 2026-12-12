@@ -20,6 +20,7 @@ import { stringsFor } from '../lib/strings';
 import { C, L, T, makeT, makeL, type Palette} from '../lib/theme';
 import { usePalette } from '../lib/appTheme';
 import { Card, Chip, PillButton } from '../components/ui';
+import { HeroImageCard } from '../components/premium';
 import {
   listSubjects,
   pomodoroAbandon,
@@ -247,7 +248,14 @@ export default function FocusScreen({ lang }: ScreenProps) {
   return (
     <ScrollView contentContainerStyle={l.scroll} showsVerticalScrollIndicator={false}>
       <Text style={t.title}>{s.focusTitle}</Text>
-      <Text style={t.sub}>{s.focusSub}</Text>
+      <Text style={[t.sub, { marginBottom: 14 }]}>{s.focusSub}</Text>
+
+      <HeroImageCard
+        image={require('../../assets/images/study-hero.png')}
+        title={s.focusTitle}
+        subtitle={s.focusSub}
+        height={180}
+      />
 
       {loading ? (
         <ActivityIndicator color={c.teal700} style={{ marginVertical: 24 }} />

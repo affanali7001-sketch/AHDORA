@@ -354,8 +354,7 @@ export default function TilawahPlayer({
         ? s.tilawahRepeatSurah
         : s.tilawahRepeatOff;
 
-  // The player card stays dark navy in both themes — the Mihrab
-  // Tilawah card (sampled #182626, 11-33-42-51), never the green.
+  // The player card stays dark navy (#101C2A) in both themes.
   const cardBg = c.navy;
 
   return (
@@ -469,7 +468,7 @@ export default function TilawahPlayer({
           hitSlop={6}
         >
           {audio.busy && audioActive ? (
-            <ActivityIndicator color={c.white} size="large" />
+            <ActivityIndicator color={c.onPrimary} size="large" />
           ) : (
             <Text style={styles.playGlyph}>{audio.playing ? '❚❚' : '▶'}</Text>
           )}
@@ -809,10 +808,10 @@ const makeStyles = (c: Palette) => StyleSheet.create({
     fontFamily: F.sans,
     fontSize: 20,
     fontWeight: '800',
-    color: c.white,
+    color: c.onPrimary,
     flexShrink: 1,
   },
-  surahArabic: { fontFamily: F.arabic, fontSize: 18, color: c.white, flexShrink: 0 },
+  surahArabic: { fontFamily: F.arabic, fontSize: 18, color: c.onPrimary, flexShrink: 0 },
   /* 3 — reciter row: a choice, not a card. */
   reciterLine: {
     flexDirection: 'row',
@@ -862,8 +861,8 @@ const makeStyles = (c: Palette) => StyleSheet.create({
   },
   transportBtn: { padding: 8, minWidth: 40, alignItems: 'center' },
   /* The surah step: a chevron at the transport's ends, quiet by size. */
-  surahStepGlyph: { fontSize: 24, color: c.white, lineHeight: 28 },
-  ayahStepGlyph: { fontSize: 19, color: c.white, textAlign: 'center' },
+  surahStepGlyph: { fontSize: 24, color: c.onPrimary, lineHeight: 28 },
+  ayahStepGlyph: { fontSize: 19, color: c.onPrimary, textAlign: 'center' },
   glyphDim: { color: 'rgba(255,255,255,0.35)' },
   playBtn: {
     width: 56,
@@ -873,7 +872,7 @@ const makeStyles = (c: Palette) => StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  playGlyph: { fontSize: 20, color: c.navy, textAlign: 'center' },
+  playGlyph: { fontSize: 20, color: c.onPrimary, textAlign: 'center' },
   /* Mode row — Tilawat / Tarjuma / Auto-play, on the card. */
   modeRow: {
     flexDirection: 'row',
@@ -902,8 +901,8 @@ const makeStyles = (c: Palette) => StyleSheet.create({
     justifyContent: 'center',
   },
   pillOn: { backgroundColor: c.skyBlue },
-  pillText: { fontFamily: F.sans, fontSize: 12.5, fontWeight: '700', color: c.white },
-  pillTextOn: { color: c.navy },
+  pillText: { fontFamily: F.sans, fontSize: 12.5, fontWeight: '700', color: c.onPrimary },
+  pillTextOn: { color: c.onPrimary },
   sleepStatus: {
     fontFamily: F.sans,
     fontSize: 12.5,
@@ -923,7 +922,7 @@ const makeStyles = (c: Palette) => StyleSheet.create({
     fontFamily: F.sans,
     fontSize: 13,
     fontWeight: '800',
-    color: c.white,
+    color: c.onPrimary,
     marginBottom: 8,
   },
   /* "Choose reciter" sheet: search + rows. */
@@ -945,7 +944,7 @@ const makeStyles = (c: Palette) => StyleSheet.create({
   },
   reciterRowOn: { backgroundColor: 'rgba(135,165,217,0.28)' },
   reciterMain: { flex: 1 },
-  reciterRowName: { fontFamily: F.sans, fontSize: 14.5, fontWeight: '700', color: c.white },
+  reciterRowName: { fontFamily: F.sans, fontSize: 14.5, fontWeight: '700', color: c.onPrimary },
   reciterRowMeta: { fontFamily: F.sans, fontSize: 12, color: c.navInactive, marginTop: 2 },
   reciterCheck: { fontSize: 16, fontWeight: '800', color: c.skyBlue },
   previewBtn: {
@@ -957,7 +956,7 @@ const makeStyles = (c: Palette) => StyleSheet.create({
     justifyContent: 'center',
     flexShrink: 0,
   },
-  previewGlyph: { fontSize: 14, color: c.navy, textAlign: 'center' },
+  previewGlyph: { fontSize: 14, color: c.onPrimary, textAlign: 'center' },
   chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   credit: {
     fontFamily: F.sans,
@@ -979,7 +978,7 @@ const makeStyles = (c: Palette) => StyleSheet.create({
     marginTop: 12,
   },
   switchText: { flex: 1 },
-  switchTitle: { fontFamily: F.sans, fontSize: 14.5, fontWeight: '700', color: c.white },
+  switchTitle: { fontFamily: F.sans, fontSize: 14.5, fontWeight: '700', color: c.onPrimary },
   switchNote: { fontFamily: F.sans, fontSize: 12.5, color: c.navInactive, marginTop: 2 },
   skipRow: {
     flexDirection: 'row',

@@ -1,7 +1,7 @@
 /**
  * Shared UI primitives for the AHDORA native app.
- * Mihrab palette (see src/lib/theme.ts): cream background, deep-green
- * headers and primary buttons, pale-green tint for soft surfaces.
+ * Premium palette (see src/lib/theme.ts): warm ivory / deep navy
+ * backgrounds, emerald headers and primary buttons, gold accents.
  * Pill buttons, chips, 52x32 switch, green-head gradient, 3-col tile
  * grid, segmented control, status pills, progress bar, fields.
  */
@@ -163,7 +163,7 @@ export function Chip({
       accessibilityRole={onPress ? 'button' : undefined}
       accessibilityState={selected !== undefined ? { selected } : undefined}
     >
-      <Text style={[styles.chipText, { color: isOn ? c.white : toneText }]}>{label}</Text>
+      <Text style={[styles.chipText, { color: isOn ? c.onPrimary : toneText }]}>{label}</Text>
     </Pressable>
   );
 }
@@ -385,16 +385,16 @@ export function EmptyState({ title, body, dark = false }: { title: string; body?
 const makeStyles = (c: Palette) => StyleSheet.create({
   card: {
     backgroundColor: c.white,
-    borderRadius: S.radius,
+    borderRadius: 22,
     borderWidth: 1,
     borderColor: c.line,
-    padding: 16,
+    padding: 20,
     marginBottom: S.gap,
-    shadowColor: c.teal900,
-    shadowOpacity: 0.055,
+    shadowColor: '#071321',
+    shadowOpacity: 0.08,
     shadowRadius: 14,
-    shadowOffset: { width: 0, height: 5 },
-    elevation: 2,
+    shadowOffset: { width: 0, height: 6 },
+    elevation: 3,
   },
   sectionHead: { flexDirection: 'row', alignItems: 'flex-start', marginBottom: 10, marginTop: 18 },
   sectionTitle: { fontFamily: F.sans, fontSize: 19, fontWeight: '800', color: c.ink },
@@ -411,15 +411,15 @@ const makeStyles = (c: Palette) => StyleSheet.create({
   },
   btnSmall: { minHeight: 44, paddingHorizontal: 16, paddingVertical: 8 },
   btnBlock: { width: '100%' },
-  btnPrimary: { backgroundColor: c.teal700, shadowColor: c.teal900, shadowOpacity: 0.16, shadowRadius: 9, shadowOffset: { width: 0, height: 4 }, elevation: 2 },
+  btnPrimary: { backgroundColor: c.teal700 },
   btnPeach: { backgroundColor: c.peachMid },
   btnGhost: { backgroundColor: c.teal100 },
   btnSoft: { backgroundColor: c.white, borderWidth: 1, borderColor: c.line },
   btnDark: { backgroundColor: c.teal900 },
   btnDisabled: { opacity: 0.55 },
   btnPressed: { transform: [{ scale: 0.96 }] },
-  btnTextLight: { fontFamily: F.sans, color: c.white, fontSize: 15, fontWeight: '800' },
-  btnTextPeach: { fontFamily: F.sans, color: c.white, fontSize: 15, fontWeight: '800' },
+  btnTextLight: { fontFamily: F.sans, color: c.onPrimary, fontSize: 15, fontWeight: '800' },
+  btnTextPeach: { fontFamily: F.sans, color: c.onPrimary, fontSize: 15, fontWeight: '800' },
   btnTextGhost: { fontFamily: F.sans, color: c.teal900, fontSize: 15, fontWeight: '800' },
   btnTextSmall: { fontSize: 13.5 },
   progressTrack: {
@@ -451,7 +451,7 @@ const makeStyles = (c: Palette) => StyleSheet.create({
     width: 26,
     height: 26,
     borderRadius: 13,
-    backgroundColor: c.white,
+    backgroundColor: c.onPrimary,
     marginLeft: 3,
     shadowColor: '#000',
     shadowOpacity: 0.25,
@@ -479,12 +479,7 @@ const makeStyles = (c: Palette) => StyleSheet.create({
     paddingBottom: 12,
     alignItems: 'center',
     gap: 8,
-    minHeight: 92,
-    shadowColor: c.teal900,
-    shadowOpacity: 0.045,
-    shadowRadius: 10,
-    shadowOffset: { width: 0, height: 3 },
-    elevation: 1,
+    minHeight: 86,
   },
   tilePressed: { transform: [{ scale: 0.94 }] },
   tileDark: { backgroundColor: DARK.card, borderColor: DARK.border },
@@ -523,7 +518,7 @@ const makeStyles = (c: Palette) => StyleSheet.create({
   },
   segmentBtnOn: { backgroundColor: c.teal900 },
   segmentText: { fontFamily: F.sans, fontSize: 14.5, fontWeight: '800', color: c.teal900 },
-  segmentTextOn: { color: c.white },
+  segmentTextOn: { color: c.onPrimary },
   statusPill: {
     borderRadius: 999,
     borderWidth: 1,
@@ -538,7 +533,7 @@ const makeStyles = (c: Palette) => StyleSheet.create({
   statusMissed: { backgroundColor: c.missedBg, borderColor: c.missedBorder },
   statusQaza: { backgroundColor: c.qazaBg, borderColor: c.qazaBorder },
   statusNotYet: {},
-  statusTextPrayed: { fontFamily: F.sans, fontSize: 12, fontWeight: '800', color: c.white },
+  statusTextPrayed: { fontFamily: F.sans, fontSize: 12, fontWeight: '800', color: c.onPrimary },
   statusTextMissed: { fontFamily: F.sans, fontSize: 12, fontWeight: '800', color: c.red },
   statusTextQaza: { fontFamily: F.sans, fontSize: 12, fontWeight: '800', color: c.amber },
   statusTextNotYet: { fontFamily: F.sans, fontSize: 12, fontWeight: '800', color: c.muted },
