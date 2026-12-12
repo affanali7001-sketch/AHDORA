@@ -1,3 +1,4 @@
+import './redesign.css';
 import SalahTracker from './components/SalahTracker';
 import Friends from './components/Friends';
 import NotificationSettingsPanel from './components/NotificationSettings';
@@ -1171,210 +1172,131 @@ function Dashboard({
   const completionPct = Math.round((prayedCount / prayerNames.length) * 100);
   const nextPrayer = prayerTimes?.nextPrayer ?? null;
   const nextCountdown = nextPrayer ? countdownTo(nextPrayer.time, now) : '';
-  const todayLabel = new Date().toLocaleDateString('en-IN', {
-    weekday: 'long',
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-  });
+  const todayLabel = now.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
   const tasksCompletedToday = studyStats?.tasksCompletedToday ?? 0;
   const todayFocusMinutes = studyStats?.todayFocusMinutes ?? 0;
   const streak = studyStats?.streak ?? 0;
   const hasActivity = prayedCount > 0 || tasksCompletedToday > 0 || todayFocusMinutes > 0;
-  const subjectById = new Map(subjects.map((s) => [s.id, s]));
+  const subjectById = new Map(subjects.map((subject) => [subject.id, subject]));
+  const features: { id: Page; title: string; detail: string; icon: IconType; tone: string }[] = [
+    { id: 'guidance', title: 'Qur’an', detail: 'Read & listen', icon: BookOpen, tone: 'sage' },
+    { id: 'deen', title: 'Salah', detail: 'Prayer & ibadat', icon: Compass, tone: 'gold' },
+    { id: 'study', title: 'Study planner', detail: 'Tasks & subjects', icon: GraduationCap, tone: 'blue' },
+    { id: 'focus', title: 'Focus & sleep', detail: 'Protect your time', icon: Timer, tone: 'lavender' },
+    { id: 'challenges', title: 'Challenges', detail: 'Grow consistently', icon: Trophy, tone: 'peach' },
+    { id: 'friends', title: 'Community', detail: 'Friends & support', icon: Users, tone: 'mint' },
+    { id: 'analytics', title: 'My progress', detail: 'Your activity', icon: Activity, tone: 'blue' },
+    { id: 'profile', title: 'Settings', detail: 'Personalise AHDORA', icon: Settings, tone: 'stone' },
+    { id: 'guidance', title: 'Islamic calendar', detail: 'Hijri dates & events', icon: CalendarDays, tone: 'gold' },
+  ];
 
   return (
-    <>
-      <div className="welcome-line">
+    <div className="ah-home">
+      <div className="ah-home-heading">
         <div>
-          <span className="eyebrow">{todayLabel.toUpperCase()}</span>
-          <h1>Assalamu alaikum, {userName} <span className="wave">✦</span></h1>
-          <p>Make today count, without rushing it.</p>
+          <span className="ah-kicker">{todayLabel}</span>
+          <h1>Assalamu alaikum, {userName} <span>✦</span></h1>
+          <p>A little progress, with sincere intention.</p>
         </div>
-        <div className="date-chip"><CalendarDays size={16} /> {todayLabel}</div>
+        <div className="ah-home-date"><CalendarDays size={15} /> {todayLabel}</div>
       </div>
 
-      <div className="dashboard-grid">
-        <section className="panel hero-panel">
-          <div className="hero-panel-content">
-            <span className="eyebrow light-eyebrow"><Sparkles size={13} /> YOUR DAILY REMINDER</span>
-            <h2>Progress is built<br />one sincere step<br /><em>at a time.</em></h2>
-            <p>Keep your intentions clear and your effort consistent.</p>
-            <button className="gold-button" onClick={() => onNavigate('guidance')}>
-              Explore guidance <ArrowRight size={15} />
-            </button>
+      <section className="ah-hero">
+        <div className="ah-hero-copy">
+          <span className="ah-hero-kicker"><Sparkles size={13} /> DEEN · ILM · DISCIPLINE</span>
+          <h2>Make room for<br /><em>what matters.</em></h2>
+          <p>Bring your worship, learning and daily rhythm into one thoughtful space.</p>
+          <button onClick={() => onNavigate('guidance')}>Explore Quranic guidance <ArrowRight size={15} /></button>
+        </div>
+        <div className="ah-hero-visual" aria-hidden="true">
+          <div className="ah-sun-glow" />
+          <div className="ah-moon">☾</div>
+          <div className="ah-mosque">
+            <i className="ah-minaret left" /><i className="ah-minaret right" />
+            <i className="ah-dome small" /><i className="ah-dome large" />
+            <div className="ah-mosque-base"><i /><i /><i /><i /><i /></div>
           </div>
-          <div className="hero-panel-art">
-            <div className="tiny-crescent">☾</div>
-            <div className="arch arch-one" />
-            <div className="arch arch-two" />
-            <div className="arch arch-three" />
-            <div className="hero-horizon" />
-          </div>
-        </section>
+          <span className="ah-hero-caption">A calmer way to grow</span>
+        </div>
+      </section>
 
-        <section className="panel daily-progress">
-          <div className="panel-top">
-            <span className="eyebrow">TODAY'S OVERVIEW</span>
-            <MoreHorizontal size={17} />
+      <div className="ah-overview-grid">
+        <section className="ah-card ah-prayer-card">
+          <div className="ah-card-head">
+            <div><span className="ah-kicker">DEEN & SALAH</span><h3>Prayer check-in</h3></div>
+            <button className="ah-text-link" onClick={() => onNavigate('deen')}>View all <ArrowUpRight size={14} /></button>
           </div>
-          <div className="progress-main">
-            <div>
-              <strong>{hasActivity ? 'Today so far' : 'Your activity will appear here.'}</strong>
-              <span>
-                {hasActivity
-                  ? `${prayedCount} of 5 prayers · ${tasksCompletedToday} task${tasksCompletedToday === 1 ? '' : 's'} completed · ${todayFocusMinutes}m focused`
-                  : 'Complete a Salah check-in or add a study task to start tracking progress.'}
-              </span>
-              <small><ArrowUpRight size={13} /> {hasActivity ? (streak > 0 ? `${streak}-day streak — a day counts when a focus session finishes or a task is completed.` : 'No streak yet — finish a focus session or a task.') : 'No activity recorded yet'}</small>
+          <div className="ah-next-prayer">
+            <div className="ah-prayer-symbol"><Moon size={20} /></div>
+            <div className="ah-next-copy">
+              <small>{prayerStatus === 'loaded' && prayerTimes ? `NEXT PRAYER · ${prayerTimes.city}` : 'YOUR PRAYER TIMES'}</small>
+              <strong>{prayerStatus === 'loaded' && nextPrayer ? nextPrayer.name : prayerStatus === 'loading' || prayerStatus === 'idle' ? 'Loading prayer times…' : prayerStatus === 'no-city' ? 'Add your city' : 'Prayer times unavailable'}</strong>
+              <span>{prayerStatus === 'loaded' && nextPrayer ? `${formatTime12h(nextPrayer.time)} · ${nextCountdown || 'Due now'}` : prayerStatus === 'no-city' ? 'Set your location in Profile.' : prayerError || 'Sign in and set your city to see local timings.'}</span>
             </div>
           </div>
-          <div className="progress-footer"><span>Keep showing up.</span><span>{hasActivity ? `${completionPct}% prayers` : 'Not enough data'}</span></div>
-        </section>
-
-        <section className="panel prayer-panel">
-          <div className="panel-top">
-            <div>
-              <span className="eyebrow">DEEN & SALAH</span>
-              <h3>Prayer check-in</h3>
-            </div>
-            <button className="subtle-action" onClick={() => onNavigate('deen')}>
-              View all <ArrowUpRight size={13} />
-            </button>
-          </div>
-          <div className="prayer-summary">
-            <div className="prayer-next-icon"><Moon size={18} /></div>
-            <div>
-              <small>PRAYER TIMES</small>
-              {prayerStatus === 'loaded' && prayerTimes ? (
-                <>
-                  <strong>{nextPrayer ? `Next: ${nextPrayer.name} · ${formatTime12h(nextPrayer.time)}` : 'All prayers passed for today'}</strong>
-                  <small>{nextCountdown || `${prayedCount} of 5 prayed · ${completionPct}%`}</small>
-                </>
-              ) : prayerStatus === 'loading' || prayerStatus === 'idle' ? (
-                <>
-                  <strong>Loading prayer times…</strong>
-                  <small>Open Deen &amp; Salah to record your prayers.</small>
-                </>
-              ) : prayerStatus === 'no-city' ? (
-                <>
-                  <strong>Set up your city</strong>
-                  <small>Add your city in Profile to see prayer times.</small>
-                </>
-              ) : (
-                <>
-                  <strong>Prayer times unavailable</strong>
-                  <small>{prayerError || 'Check your connection / city.'}</small>
-                </>
-              )}
-            </div>
-            <div className="prayer-location"><Compass size={13} /> {prayerTimes?.city ?? 'Profile settings'}</div>
-          </div>
-          <div className="prayer-list">
+          <div className="ah-prayer-checks">
             {prayerNames.map((name) => (
-              <button
-                className="prayer-item"
-                key={name}
-                onClick={() => onPrayerToggle(name)}
-              >
-                <span className={`prayer-check ${prayedNames.includes(name) ? 'checked' : ''}`}>
-                  {prayedNames.includes(name) && <Check size={11} />}
-                </span>
-                <span>{name}</span>
-                <strong>{prayerStatus === 'loaded' && prayerTimes ? formatTime12h(prayerTimes.timings[name as keyof typeof prayerTimes.timings]) : 'Open tracker'}</strong>
+              <button key={name} onClick={() => onPrayerToggle(name)} className={prayedNames.includes(name) ? 'is-done' : ''} aria-label={`Open ${name} prayer tracker`}>
+                <span>{prayedNames.includes(name) ? <Check size={13} /> : name.slice(0, 1)}</span>
+                <small>{name}</small>
               </button>
             ))}
           </div>
-          {prayerStatus === 'loaded' && prayerTimes ? (
-            <div className="demo-caption">Source: Aladhan · {prayerTimes.method} · {prayerTimes.city} · {prayedCount} of 5 prayed</div>
-          ) : prayerStatus === 'error' ? (
-            <div className="demo-caption">{prayerError || 'Prayer times could not be loaded. Check your connection / city.'}</div>
-          ) : null}
+          <div className="ah-prayer-foot"><span>{prayedCount} of 5 recorded</span><span>{completionPct}%</span></div>
+          <div className="ah-progress-track"><i style={{ width: `${completionPct}%` }} /></div>
+          {prayerStatus === 'loaded' && prayerTimes && <small className="ah-source">Aladhan · {prayerTimes.method}</small>}
         </section>
 
-        <section className="panel study-panel">
-          <div className="panel-top">
-            <div>
-              <span className="eyebrow">ILM · STUDY</span>
-              <h3>Today's focus</h3>
-            </div>
-            <button className="subtle-action" onClick={() => onNavigate('study')}>
-              Open planner <ArrowUpRight size={13} />
-            </button>
-          </div>
-          {guestMode ? (
-            <p className="onboarding-help">Sign in to track your study tasks and focus time.</p>
-          ) : (
-            <>
-              <div className="study-stat-row">
-                <div><strong>{tasksCompletedToday}</strong><span>Completed today</span></div>
-                <div className="study-stat-divider" />
-                <div><strong>{todayFocusMinutes}m</strong><span>Focused today</span></div>
-                <div className="study-stat-divider" />
-                <div><strong>{streak}d</strong><span>Day streak</span></div>
-              </div>
-              <div className="task-list compact">
-                {todayTasks.length === 0 && (
-                  <p className="onboarding-help">No tasks for today yet. Add one from the Study planner.</p>
-                )}
-                {todayTasks.slice(0, 3).map((task) => (
-                  <div className="task-row" key={task.id}>
-                    <span className={`task-dot ${subjectById.get(task.subjectId ?? '')?.colour ?? 'mint'}`} />
-                    <div><strong>{task.title}</strong><small>{task.startTime ? formatTime12h(task.startTime) : 'Not scheduled'}{task.subjectId ? ` · ${subjectById.get(task.subjectId)?.name ?? 'No subject'}` : ''}</small></div>
-                    <span className={`status-tag ${task.status === 'Completed' ? 'status-done' : task.status === 'In Progress' ? 'status-live' : ''}`}>
-                      {task.status}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </>
-          )}
+        <section className="ah-card ah-activity-card">
+          <div className="ah-card-head"><div><span className="ah-kicker">YOUR DAY</span><h3>Daily overview</h3></div><span className="ah-round-icon"><Activity size={17} /></span></div>
+          <div className="ah-stat-row"><div><strong>{tasksCompletedToday}</strong><span>Tasks done</span></div><div><strong>{todayFocusMinutes}<small>m</small></strong><span>Focus time</span></div><div><strong>{streak}<small>d</small></strong><span>Streak</span></div></div>
+          <div className="ah-activity-note">{hasActivity ? 'Your saved activity is adding up. Keep a steady pace.' : 'Your real activity will appear here as you use AHDORA.'}</div>
+          <button className="ah-text-link" onClick={() => onNavigate('analytics')}>See my progress <ArrowUpRight size={14} /></button>
         </section>
 
-        <section className="panel habits-panel">
-          <div className="panel-top">
-            <div>
-              <span className="eyebrow">DISCIPLINE</span>
-              <h3>Daily intentions</h3>
-            </div>
-            <button className="subtle-action" onClick={() => onNavigate('analytics')}>
-              See progress <ArrowUpRight size={13} />
-            </button>
-          </div>
-          <div className="habit-list"><p className="onboarding-help">Habit tracking is not enabled yet. No check-ins are shown.</p></div>
-          <div className="habit-bottom">
-            <Flame size={15} />
-            <span>Saved activity will appear as you build your rhythm.</span>
-          </div>
-        </section>
-
-        <section className="panel challenge-teaser">
-          <div className="challenge-bg-shape" />
-          <div className="panel-top">
-            <span className="eyebrow">CHALLENGES · POINTS</span>
-            <Trophy size={18} />
-          </div>
-          <div className="challenge-teaser-copy">
-            <h3>{activeChallenges[0] ? activeChallenges[0].challenge.title : 'Grow better, together.'}</h3>
-            <p>
-              {activeChallenges[0]
-                ? `Day ${activeChallenges[0].currentDay} of ${activeChallenges[0].totalDays} · ${activeChallenges[0].completedDays} day${activeChallenges[0].completedDays === 1 ? '' : 's'} done · ${activeChallenges[0].pointsEarned} pts from this challenge`
-                : 'Choose a healthy challenge and keep yourself accountable.'}
-            </p>
-            {rewards && (
-              <p className="challenge-points-line">
-                <Zap size={13} /> {rewards.total} points earned
-                {rewards.badges.length > 0 && ` · ${rewards.badges.length} badge${rewards.badges.length === 1 ? '' : 's'}: ${rewards.badges.map((b) => b.title).join(', ')}`}
-              </p>
-            )}
-            <button className="outline-gold" onClick={() => onNavigate('challenges')}>
-              {activeChallenges.length > 0 ? 'View my challenges' : 'Explore challenges'} <ArrowRight size={14} />
-            </button>
-          </div>
-          <div className="challenge-avatars"><span>{activeChallenges.length > 0 ? `${activeChallenges.length} active challenge${activeChallenges.length === 1 ? '' : 's'}` : 'Private until you invite someone.'}</span></div>
+        <section className="ah-card ah-verse-card">
+          <div className="ah-verse-top"><span className="ah-kicker">QURANIC REFLECTION</span><BookOpen size={18} /></div>
+          <div className="ah-verse-mark">۞</div>
+          <h3>A reminder to return to what matters.</h3>
+          <p>Explore the passage about ease alongside hardship.</p>
+          <span className="ah-verse-reference">Surah Ash-Sharh · 94:5–6</span>
+          <button onClick={() => onNavigate('guidance')}>Read in Qur’an <ArrowRight size={14} /></button>
         </section>
       </div>
-    </>
+
+      <section className="ah-features-section">
+        <div className="ah-section-heading"><div><span className="ah-kicker">YOUR SPACE</span><h2>Everything in its place.</h2></div><span>Explore AHDORA</span></div>
+        <div className="ah-feature-grid">
+          {features.map(({ id, title, detail, icon: Icon, tone }, index) => (
+            <button key={`${title}-${index}`} className="ah-feature-card" onClick={() => onNavigate(id)}>
+              <span className={`ah-feature-icon ${tone}`}><Icon size={19} strokeWidth={1.8} /></span>
+              <strong>{title}</strong><small>{detail}</small><ArrowUpRight className="ah-feature-arrow" size={15} />
+            </button>
+          ))}
+        </div>
+      </section>
+
+      <div className="ah-lower-grid">
+        <section className="ah-card ah-study-card">
+          <div className="ah-card-head"><div><span className="ah-kicker">ILM · STUDY</span><h3>Today's learning</h3></div><button className="ah-text-link" onClick={() => onNavigate('study')}>Planner <ArrowUpRight size={14} /></button></div>
+          {guestMode ? <p className="ah-empty">Sign in to save subjects, tasks and focus sessions.</p> : todayTasks.length === 0 ? <p className="ah-empty">No tasks scheduled today. Add your next study step in the planner.</p> : <div className="ah-task-list">{todayTasks.slice(0, 3).map((task) => <div className="ah-task-row" key={task.id}><i className={subjectById.get(task.subjectId ?? '')?.colour ?? 'mint'} /><div><strong>{task.title}</strong><small>{task.startTime ? formatTime12h(task.startTime) : 'Unscheduled'}{task.subjectId ? ` · ${subjectById.get(task.subjectId)?.name ?? 'Subject'}` : ''}</small></div><span>{task.status}</span></div>)}</div>}
+        </section>
+        <section className="ah-card ah-challenge-card">
+          <div className="ah-card-head"><div><span className="ah-kicker">GROW TOGETHER</span><h3>{activeChallenges[0]?.challenge.title ?? 'A small step, every day.'}</h3></div><Trophy size={19} /></div>
+          <p>{activeChallenges[0] ? `Day ${activeChallenges[0].currentDay} of ${activeChallenges[0].totalDays} · ${activeChallenges[0].completedDays} days completed` : 'Choose a challenge and build consistency at your own pace.'}</p>
+          {rewards && <div className="ah-points"><Zap size={14} /> {rewards.total} reward points · {rewards.badges.length} badges</div>}
+          <button onClick={() => onNavigate('challenges')}>Explore challenges <ArrowRight size={14} /></button>
+        </section>
+      </div>
+
+      <nav className="ah-mobile-dock" aria-label="Quick navigation">
+        <button className="active" onClick={() => onNavigate('dashboard')}><Home size={18} /><small>Home</small></button>
+        <button onClick={() => onNavigate('guidance')}><BookOpen size={18} /><small>Qur’an</small></button>
+        <button onClick={() => onNavigate('deen')}><Compass size={18} /><small>Salah</small></button>
+        <button onClick={() => onNavigate('focus')}><Timer size={18} /><small>Focus</small></button>
+        <button onClick={() => onNavigate('profile')}><MoreHorizontal size={18} /><small>More</small></button>
+      </nav>
+    </div>
   );
 }
 
