@@ -1,0 +1,111 @@
+/* AHDORA visual refresh: premium cream, emerald and warm gold dashboard */
+.ah-home{--ah-ink:#18392d;--ah-muted:#718278;--ah-green:#1c6a4a;--ah-green-dark:#124b36;--ah-cream:#f7f6ef;--ah-line:#e8e9df;color:var(--ah-ink);max-width:1480px;margin:0 auto}
+.app-shell{background:#f7f6ef!important;color:#18392d!important}
+.main-area{background:#f7f6ef!important}
+.topbar{background:rgba(250,250,246,.88)!important;border-bottom-color:#e7e9df!important}
+.breadcrumbs{color:#87958b!important}.breadcrumbs strong{color:#244b3b!important}
+.icon-button{color:#587566!important}.icon-button:hover{background:#eaf2ec!important;color:#174d37!important}
+.demo-pill{color:#557365!important;border-color:#dce5db!important;background:#edf3ec!important}
+.top-avatar,.avatar{background:linear-gradient(135deg,#d9c58e,#b9a36c)!important;color:#18392d!important}
+.sidebar{background:#fffefa!important;border-right-color:#e9ebe3!important;box-shadow:8px 0 28px rgba(30,62,45,.035)}
+.brand-lockup strong{color:#194b37!important}.brand-lockup span{color:#87968b!important}
+.workspace-switch{background:#f6f8f3!important;border-color:#e6ebe3!important;color:#587265!important}
+.nav-caption{color:#9aa79d!important}.nav-link{color:#65796e!important}
+.nav-link:hover{background:#f1f6f0!important;color:#1d5a40!important}
+.nav-link.active{background:#eaf3eb!important;color:#17573c!important;box-shadow:inset 3px 0 #32845c!important}
+.nav-link.active svg{color:#27734e!important}.sidebar-quote{background:#f2f7ef!important;border-color:#e3ebdf!important;color:#43845e!important}
+.sidebar-quote p{color:#63796b!important}.profile-mini strong{color:#244b39!important}.profile-mini span{color:#829187!important}
+.page-content{background:#f7f6ef!important}
+.app-footer{color:#87958b!important;border-top-color:#e8e9e1!important}
+.ah-home-heading{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;margin:4px 0 24px}
+.ah-home-heading h1{font:800 clamp(24px,3vw,34px)/1.15 Manrope,sans-serif;letter-spacing:-1.1px;color:#193c2e;margin:8px 0 6px}
+.ah-home-heading h1 span{color:#c7a75d;font-size:.7em}.ah-home-heading p{margin:0;color:#7c8b80;font-size:13px}
+.ah-kicker{display:block;color:#829487;font-size:9px;font-weight:800;letter-spacing:1.55px;text-transform:uppercase}
+.ah-home-date{display:flex;align-items:center;gap:8px;padding:10px 13px;border:1px solid #e5e9df;border-radius:30px;background:#fffefa;color:#62796b;font-size:11px}
+.ah-hero{min-height:270px;position:relative;overflow:hidden;display:grid;grid-template-columns:1fr .9fr;border-radius:22px;background:linear-gradient(110deg,#174c37 0%,#1e684b 56%,#2c7652 100%);box-shadow:0 16px 36px rgba(24,77,53,.13);margin-bottom:18px}
+.ah-hero-copy{padding:34px 38px;position:relative;z-index:2;max-width:550px}
+.ah-hero-kicker{display:flex;align-items:center;gap:7px;color:#d7e8d9;font-size:9px;letter-spacing:1.5px;font-weight:800}
+.ah-hero-copy h2{font:800 clamp(32px,4vw,48px)/1.06 Manrope,sans-serif;letter-spacing:-1.7px;color:#fffefa;margin:20px 0 12px}
+.ah-hero-copy h2 em{font-style:normal;color:#e8d6a5}
+.ah-hero-copy p{max-width:350px;color:#d4e4d8;font-size:12px;line-height:1.75;margin:0 0 22px}
+.ah-hero-copy button,.ah-verse-card button,.ah-challenge-card>button{display:inline-flex;align-items:center;gap:9px;border:0;border-radius:30px;padding:11px 15px;background:#f0dfb1;color:#254a37;font-size:11px;font-weight:800}
+.ah-hero-visual{position:relative;min-height:270px;overflow:hidden;background:radial-gradient(ellipse at 55% 70%,rgba(232,211,159,.28),transparent 45%)}
+.ah-sun-glow{position:absolute;width:250px;height:250px;border-radius:50%;background:rgba(235,218,173,.13);right:15%;top:8%;filter:blur(1px)}
+.ah-moon{position:absolute;right:25%;top:23px;color:#f1dfb2;font-size:43px;transform:rotate(-22deg)}
+.ah-mosque{position:absolute;left:8%;right:3%;bottom:0;height:225px}
+.ah-mosque-base{position:absolute;left:9%;right:8%;bottom:0;height:93px;border-radius:80px 80px 0 0;background:linear-gradient(180deg,#d5c394,#bca875);display:flex;justify-content:space-evenly;align-items:flex-end;padding:0 12px}
+.ah-mosque-base i{width:12%;height:52px;border-radius:30px 30px 0 0;background:#255d43;border:5px solid #d9c99f;border-bottom:0}
+.ah-dome{position:absolute;bottom:88px;left:39%;width:105px;height:85px;border-radius:90px 90px 0 0;background:linear-gradient(135deg,#e5d5a8,#b9a16b);border:1px solid rgba(255,255,255,.28)}
+.ah-dome:after{content:'';position:absolute;width:2px;height:25px;background:#e5d5a8;left:50%;top:-25px}
+.ah-dome.small{width:60px;height:53px;left:15%;bottom:88px;opacity:.9}
+.ah-dome.large{width:120px;height:96px;left:42%;bottom:88px}
+.ah-minaret{position:absolute;bottom:80px;width:18px;height:125px;background:linear-gradient(90deg,#bba879,#e5d8b5);border-radius:9px 9px 0 0}
+.ah-minaret:before{content:'';position:absolute;top:-17px;left:-5px;width:28px;height:22px;border-radius:14px 14px 0 0;background:#e6d6ad}
+.ah-minaret.left{left:5%}.ah-minaret.right{right:8%;height:155px}
+.ah-hero-caption{position:absolute;right:22px;bottom:15px;color:#e7dfc7;font-size:9px;letter-spacing:1px;text-transform:uppercase}
+.ah-overview-grid{display:grid;grid-template-columns:1.25fr 1fr .9fr;gap:14px;margin-bottom:28px}
+.ah-card{background:#fffefa;border:1px solid #e8eae1;border-radius:17px;box-shadow:0 7px 22px rgba(34,62,43,.045);padding:19px;min-width:0}
+.ah-card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.ah-card h3{font:750 17px/1.25 Manrope,sans-serif;color:#214634;margin:6px 0 0}
+.ah-text-link{display:inline-flex;align-items:center;gap:5px;border:0;background:none;color:#3e805c;font-size:10px;font-weight:800;padding:4px 0;white-space:nowrap}
+.ah-next-prayer{display:flex;align-items:center;gap:12px;padding:15px 0 13px;border-bottom:1px solid #edf0e9;margin-bottom:10px}
+.ah-prayer-symbol,.ah-round-icon{width:40px;height:40px;flex:0 0 auto;border-radius:13px;display:grid;place-items:center;background:#edf4eb;color:#347751}
+.ah-next-copy{display:flex;flex-direction:column;gap:3px;min-width:0}
+.ah-next-copy small{font-size:8px;letter-spacing:1px;color:#89988d;font-weight:800}
+.ah-next-copy strong{font:800 17px Manrope;color:#1d4c36}
+.ah-next-copy span{font-size:10px;color:#75867a}
+.ah-prayer-checks{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:12px 0 8px}
+.ah-prayer-checks button{border:0;background:#f5f6f0;border-radius:10px;padding:8px 2px;display:flex;flex-direction:column;align-items:center;gap:5px;color:#78877c}
+.ah-prayer-checks button>span{width:23px;height:23px;border-radius:50%;display:grid;place-items:center;border:1px solid #dce4d9;font-size:9px;font-weight:800}
+.ah-prayer-checks button small{font-size:8px}
+.ah-prayer-checks button.is-done{background:#edf5ec;color:#246d49}.ah-prayer-checks button.is-done>span{background:#347c54;border-color:#347c54;color:white}
+.ah-prayer-foot{display:flex;justify-content:space-between;color:#7d8c80;font-size:9px;margin-top:9px}
+.ah-progress-track{height:5px;border-radius:10px;background:#edf0e9;overflow:hidden;margin-top:6px}.ah-progress-track i{display:block;height:100%;border-radius:10px;background:linear-gradient(90deg,#3c895c,#9abf83)}
+.ah-source{display:block;color:#9aa69a;font-size:8px;margin-top:8px}
+.ah-stat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:23px 0 17px}
+.ah-stat-row>div{display:flex;flex-direction:column;gap:4px}
+.ah-stat-row strong{font:800 25px Manrope;color:#1d563b}
+.ah-stat-row strong small{font-size:13px}
+.ah-stat-row span{font-size:9px;color:#829087}
+.ah-activity-note{border-radius:11px;padding:12px;background:#f5f7f1;color:#738478;font-size:10px;line-height:1.6;margin-bottom:11px}
+.ah-round-icon{width:33px;height:33px;border-radius:50%}
+.ah-verse-card{position:relative;overflow:hidden;background:linear-gradient(145deg,#f3f0df,#fffefa);border-color:#e8e2cd}
+.ah-verse-top{display:flex;align-items:center;justify-content:space-between;color:#9c8859}
+.ah-verse-mark{font-family:serif;font-size:37px;color:#c5ad72;line-height:1;margin:17px 0 7px}
+.ah-verse-card h3{max-width:230px;font-size:16px;line-height:1.4}
+.ah-verse-card p{font-size:10px;line-height:1.6;color:#7b877d;margin:8px 0}
+.ah-verse-reference{display:block;color:#9b8350;font-size:9px;font-weight:800;margin:10px 0 14px}
+.ah-verse-card button{background:#e8dfc2;padding:9px 12px;font-size:9px}
+.ah-features-section{margin:4px 0 24px}
+.ah-section-heading{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:13px}
+.ah-section-heading h2{font:800 21px Manrope;color:#1b4432;margin:5px 0 0;letter-spacing:-.5px}
+.ah-section-heading>span{color:#87958a;font-size:10px}
+.ah-feature-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
+.ah-feature-card{position:relative;display:grid;grid-template-columns:42px 1fr 16px;grid-template-rows:auto auto;align-items:center;column-gap:11px;text-align:left;padding:14px 15px;min-height:76px;background:#fffefa;border:1px solid #e8eae1;border-radius:14px;color:#214634;box-shadow:0 5px 16px rgba(34,62,43,.035);transition:transform .18s,border-color .18s,box-shadow .18s}
+.ah-feature-card:hover{transform:translateY(-2px);border-color:#cdddcf;box-shadow:0 9px 22px rgba(34,62,43,.08)}
+.ah-feature-icon{grid-row:1 / span 2;width:42px;height:42px;border-radius:13px;display:grid;place-items:center}
+.ah-feature-icon.sage,.ah-feature-icon.mint{background:#e9f3e9;color:#397d55}
+.ah-feature-icon.gold{background:#f5f0df;color:#a48949}.ah-feature-icon.blue{background:#eaf1f5;color:#557f9b}
+.ah-feature-icon.lavender{background:#f0edf6;color:#8172a2}.ah-feature-icon.peach{background:#f8eee6;color:#b37b53}.ah-feature-icon.stone{background:#f0f1ec;color:#738276}
+.ah-feature-card strong{font:750 12px Manrope;color:#234b37;align-self:end}
+.ah-feature-card small{font-size:9px;color:#8a978c;align-self:start;margin-top:3px}
+.ah-feature-arrow{grid-column:3;grid-row:1 / span 2;color:#9aa99b}
+.ah-lower-grid{display:grid;grid-template-columns:1.25fr .9fr;gap:14px;margin-bottom:25px}
+.ah-empty{font-size:11px;line-height:1.6;color:#829087;padding:12px 0 3px}
+.ah-task-list{margin-top:13px}.ah-task-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #eef0ea}
+.ah-task-row:last-child{border-bottom:0}.ah-task-row>i{width:8px;height:8px;border-radius:50%;background:#6db18a;flex:0 0 auto}
+.ah-task-row>i.gold{background:#c8ae6c}.ah-task-row>i.blue{background:#83a9c5}.ah-task-row>i.rose{background:#d99eaa}.ah-task-row>i.violet{background:#a894cf}
+.ah-task-row>div{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
+.ah-task-row strong{font-size:10px;color:#345743}.ah-task-row small{font-size:9px;color:#8a978c}.ah-task-row>span{font-size:8px;color:#668674}
+.ah-challenge-card{background:linear-gradient(135deg,#f2f4e9,#fffefa)}
+.ah-challenge-card>.ah-card-head>svg{color:#b39b5f}.ah-challenge-card p{font-size:10px;color:#78877c;line-height:1.65;margin:14px 0}
+.ah-points{display:flex;align-items:center;gap:6px;color:#9c854f;font-size:9px;margin-bottom:13px}
+.ah-challenge-card>button{background:#e9efdf;padding:10px 13px;font-size:9px}
+.ah-mobile-dock{display:none}
+@media(max-width:1150px){.ah-overview-grid{grid-template-columns:1fr 1fr}.ah-verse-card{grid-column:span 2}.ah-verse-card h3{max-width:none}.ah-hero{grid-template-columns:1fr .7fr}}
+@media(max-width:760px){.page-content{padding:20px 15px 95px!important}.ah-home-heading{margin-bottom:16px}.ah-home-heading h1{font-size:23px}.ah-home-heading p{font-size:11px}.ah-home-date{display:none}.ah-hero{min-height:235px;grid-template-columns:1fr;border-radius:18px}.ah-hero-copy{padding:23px 22px;max-width:78%;}.ah-hero-copy h2{font-size:33px;margin:15px 0 9px}.ah-hero-copy p{font-size:10px;margin-bottom:15px}.ah-hero-copy button{font-size:9px;padding:10px 12px}.ah-hero-visual{position:absolute;inset:0 0 0 38%;opacity:.52}.ah-mosque{left:0;right:-15%;transform:scale(.82);transform-origin:bottom right}.ah-moon{right:18%;top:15px}.ah-hero-caption{display:none}.ah-overview-grid{grid-template-columns:1fr;gap:11px}.ah-verse-card{grid-column:auto}.ah-card{padding:16px;border-radius:15px}.ah-feature-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.ah-feature-card{grid-template-columns:35px 1fr 12px;column-gap:8px;padding:11px 10px;min-height:68px}.ah-feature-icon{width:35px;height:35px;border-radius:11px}.ah-feature-icon svg{width:17px;height:17px}.ah-feature-card strong{font-size:10px}.ah-feature-card small{font-size:8px}.ah-section-heading h2{font-size:18px}.ah-section-heading>span{font-size:8px}.ah-lower-grid{grid-template-columns:1fr;gap:11px}.ah-mobile-dock{position:fixed;z-index:22;left:12px;right:12px;bottom:max(10px,env(safe-area-inset-bottom));height:64px;border:1px solid #e4e9df;border-radius:19px;background:rgba(255,255,251,.94);box-shadow:0 10px 35px rgba(24,57,39,.15);backdrop-filter:blur(18px);display:grid;grid-template-columns:repeat(5,1fr);padding:5px}
+.ah-mobile-dock button{border:0;background:transparent;color:#819086;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:13px}
+.ah-mobile-dock button.active{background:#edf4e9;color:#276d49}.ah-mobile-dock small{font-size:8px;font-weight:700}
+.topbar{height:58px!important;padding:0 13px!important}.demo-pill{font-size:6px!important}.breadcrumbs{font-size:9px!important}
+}
+@media(min-width:761px) and (max-width:1150px){.ah-mobile-dock{display:none}}
