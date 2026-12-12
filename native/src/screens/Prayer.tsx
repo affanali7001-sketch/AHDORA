@@ -42,6 +42,7 @@ import { C, F, L, T, makeT, makeL, type Palette} from '../lib/theme';
 import { usePalette } from '../lib/appTheme';
 import { Card, EmptyState, PillButton, StatusPill, Switch, type PrayerStatus } from '../components/ui';
 import { HeroImageCard } from '../components/premium';
+import PRAYER_HERO_URI from '../assets-embedded/prayer-hero';
 import {
   fetchPrayerTimes,
   fetchSalahDay,
@@ -373,7 +374,7 @@ export default function PrayerScreen({ lang, user, goTo }: ScreenProps) {
       {/* Prayer overview hero — next prayer when times are loaded,
           otherwise the plain title (never an invented time). */}
       <HeroImageCard
-        image={require('../../assets/images/prayer-hero.png')}
+        image={{ uri: PRAYER_HERO_URI }}
         eyebrow={s.namazTitle}
         title={
           times && next

@@ -14,6 +14,7 @@ import { C, L, T, makeT, makeL, type Palette} from '../lib/theme';
 import { usePalette } from '../lib/appTheme';
 import { Card, Chip, Input, PillButton } from '../components/ui';
 import { HeroImageCard } from '../components/premium';
+import STUDY_HERO_URI from '../assets-embedded/study-hero';
 import {
   createSubject,
   deleteSubject,
@@ -201,7 +202,7 @@ export default function StudyScreen({ lang, goTo }: ScreenProps) {
       <Text style={[t.sub, { marginBottom: 14 }]}>{s.studySub}</Text>
 
       <HeroImageCard
-        image={require('../../assets/images/study-hero.png')}
+        image={{ uri: STUDY_HERO_URI }}
         title={s.studyTitle}
         subtitle={s.studySub}
         height={180}

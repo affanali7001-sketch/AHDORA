@@ -15,8 +15,9 @@ import { C, F, L } from '../lib/theme';
 import { PrimaryButton, SecondaryButton } from '../components/premium';
 import TutorialVideo from '../components/TutorialVideo';
 import { SIGNUP_VIDEO_URL } from '../lib/videos';
+import WELCOME_MOSQUE_URI from '../assets-embedded/welcome-mosque';
 
-const WELCOME_HERO = require('../../assets/images/welcome-mosque.png');
+const WELCOME_HERO = { uri: WELCOME_MOSQUE_URI };
 
 export default function WelcomeScreen({ lang, goTo }: ScreenProps) {
   const s = stringsFor(lang);

@@ -47,6 +47,7 @@ import { DARK, useAppTheme } from '../lib/appTheme';
 import { Chip, Field, Input, PillButton, Switch, TealHead } from '../components/ui';
 import TilawahPlayer from '../components/TilawahPlayer';
 import { HeroImageCard } from '../components/premium';
+import QURAN_HERO_URI from '../assets-embedded/quran-hero';
 import {
   fetchTajweedSurah,
   TAJWEED_FAMILIES,
@@ -1026,7 +1027,7 @@ export default function QuranBookScreen({
         {/* Quran entry hero — Continue opens the real mushaf at the
             saved position, same as the button in the card below. */}
         <HeroImageCard
-          image={require('../../assets/images/quran-hero.png')}
+          image={{ uri: QURAN_HERO_URI }}
           eyebrow={shared.quranTitle}
           title={
             lastEntry && lastSurahName

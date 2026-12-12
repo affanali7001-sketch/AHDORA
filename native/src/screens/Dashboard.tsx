@@ -16,6 +16,7 @@ import { C, F, L, T, makeT, makeL, type Palette} from '../lib/theme';
 import { usePalette } from '../lib/appTheme';
 import { Card, Chip, EmptyState, PillButton, ProgressBar } from '../components/ui';
 import { HeroImageCard } from '../components/premium';
+import REFLECTION_HERO_URI from '../assets-embedded/reflection-hero';
 import { CURATED_AYAHS } from './LifeAyahs';
 import {
   fetchPrayerTimes,
@@ -145,7 +146,7 @@ export default function DashboardScreen({ lang, user, goTo }: ScreenProps) {
         const verse = CURATED_AYAHS[new Date().getDate() % CURATED_AYAHS.length];
         return (
           <HeroImageCard
-            image={require('../../assets/images/reflection-hero.png')}
+            image={{ uri: REFLECTION_HERO_URI }}
             eyebrow={lang === 'hi' ? 'Aaj ki Aayat' : 'Verse of the Day'}
             title={`${verse.surah} ${verse.reference}`}
             subtitle={lang === 'hi' ? verse.meaning : verse.english}

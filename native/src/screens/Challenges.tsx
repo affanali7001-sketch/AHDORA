@@ -20,6 +20,7 @@ import { C, L, T, makeT, makeL, type Palette} from '../lib/theme';
 import { usePalette } from '../lib/appTheme';
 import { Card, Chip, EmptyState, Input, PillButton, TealHead } from '../components/ui';
 import { HeroImageCard } from '../components/premium';
+import CHALLENGE_HERO_URI from '../assets-embedded/challenge-hero';
 import {
   acceptChallengeInvite,
   acceptFriendRequest,
@@ -354,7 +355,7 @@ export default function ChallengesScreen({ lang }: ScreenProps) {
       {/* Featured challenge hero (image only — real challenge data
           stays in the cards below). */}
       <HeroImageCard
-        image={require('../../assets/images/challenge-hero.png')}
+        image={{ uri: CHALLENGE_HERO_URI }}
         title={s.chTitle}
         subtitle={s.chSub}
         height={190}

@@ -25,6 +25,10 @@ import { Ionicons } from '@expo/vector-icons';
 import Svg, { Circle } from 'react-native-svg';
 import { F, type Palette } from '../lib/theme';
 import { useAppTheme, usePalette } from '../lib/appTheme';
+import AVATAR_1_URI from '../assets-embedded/avatar-1';
+import AVATAR_2_URI from '../assets-embedded/avatar-2';
+import AVATAR_3_URI from '../assets-embedded/avatar-3';
+import AVATAR_4_URI from '../assets-embedded/avatar-4';
 
 /* ------------------------------------------------------------------ */
 /* PremiumCard — radius 22, padding 20, border, soft shadow            */
@@ -358,10 +362,10 @@ export function EmptyState({
 /* ------------------------------------------------------------------ */
 
 const AVATARS: ImageSourcePropType[] = [
-  require('../../assets/images/avatars/avatar-1.png'),
-  require('../../assets/images/avatars/avatar-2.png'),
-  require('../../assets/images/avatars/avatar-3.png'),
-  require('../../assets/images/avatars/avatar-4.png'),
+  { uri: AVATAR_1_URI },
+  { uri: AVATAR_2_URI },
+  { uri: AVATAR_3_URI },
+  { uri: AVATAR_4_URI },
 ];
 
 /** Stable hash so the same person always gets the same avatar. */

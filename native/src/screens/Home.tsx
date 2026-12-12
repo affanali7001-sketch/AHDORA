@@ -16,6 +16,7 @@ import { DARK, useAppTheme } from '../lib/appTheme';
 import { C, F, L, T } from '../lib/theme';
 import { Card, Chip, EmptyState, PillButton, TealHead, Tile, TileGrid } from '../components/ui';
 import { HeroImageCard } from '../components/premium';
+import REFLECTION_HERO_URI from '../assets-embedded/reflection-hero';
 import {
   fetchPrayerTimes,
   fetchSalahDay,
@@ -381,7 +382,7 @@ export default function HomeScreen({ lang, user, goTo }: ScreenProps) {
       {/* Daily reflection — same verified Verse of the Day, on the
           reflection hero image. */}
       <HeroImageCard
-        image={require('../../assets/images/reflection-hero.png')}
+        image={{ uri: REFLECTION_HERO_URI }}
         eyebrow={lang === 'hi' ? 'Aaj ki Aayat' : 'Verse of the Day'}
         title={`${verse.surah} ${verse.reference}`}
         subtitle={lang === 'hi' ? verse.meaning : verse.english}

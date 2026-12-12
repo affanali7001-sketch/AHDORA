@@ -21,6 +21,7 @@ import { C, L, T, makeT, makeL, type Palette} from '../lib/theme';
 import { usePalette } from '../lib/appTheme';
 import { Card, Chip, PillButton } from '../components/ui';
 import { HeroImageCard } from '../components/premium';
+import STUDY_HERO_URI from '../assets-embedded/study-hero';
 import {
   listSubjects,
   pomodoroAbandon,
@@ -251,7 +252,7 @@ export default function FocusScreen({ lang }: ScreenProps) {
       <Text style={[t.sub, { marginBottom: 14 }]}>{s.focusSub}</Text>
 
       <HeroImageCard
-        image={require('../../assets/images/study-hero.png')}
+        image={{ uri: STUDY_HERO_URI }}
         title={s.focusTitle}
         subtitle={s.focusSub}
         height={180}
