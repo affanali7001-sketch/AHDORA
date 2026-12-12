@@ -330,7 +330,7 @@ export default function App() {
           <View style={styles.screenWrap}>{renderScreen(screen, props)}</View>
           {user !== null ? <MiniPlayer onOpenReader={() => goTo('now-playing')} /> : null}
           {showPillNav ? (
-            <View style={styles.pillNav}>
+            <View style={[styles.pillNav, th.dark && { backgroundColor: DARK.card, borderColor: DARK.border, borderWidth: 1 }]}>
               {PILL_NAV.map((id) => {
                 const active = screen === id;
                 const icon = PILL_ICONS[id];
@@ -349,9 +349,9 @@ export default function App() {
                     <Ionicons
                       name={active ? icon.on : icon.off}
                       size={20}
-                      color={active ? C.teal900 : C.navInactive}
+                      color={active ? (th.dark ? DARK.accent : C.teal900) : (th.dark ? DARK.muted : C.navInactive)}
                     />
-                    <Text style={[styles.pillText, active && styles.pillTextActive]} numberOfLines={1}>
+                    <Text style={[styles.pillText, th.dark && { color: DARK.muted }, active && styles.pillTextActive, active && th.dark && { color: DARK.accent }]} numberOfLines={1}>
                       {s[PILL_LABELS[id]]}
                     </Text>
                   </Pressable>
