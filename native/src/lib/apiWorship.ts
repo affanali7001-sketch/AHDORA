@@ -35,6 +35,7 @@
  * Nothing here invents Quranic text, translation or audio.
  */
 
+import { stripLeadingBasmala } from './basmala';
 import { apiFetch } from './api';
 
 const ALQURAN_BASE = 'https://api.alquran.cloud/v1';
@@ -141,7 +142,15 @@ export async function fetchMushafPage(page: number): Promise<MushafPage> {
   const data = await fetchAlQuran<{ number: number; ayahs: MushafAyah[] }>(
     `/page/${page}`,
   );
-  return { number: data.number, ayahs: data.ayahs };
+  return {
+    number: data.number,
+    // Ayah 1 arrives with the Bismillah prefixed; the readers draw it
+    // as a separate line (see basmala.ts).
+    ayahs: data.ayahs.map((a) => ({
+      ...a,
+      text: stripLeadingBasmala(a.text, a.surah.number, a.numberInSurah),
+    })),
+  };
 }
 
 /** Same mushaf page in Urdu translation text (Junagarhi). */
