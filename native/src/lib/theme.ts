@@ -1,28 +1,38 @@
 /**
- * Design system for the AHDORA native app.
- * Premium redesign palette (latest order 2026-12-12, supersedes the
- * PDF/Mihrab tokens): dark bg #071321, secondary #101C2A, card
- * #162536, emerald #0F766E / #16877D, gold #E8C98E, text #F5EBDD,
- * secondary text #AAB6C2, muted #718096, border #293849. Light:
- * warm ivory bg, white/ivory cards, emerald actions, gold accent.
- * Quran page #FBF7EC in BOTH modes. Token names are unchanged so
- * every screen inherits the new palette; dark values live in
- * appTheme.ts DARK / DARK_PALETTE.
+ * Design system for the AHDORA native app (batch 1 foundation,
+ * 2026-12-16 — master-prompt reference images 01–09).
+ *
+ * - Dark: deep navy background, dark green-emerald surfaces,
+ *   restrained gold accents, warm ivory text.
+ * - Light: warm ivory background, ivory-white cards, emerald
+ *   actions, readable bronze-gold accents.
+ * - Quran page is #FBF7EC in BOTH modes (mushafBg / quranPage).
+ * - Type: Plus Jakarta Sans (UI) + Amiri (Arabic), loaded in App.tsx.
+ * - Cards radius 20 / 1px border, inputs radius 14 / min-height 52,
+ *   touch targets 44–52 (S.touch / S.touchSm).
+ *
+ * Token names are unchanged from the previous palette so every screen
+ * inherits the new values with no edits; dark values live in
+ * appTheme.ts DARK / DARK_PALETTE. `green` is the accent-text colour
+ * (bright enough on dark surfaces); `greenDeep` is the filled-primary
+ * background (cream text on it stays readable in both modes).
  */
 import { StyleSheet } from 'react-native';
 
 export const C = {
-  // Premium light palette — warm ivory + emerald + gold accent.
-  green: '#0F766E', // emerald — primary actions
-  greenDeep: '#0B5F58', // deep emerald — headers, pill nav
+  // Light palette — warm ivory + emerald + gold accent.
+  green: '#0F766E', // emerald — accent text / icons
+  greenDeep: '#0B5F58', // deep emerald — filled primary buttons, headers
   cream: '#FAF6EE', // warm ivory app background
-  tint: '#E6F0EC', // pale emerald tint — selected tabs, soft cards
-  bronze: '#B98A3E', // readable gold accent on ivory (decorative gold: TOKENS)
-  navy: '#101C2A', // dark secondary — player card / dark surfaces
+  tint: '#E4EFE8', // pale emerald tint — selected tabs, soft cards
+  bronze: '#9A742F', // readable gold accent on ivory
+  navy: '#0A1F2B', // dark navy — player card / dark surfaces in light mode
   skyBlue: '#16877D', // bright emerald accent
   mushafBg: '#FBF7EC', // Quran page — same in both modes
   mushafInk: '#20313A',
-  gold: '#E8C98E', // gold accent (decorative / on dark)
+  gold: '#E8C98E', // gold accent (decorative / on dark / CTA fill)
+  goldDeep: '#9A742F', // gold for text/borders on light surfaces
+  onGold: '#2A2110', // text on the gold CTA
   onPrimary: '#F5EBDD', // text on emerald surfaces
   surfaceAlt: '#F3ECDD', // secondary ivory surface
   // Legacy token names — same values as above, so every screen that
@@ -30,43 +40,57 @@ export const C = {
   ice: '#FAF6EE', // = cream
   white: '#FFFDF7', // ivory-white card surface
   ink: '#1C2B33',
-  muted: '#5F7183',
-  teal950: '#0A4F4A',
+  muted: '#5C6E66',
+  teal950: '#08423C',
   teal900: '#0B5F58', // = greenDeep
   teal700: '#0F766E', // = green
   teal500: '#16877D', // bright emerald
-  teal100: '#E6F0EC', // = tint
-  peach: '#E6F0EC', // retired name: soft surface tint
+  teal100: '#E4EFE8', // = tint
+  peach: '#E4EFE8', // retired name: soft surface tint
   peachMid: '#16877D', // retired name: bright emerald accent
   peachInk: '#0B5F58', // retired name: dark text on tint
-  red: '#C2402E',
-  amber: '#B97A12',
-  line: '#E7DFCF', // warm ivory border
-  switchOff: '#9CA2AE',
-  navInactive: '#AAB6C2', // secondary text on dark nav/header
+  red: '#B93A28',
+  amber: '#9A6206',
+  line: '#E3D9C6', // warm ivory border
+  switchOff: '#9AA79F',
+  navInactive: '#B7C2B8', // secondary text on dark nav/header
   peachText: '#0B5F58', // dark text on tint surfaces
-  missedBg: '#FADFD9',
-  missedBorder: '#F0B7AA',
+  missedBg: '#F9E3DC',
+  missedBorder: '#EFB4A4',
   qazaBg: '#FCE9C8',
   qazaBorder: '#EBCB8B',
   // Aliases kept for screens written before the redesign — same values.
   teal: '#0F766E', // = teal700
   teal2: '#16877D', // = teal500
-  peach2: '#E6F0EC', // = tint
+  peach2: '#E4EFE8', // = tint
   peachDeep: '#0B5F58', // = peachInk
 } as const;
 
 export const TOKENS = {
-  light: { background: '#FAF6EE', surface: '#FFFDF7', surfaceAlt: '#F3ECDD', text: '#1C2B33', secondary: '#5F7183', muted: '#718096', primary: '#0F766E', primaryBright: '#16877D', gold: '#E8C98E', divider: '#E7DFCF', quranPage: '#FBF7EC' },
-  dark: { background: '#071321', surface: '#162536', surfaceAlt: '#101C2A', text: '#F5EBDD', secondary: '#AAB6C2', muted: '#718096', primary: '#0F766E', primaryBright: '#16877D', gold: '#E8C98E', divider: '#293849', quranPage: '#FBF7EC' },
+  light: {
+    background: '#FAF6EE', surface: '#FFFDF7', surfaceAlt: '#F3ECDD',
+    text: '#1C2B33', secondary: '#5C6E66', muted: '#7C8B83',
+    primary: '#0B5F58', primaryBright: '#16877D', accent: '#0F766E',
+    gold: '#E8C98E', goldDeep: '#9A742F', onGold: '#2A2110',
+    divider: '#E3D9C6', quranPage: '#FBF7EC',
+  },
+  dark: {
+    background: '#071321', surface: '#0D2B29', surfaceAlt: '#0A1F2B',
+    text: '#F5EBDD', secondary: '#B7C2B8', muted: '#8FA39B',
+    primary: '#0F766E', primaryBright: '#1FA08F', accent: '#2FB3A3',
+    gold: '#E8C98E', goldDeep: '#E8C98E', onGold: '#2A2110',
+    divider: '#1F4741', quranPage: '#FBF7EC',
+  },
 } as const;
 
 export const S = {
   pad: 18,
-  radius: 20, // card radius (premium cards use 22 — see premium.tsx)
-  radiusSm: 12, // input radius (preview .field input)
+  radius: 20, // card radius (premium + ui cards both use this)
+  radiusSm: 14, // input radius
   radiusLg: 28, // hero / teal-head radius
   gap: 12,
+  touch: 48, // standard touch target
+  touchSm: 44, // minimum touch target (small buttons, icon buttons)
   // Top clearance INSIDE the root SafeAreaView (which now supplies
   // the real status-bar inset on Android — see App.tsx). 20 + the
   // real inset ≈ the old 52 on a normal phone, without pushing
@@ -87,7 +111,7 @@ export const F = {
   arabic: 'Amiri',
 } as const;
 
-/** Shared text styles (preview typography: H1 26/800, H2 19/800, sub 14/1.55). */
+/** Shared text styles (H1 26/800, H2 19/800, sub 14/1.55). */
 export type Palette = { [K in keyof typeof C]: string };
 
 export const makeT = (c: Palette) => StyleSheet.create({
@@ -96,7 +120,7 @@ export const makeT = (c: Palette) => StyleSheet.create({
     fontSize: 11,
     fontWeight: '800',
     letterSpacing: 2,
-    color: c.muted,
+    color: c.goldDeep,
     textTransform: 'uppercase',
   },
   title: {
@@ -137,7 +161,7 @@ export const makeT = (c: Palette) => StyleSheet.create({
     fontFamily: F.sans,
     fontSize: 12.5,
     fontWeight: '700',
-    color: c.teal700,
+    color: c.green,
     marginBottom: 6,
   },
   arabic: { fontFamily: F.arabic },
@@ -158,7 +182,7 @@ export const makeT = (c: Palette) => StyleSheet.create({
   },
 });
 
-/** Shared container / surface styles (preview .screen / .card / .field input). */
+/** Shared container / surface styles. */
 export const makeL = (c: Palette) => StyleSheet.create({
   safe: { flex: 1, backgroundColor: c.ice },
   scroll: {
@@ -181,7 +205,7 @@ export const makeL = (c: Palette) => StyleSheet.create({
   input: {
     fontFamily: F.sans,
     backgroundColor: c.white,
-    borderWidth: 1.5,
+    borderWidth: 1,
     borderColor: c.line,
     borderRadius: S.radiusSm,
     paddingHorizontal: 16,
@@ -189,6 +213,7 @@ export const makeL = (c: Palette) => StyleSheet.create({
     fontSize: 15,
     color: c.ink,
     marginBottom: 4,
+    minHeight: 52,
   },
   row: { flexDirection: 'row', alignItems: 'center' },
 });

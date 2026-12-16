@@ -26,7 +26,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { ActivityIndicator, AppState, ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { ScreenProps } from '../lib/nav';
 import { stringsFor } from '../lib/strings';
-import { C, L, T, makeT, makeL, type Palette} from '../lib/theme';
+import { Ionicons } from '@expo/vector-icons';
+import { makeT, makeL, type Palette } from '../lib/theme';
 import { usePalette } from '../lib/appTheme';
 import { Card, PillButton, Switch, TealHead } from '../components/ui';
 import { getProfile, loadCachedProfile } from '../lib/apiSocial';
@@ -320,9 +321,16 @@ export default function SleepScreen({ lang, goTo }: ScreenProps) {
 
           {/* Dark-teal header card: real schedule */}
           <TealHead style={{ marginTop: 14 }}>
-            <Text style={styles.headLabel}>{s.sleepSched}</Text>
-            <Text style={styles.headTime}>{scheduleLine}</Text>
-            {dur ? <Text style={styles.headSub}>{dur}</Text> : null}
+            <View style={styles.headRow}>
+              <View style={styles.headIcon}>
+                <Ionicons name="moon-outline" size={23} color={c.gold} />
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.headLabel}>{s.sleepSched}</Text>
+                <Text style={styles.headTime}>{scheduleLine}</Text>
+                {dur ? <Text style={styles.headSub}>{dur}</Text> : null}
+              </View>
+            </View>
           </TealHead>
           {!hasSchedule ? (
             <View style={{ marginTop: 12 }}>
@@ -333,13 +341,21 @@ export default function SleepScreen({ lang, goTo }: ScreenProps) {
 
           {/* Last night — real sleep only, never the schedule */}
           <Card>
-            <Text style={t.cardTitle}>{s.sleepLast}</Text>
-            <Text style={[t.cardBody, { marginTop: 6 }]}>{s.sleepNoActual}</Text>
+            <View style={styles.cardHeadRow}>
+              <View style={styles.cardIcon}>
+                <Ionicons name="bed-outline" size={19} color={c.teal700} />
+              </View>
+              <Text style={t.cardTitle}>{s.sleepLast}</Text>
+            </View>
+            <Text style={[t.cardBody, { marginTop: 8 }]}>{s.sleepNoActual}</Text>
           </Card>
 
           {/* Blocking settings */}
           <Card>
             <View style={styles.switchRow}>
+              <View style={styles.cardIcon}>
+                <Ionicons name="shield-outline" size={19} color={c.teal700} />
+              </View>
               <View style={styles.switchText}>
                 <Text style={styles.switchLabel}>{s.sleepBlockT}</Text>
                 <Text style={styles.switchSub}>{s.sleepBlockS}</Text>
@@ -347,6 +363,9 @@ export default function SleepScreen({ lang, goTo }: ScreenProps) {
               <Switch value={blockApps} onValueChange={(v) => void setBlock(v)} />
             </View>
             <View style={[styles.switchRow, { borderBottomWidth: 0 }]}>
+              <View style={styles.cardIcon}>
+                <Ionicons name="notifications-outline" size={19} color={c.teal700} />
+              </View>
               <View style={styles.switchText}>
                 <Text style={styles.switchLabel}>{s.sleepWarnT}</Text>
                 <Text style={styles.switchSub}>{s.sleepWarnS}</Text>
@@ -412,15 +431,35 @@ export default function SleepScreen({ lang, goTo }: ScreenProps) {
 }
 
 const makeStyles = (c: Palette) => StyleSheet.create({
-  headLabel: { fontFamily: 'PlusJakartaSans', fontSize: 12.5, fontWeight: '700', color: c.navInactive },
-  headTime: { fontFamily: 'PlusJakartaSans', fontSize: 26, fontWeight: '800', color: c.white, marginTop: 4 },
+  headRow: { flexDirection: 'row', alignItems: 'center', gap: 14 },
+  headIcon: {
+    width: 48,
+    height: 48,
+    borderRadius: 16,
+    backgroundColor: 'rgba(232,201,142,0.18)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  cardHeadRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  cardIcon: {
+    width: 38,
+    height: 38,
+    borderRadius: 13,
+    backgroundColor: c.teal100,
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexShrink: 0,
+  },
+  headLabel: { fontFamily: 'PlusJakartaSans', fontSize: 12, fontWeight: '800', letterSpacing: 1.4, textTransform: 'uppercase', color: c.gold },
+  headTime: { fontFamily: 'PlusJakartaSans', fontSize: 26, fontWeight: '800', color: c.onPrimary, marginTop: 4 },
   headSub: { fontFamily: 'PlusJakartaSans', fontSize: 13, color: c.navInactive, marginTop: 4, lineHeight: 19 },
   note: { fontFamily: 'PlusJakartaSans', fontSize: 13, color: c.muted, lineHeight: 19, marginBottom: 12 },
   switchRow: {
     flexDirection: 'row',
-    alignItems: 'flex-start',
+    alignItems: 'center',
     gap: 12,
     paddingVertical: 13,
+    minHeight: 56,
     borderBottomWidth: 1,
     borderBottomColor: c.line,
   },

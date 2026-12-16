@@ -23,16 +23,17 @@ import { isDeviceAdminAvailable, checkAdminSetup, openAppInfoSettings, openDevic
 import type { ScreenProps } from '../lib/nav';
 import { stringsFor, type AppLanguage } from '../lib/strings';
 import { loadMinimal, saveMinimal } from '../lib/minimal';
+import { Ionicons } from '@expo/vector-icons';
 import {
-  DARK,
   setAnimationsPref,
   setHomeGreetingPref,
   setSplashGreetingPref,
   setThemePref,
   useAppTheme,
+  usePalette,
   type ThemePref,
 } from '../lib/appTheme';
-import { C, L, T } from '../lib/theme';
+import { makeL, makeT, type Palette } from '../lib/theme';
 import { Card, Input, PillButton, SegmentedControl, Switch } from '../components/ui';
 import { Avatar } from '../components/premium';
 import TutorialVideo from '../components/TutorialVideo';
@@ -90,6 +91,10 @@ export default function ProfileScreen({ lang, goTo, user, onLogout }: ScreenProp
   const s = stringsFor(lang);
   const ms = STRINGS[lang];
   const th = useAppTheme();
+  const c = usePalette();
+  const t = makeT(c);
+  const l = makeL(c);
+  const styles = makeStyles(c);
   const uid = user?.id ?? 'anon';
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -400,25 +405,26 @@ export default function ProfileScreen({ lang, goTo, user, onLogout }: ScreenProp
   ].filter((v) => v.length > 0);
 
   return (
-    <ScrollView contentContainerStyle={L.scroll} showsVerticalScrollIndicator={false}>
-      {/* Identity row — no email, no verified line, no dark card */}
-      <View style={styles.identity}>
-        <Avatar name={user?.name ?? '?'} size={58} />
+    <ScrollView contentContainerStyle={l.scroll} showsVerticalScrollIndicator={false}>
+      {/* Identity card — real name + profile parts only, nothing invented */}
+      <View style={styles.identityCard}>
+        <Avatar name={user?.name ?? '?'} size={62} />
         <View style={{ flex: 1 }}>
-          <Text style={[T.h2, th.dark && styles.textDark]}>{user?.name ?? ''}</Text>
+          <Text style={t.h2}>{user?.name ?? ''}</Text>
           {subParts.length > 0 ? (
-            <Text style={[T.sub, th.dark && styles.mutedDark]}>{subParts.join(' · ')}</Text>
+            <Text style={[t.sub, { marginTop: 3 }]}>{subParts.join(' · ')}</Text>
           ) : null}
         </View>
+        <Ionicons name="shield-checkmark-outline" size={22} color={c.bronze} />
       </View>
 
       {loading ? (
-        <ActivityIndicator color={C.teal700} style={{ marginVertical: 24 }} />
+        <ActivityIndicator color={c.teal700} style={{ marginVertical: 24 }} />
       ) : (
         <View>
-          {error ? <Text style={T.error}>{error}</Text> : null}
+          {error ? <Text style={t.error}>{error}</Text> : null}
           {profileCached ? (
-            <Text style={[styles.honestNote, th.dark && styles.mutedDark]}>
+            <Text style={styles.honestNote}>
               {s.pfCachedNote}
             </Text>
           ) : null}
@@ -427,12 +433,15 @@ export default function ProfileScreen({ lang, goTo, user, onLogout }: ScreenProp
           <PillButton label={s.pfNamazEdit} variant="ghost" block onPress={() => goTo('prayer')} />
 
           {/* Settings */}
-          <Card style={th.dark ? styles.cardDark : undefined}>
-            <Text style={[T.cardTitle, th.dark && styles.textDark]}>{s.pfSettings}</Text>
-            <View style={[styles.row, th.dark && styles.rowDark]}>
+          <Card>
+            <Text style={t.cardTitle}>{s.pfSettings}</Text>
+            <View style={styles.row}>
+              <View style={styles.rowIcon}>
+                <Ionicons name="shield-outline" size={19} color={c.teal700} />
+              </View>
               <View style={styles.rowText}>
-                <Text style={[styles.rowLabel, th.dark && styles.textDark]}>{s.pfUninstallT}</Text>
-                <Text style={[styles.rowSub, th.dark && styles.mutedDark]}>{s.pfUninstallS}</Text>
+                <Text style={styles.rowLabel}>{s.pfUninstallT}</Text>
+                <Text style={styles.rowSub}>{s.pfUninstallS}</Text>
               </View>
               <Switch
                 value={uninstall}
@@ -441,10 +450,7 @@ export default function ProfileScreen({ lang, goTo, user, onLogout }: ScreenProp
               />
             </View>
             <Text
-              style={[
-                uninstall && adminAvailable ? styles.okNote : styles.honestNote,
-                th.dark && styles.mutedDark,
-              ]}
+              style={uninstall && adminAvailable ? styles.okNote : styles.honestNote}
             >
               {adminAvailable
                 ? uninstall
@@ -454,7 +460,7 @@ export default function ProfileScreen({ lang, goTo, user, onLogout }: ScreenProp
             </Text>
             {adminError ? (
               <View>
-                <Text style={[T.error, { marginTop: 8 }]}>{adminError}</Text>
+                <Text style={[t.error, { marginTop: 8 }]}>{adminError}</Text>
                 <View style={{ flexDirection: 'row', gap: 8, marginTop: 10 }}>
                   <PillButton
                     label={s.pfUninstallRetry}
@@ -472,10 +478,10 @@ export default function ProfileScreen({ lang, goTo, user, onLogout }: ScreenProp
               </View>
             ) : null}
             {adminReceiverMissing ? (
-              <Text style={[T.error, { marginTop: 8 }]}>{s.pfUninstallNoReceiver}</Text>
+              <Text style={[t.error, { marginTop: 8 }]}>{s.pfUninstallNoReceiver}</Text>
             ) : null}
             {adminReturnHint && !uninstall ? (
-              <Text style={[T.error, { marginTop: 8 }]}>{s.pfUninstallStillOff}</Text>
+              <Text style={[t.error, { marginTop: 8 }]}>{s.pfUninstallStillOff}</Text>
             ) : null}
             {/* The switch alone cannot turn protection on for an
                 app installed outside the Play Store: Android 13+
@@ -487,7 +493,7 @@ export default function ProfileScreen({ lang, goTo, user, onLogout }: ScreenProp
                 user is never left with a dead toggle. */}
             {adminAvailable && !uninstall && !adminReceiverMissing ? (
               <View>
-                <Text style={[styles.honestNote, th.dark && styles.mutedDark]}>
+                <Text style={styles.honestNote}>
                   {s.pfUninstallRestricted}
                 </Text>
                 <View style={{ flexDirection: 'row', gap: 8, marginTop: 10 }}>
@@ -505,19 +511,27 @@ export default function ProfileScreen({ lang, goTo, user, onLogout }: ScreenProp
                 </View>
               </View>
             ) : null}
-            <Text style={[styles.honestNote, th.dark && styles.mutedDark]}>{s.pfUninstallNote}</Text>
-            <View style={[styles.row, th.dark && styles.rowDark]}>
+            <Text style={styles.honestNote}>{s.pfUninstallNote}</Text>
+            <View style={styles.row}>
+              <View style={styles.rowIcon}>
+                <Ionicons name="layers-outline" size={19} color={c.teal700} />
+              </View>
               <View style={styles.rowText}>
-                <Text style={[styles.rowLabel, th.dark && styles.textDark]}>{ms.minimalT}</Text>
-                <Text style={[styles.rowSub, th.dark && styles.mutedDark]}>{ms.minimalS}</Text>
+                <Text style={styles.rowLabel}>{ms.minimalT}</Text>
+                <Text style={styles.rowSub}>{ms.minimalS}</Text>
               </View>
               <Switch value={minimal} onValueChange={(v) => void toggleMinimal(v)} />
             </View>
             {/* Display — theme, animations, greetings */}
-            <Text style={[styles.sectionLabel, th.dark && styles.textDark]}>{s.setDisplay}</Text>
-            <View style={[styles.row, styles.columnRow, th.dark && styles.rowDark]}>
-              <Text style={[styles.rowLabel, th.dark && styles.textDark]}>{s.setTheme}</Text>
-              <Text style={[styles.rowSub, th.dark && styles.mutedDark]}>{s.setThemeSub}</Text>
+            <Text style={styles.sectionLabel}>{s.setDisplay}</Text>
+            <View style={[styles.row, styles.columnRow]}>
+              <View style={styles.themeHead}>
+                <View style={styles.rowIcon}>
+                  <Ionicons name="color-palette-outline" size={19} color={c.teal700} />
+                </View>
+                <Text style={styles.rowLabel}>{s.setTheme}</Text>
+              </View>
+              <Text style={styles.rowSub}>{s.setThemeSub}</Text>
               <SegmentedControl<ThemePref>
                 options={[
                   { label: s.setThemeLight, value: 'light' },
@@ -528,56 +542,77 @@ export default function ProfileScreen({ lang, goTo, user, onLogout }: ScreenProp
                 onChange={(v) => setThemePref(uid, v)}
               />
             </View>
-            <View style={[styles.row, th.dark && styles.rowDark]}>
+            <View style={styles.row}>
+              <View style={styles.rowIcon}>
+                <Ionicons name="sparkles-outline" size={19} color={c.teal700} />
+              </View>
               <View style={styles.rowText}>
-                <Text style={[styles.rowLabel, th.dark && styles.textDark]}>{s.setAnim}</Text>
-                <Text style={[styles.rowSub, th.dark && styles.mutedDark]}>{s.setAnimSub}</Text>
+                <Text style={styles.rowLabel}>{s.setAnim}</Text>
+                <Text style={styles.rowSub}>{s.setAnimSub}</Text>
               </View>
               <Switch value={th.animations} onValueChange={(v) => setAnimationsPref(uid, v)} />
             </View>
-            <View style={[styles.row, th.dark && styles.rowDark]}>
+            <View style={styles.row}>
+              <View style={styles.rowIcon}>
+                <Ionicons name="sunny-outline" size={19} color={c.teal700} />
+              </View>
               <View style={styles.rowText}>
-                <Text style={[styles.rowLabel, th.dark && styles.textDark]}>{s.setSplash}</Text>
-                <Text style={[styles.rowSub, th.dark && styles.mutedDark]}>{s.setSplashSub}</Text>
+                <Text style={styles.rowLabel}>{s.setSplash}</Text>
+                <Text style={styles.rowSub}>{s.setSplashSub}</Text>
               </View>
               <Switch value={th.splashGreeting} onValueChange={(v) => setSplashGreetingPref(uid, v)} />
             </View>
-            <View style={[styles.row, th.dark && styles.rowDark]}>
+            <View style={styles.row}>
+              <View style={styles.rowIcon}>
+                <Ionicons name="home-outline" size={19} color={c.teal700} />
+              </View>
               <View style={styles.rowText}>
-                <Text style={[styles.rowLabel, th.dark && styles.textDark]}>{s.setHomeGreet}</Text>
-                <Text style={[styles.rowSub, th.dark && styles.mutedDark]}>{s.setHomeGreetSub}</Text>
+                <Text style={styles.rowLabel}>{s.setHomeGreet}</Text>
+                <Text style={styles.rowSub}>{s.setHomeGreetSub}</Text>
               </View>
               <Switch value={th.homeGreeting} onValueChange={(v) => setHomeGreetingPref(uid, v)} />
             </View>
-            <View style={[styles.row, th.dark && styles.rowDark]}>
+            <View style={styles.row}>
+              <View style={styles.rowIcon}>
+                <Ionicons name="globe-outline" size={19} color={c.teal700} />
+              </View>
               <View style={styles.rowText}>
-                <Text style={[styles.rowLabel, th.dark && styles.textDark]}>{s.pfLangT}</Text>
-                <Text style={[styles.rowSub, th.dark && styles.mutedDark]}>
+                <Text style={styles.rowLabel}>{s.pfLangT}</Text>
+                <Text style={styles.rowSub}>
                   {lang === 'hi' ? 'Abhi: Hinglish · Badalne ke liye dabao.' : 'Currently: English · Tap to change.'}
                 </Text>
               </View>
               <PillButton label={s.pfLangBtn} small variant="ghost" onPress={() => goTo('language')} />
             </View>
-            <View style={[styles.row, th.dark && styles.rowDark]}>
+            <View style={styles.row}>
+              <View style={styles.rowIcon}>
+                <Ionicons name="notifications-outline" size={19} color={c.teal700} />
+              </View>
               <View style={styles.rowText}>
-                <Text style={[styles.rowLabel, th.dark && styles.textDark]}>{s.pfNotifT}</Text>
-                <Text style={[styles.rowSub, th.dark && styles.mutedDark]}>
+                <Text style={styles.rowLabel}>{s.pfNotifT}</Text>
+                <Text style={styles.rowSub}>
                   {notifPermOff ? s.ntPermOff : s.pfNotifS}
                 </Text>
               </View>
               <PillButton label={s.pfOpen} small variant="ghost" onPress={() => goTo('notifications')} />
             </View>
-            <View style={[styles.row, th.dark && styles.rowDark]}>
+            <View style={styles.row}>
+              <View style={styles.rowIcon}>
+                <Ionicons name="help-circle-outline" size={19} color={c.teal700} />
+              </View>
               <View style={styles.rowText}>
-                <Text style={[styles.rowLabel, th.dark && styles.textDark]}>{s.pfSupportT}</Text>
-                <Text style={[styles.rowSub, th.dark && styles.mutedDark]}>{s.pfSupportS}</Text>
+                <Text style={styles.rowLabel}>{s.pfSupportT}</Text>
+                <Text style={styles.rowSub}>{s.pfSupportS}</Text>
               </View>
               <PillButton label={s.pfSupportBtn} small variant="ghost" onPress={() => goTo('support')} />
             </View>
             <View style={[styles.row, { borderBottomWidth: 0 }]}>
+              <View style={styles.rowIcon}>
+                <Ionicons name="key-outline" size={19} color={c.teal700} />
+              </View>
               <View style={styles.rowText}>
-                <Text style={[styles.rowLabel, th.dark && styles.textDark]}>{s.pfPassT}</Text>
-                <Text style={[styles.rowSub, th.dark && styles.mutedDark]}>{s.pfPassS}</Text>
+                <Text style={styles.rowLabel}>{s.pfPassT}</Text>
+                <Text style={styles.rowSub}>{s.pfPassS}</Text>
               </View>
               <PillButton
                 label={s.pfPassOpen}
@@ -593,8 +628,8 @@ export default function ProfileScreen({ lang, goTo, user, onLogout }: ScreenProp
               the main flow. The "Forget password" link under the old
               password sends the reset email instead. */}
           {showPass ? (
-            <Card style={th.dark ? styles.cardDark : undefined}>
-              <Text style={[T.cardBody, { marginBottom: 12 }, th.dark && styles.mutedDark]}>
+            <Card>
+              <Text style={[t.cardBody, { marginBottom: 12 }]}>
                 {s.pfPassS}
               </Text>
               <Input
@@ -607,6 +642,7 @@ export default function ProfileScreen({ lang, goTo, user, onLogout }: ScreenProp
                 onPress={() => void sendResetLink()}
                 disabled={resetBusy}
                 accessibilityRole="button"
+                style={({ pressed }) => [styles.forgotBtn, pressed && { opacity: 0.7 }]}
               >
                 <Text style={styles.forgotLink}>{s.pfPassForgot}</Text>
               </Pressable>
@@ -633,16 +669,27 @@ export default function ProfileScreen({ lang, goTo, user, onLogout }: ScreenProp
           ) : null}
 
           {/* Points & badges — real server totals */}
-          <Card style={th.dark ? styles.cardDark : undefined}>
-            <Text style={[T.cardTitle, th.dark && styles.textDark]}>{s.pfPoints}</Text>
-            <Text style={[T.cardBody, { marginTop: 6, lineHeight: 26 }, th.dark && styles.mutedDark]}>
-              ⭐ {rewards ? rewards.total : '—'} points
-              {rewards && rewards.badges.length > 0 ? ` · 🏅 ${rewards.badges[0].title}` : ''}
-            </Text>
-            {rewards && rewards.badges.length === 0 ? (
-              <Text style={[T.cardBody, { marginTop: 2 }, th.dark && styles.mutedDark]}>{s.pfNoBadges}</Text>
+          <Card>
+            <View style={styles.cardHead}>
+              <View style={styles.rowIcon}>
+                <Ionicons name="trophy-outline" size={19} color={c.bronze} />
+              </View>
+              <Text style={[t.cardTitle, { flex: 1 }]}>{s.pfPoints}</Text>
+            </View>
+            <View style={styles.pointsRow}>
+              <Ionicons name="star" size={22} color={c.bronze} />
+              <Text style={styles.pointsValue}>{rewards ? rewards.total : '—'}</Text>
+              <Text style={styles.pointsLabel}>points</Text>
+            </View>
+            {rewards && rewards.badges.length > 0 ? (
+              <View style={styles.badgeRow}>
+                <Ionicons name="ribbon-outline" size={17} color={c.teal700} />
+                <Text style={[t.cardBody, { flex: 1 }]}>{rewards.badges[0].title}</Text>
+              </View>
+            ) : rewards ? (
+              <Text style={[t.cardBody, { marginTop: 8 }]}>{s.pfNoBadges}</Text>
             ) : null}
-            <Text style={[T.cardBody, { marginTop: 6 }, th.dark && styles.mutedDark]}>{s.pfPointsNote}</Text>
+            <Text style={[t.cardBody, { marginTop: 8 }]}>{s.pfPointsNote}</Text>
           </Card>
 
           {/* Log out — soft button, red text */}
@@ -659,15 +706,17 @@ export default function ProfileScreen({ lang, goTo, user, onLogout }: ScreenProp
             disabled={loggingOut}
             style={({ pressed }) => [
               styles.logoutBtn,
-              th.dark && styles.logoutBtnDark,
               (loggingOut || pressed) && styles.logoutBtnDisabled,
             ]}
             accessibilityRole="button"
           >
             {loggingOut ? (
-              <ActivityIndicator color={C.red} />
+              <ActivityIndicator color={c.red} />
             ) : (
-              <Text style={styles.logoutText}>{s.pfLogout}</Text>
+              <View style={styles.btnInner}>
+                <Ionicons name="log-out-outline" size={19} color={c.red} />
+                <Text style={styles.logoutText}>{s.pfLogout}</Text>
+              </View>
             )}
           </Pressable>
 
@@ -681,16 +730,18 @@ export default function ProfileScreen({ lang, goTo, user, onLogout }: ScreenProp
             style={({ pressed }) => [
               styles.logoutBtn,
               styles.deleteBtn,
-              th.dark && styles.deleteBtnDark,
               pressed && styles.logoutBtnDisabled,
             ]}
             accessibilityRole="button"
           >
-            <Text style={styles.deleteBtnText}>{s.pfDeleteOpen}</Text>
+            <View style={styles.btnInner}>
+              <Ionicons name="trash-outline" size={19} color={c.red} />
+              <Text style={styles.deleteBtnText}>{s.pfDeleteOpen}</Text>
+            </View>
           </Pressable>
           {showDelete ? (
-            <Card style={th.dark ? styles.cardDark : undefined}>
-              <Text style={[T.cardBody, { marginBottom: 12 }, th.dark && styles.mutedDark]}>
+            <Card>
+              <Text style={[t.cardBody, { marginBottom: 12 }]}>
                 {s.pfDeleteHint}
               </Text>
               <PillButton
@@ -732,60 +783,86 @@ export default function ProfileScreen({ lang, goTo, user, onLogout }: ScreenProp
   );
 }
 
-const styles = StyleSheet.create({
-  identity: { flexDirection: 'row', alignItems: 'center', gap: 14, marginBottom: 4 },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: 12,
-    paddingVertical: 13,
-    borderBottomWidth: 1,
-    borderBottomColor: C.line,
-  },
-  rowDark: { borderBottomColor: DARK.border },
-  columnRow: { flexDirection: 'column', alignItems: 'stretch' },
-  sectionLabel: {
-    fontFamily: 'PlusJakartaSans',
-    fontSize: 12,
-    fontWeight: '800',
-    letterSpacing: 1.5,
-    textTransform: 'uppercase',
-    color: C.muted,
-    marginTop: 18,
-    marginBottom: 2,
-  },
-  cardDark: { backgroundColor: DARK.card, borderColor: DARK.border },
-  textDark: { color: DARK.text },
-  mutedDark: { color: DARK.muted },
-  logoutBtnDark: { backgroundColor: DARK.card, borderColor: DARK.border },
-  deleteBtnDark: { backgroundColor: DARK.card, borderColor: C.red },
-  rowText: { flex: 1 },
-  rowLabel: { fontFamily: 'PlusJakartaSans', fontSize: 14.5, fontWeight: '700', color: C.ink },
-  rowSub: { fontFamily: 'PlusJakartaSans', fontSize: 12.5, color: C.muted, lineHeight: 18, marginTop: 2 },
-  honestNote: { fontFamily: 'PlusJakartaSans', fontSize: 12.5, color: C.muted, lineHeight: 18, marginTop: 8 },
-  okNote: { fontFamily: 'PlusJakartaSans', fontSize: 13, fontWeight: '700', color: C.teal500, marginTop: 8, lineHeight: 18 },
-  forgotLink: {
-    fontFamily: 'PlusJakartaSans',
-    fontSize: 13,
-    fontWeight: '700',
-    color: C.teal700,
-    marginTop: 8,
-    textAlign: 'left',
-  },
-  logoutBtn: {
-    backgroundColor: C.white,
-    borderWidth: 1,
-    borderColor: C.line,
-    borderRadius: 999,
-    minHeight: 50,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginTop: 16,
-    marginBottom: 12,
-  },
-  logoutBtnDisabled: { opacity: 0.55 },
-  logoutText: { fontFamily: 'PlusJakartaSans', fontSize: 15, fontWeight: '800', color: C.red },
-  deleteNote: { fontFamily: 'PlusJakartaSans', fontSize: 12.5, color: C.muted, textAlign: 'center', marginTop: 12, lineHeight: 18 },
-  deleteBtn: { marginTop: 0, borderColor: C.red, backgroundColor: '#FDF0ED' },
-  deleteBtnText: { fontFamily: 'PlusJakartaSans', fontSize: 15, fontWeight: '800', color: C.red },
-});
+const makeStyles = (c: Palette) =>
+  StyleSheet.create({
+    identityCard: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 14,
+      backgroundColor: c.white,
+      borderWidth: 1,
+      borderColor: c.line,
+      borderRadius: 22,
+      padding: 18,
+      marginBottom: 14,
+      shadowColor: '#071321',
+      shadowOpacity: 0.08,
+      shadowRadius: 14,
+      shadowOffset: { width: 0, height: 6 },
+      elevation: 3,
+    },
+    cardHead: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+    rowIcon: {
+      width: 38,
+      height: 38,
+      borderRadius: 13,
+      backgroundColor: c.teal100,
+      alignItems: 'center',
+      justifyContent: 'center',
+      flexShrink: 0,
+    },
+    themeHead: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+    pointsRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 14 },
+    pointsValue: { fontFamily: 'PlusJakartaSans', fontSize: 30, fontWeight: '800', color: c.ink },
+    pointsLabel: { fontFamily: 'PlusJakartaSans', fontSize: 14, fontWeight: '700', color: c.muted },
+    badgeRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 10 },
+    btnInner: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+    forgotBtn: { minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start', paddingRight: 12 },
+    row: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 12,
+      paddingVertical: 13,
+      minHeight: 60,
+      borderBottomWidth: 1,
+      borderBottomColor: c.line,
+    },
+    columnRow: { flexDirection: 'column', alignItems: 'stretch' },
+    sectionLabel: {
+      fontFamily: 'PlusJakartaSans',
+      fontSize: 12,
+      fontWeight: '800',
+      letterSpacing: 1.5,
+      textTransform: 'uppercase',
+      color: c.muted,
+      marginTop: 18,
+      marginBottom: 2,
+    },
+    rowText: { flex: 1 },
+    rowLabel: { fontFamily: 'PlusJakartaSans', fontSize: 14.5, fontWeight: '700', color: c.ink },
+    rowSub: { fontFamily: 'PlusJakartaSans', fontSize: 12.5, color: c.muted, lineHeight: 18, marginTop: 2 },
+    honestNote: { fontFamily: 'PlusJakartaSans', fontSize: 12.5, color: c.muted, lineHeight: 18, marginTop: 8 },
+    okNote: { fontFamily: 'PlusJakartaSans', fontSize: 13, fontWeight: '700', color: c.teal500, marginTop: 8, lineHeight: 18 },
+    forgotLink: {
+      fontFamily: 'PlusJakartaSans',
+      fontSize: 13,
+      fontWeight: '700',
+      color: c.teal700,
+      textAlign: 'left',
+    },
+    logoutBtn: {
+      backgroundColor: c.white,
+      borderWidth: 1,
+      borderColor: c.line,
+      borderRadius: 999,
+      minHeight: 52,
+      alignItems: 'center',
+      justifyContent: 'center',
+      marginTop: 16,
+      marginBottom: 12,
+    },
+    logoutBtnDisabled: { opacity: 0.55 },
+    logoutText: { fontFamily: 'PlusJakartaSans', fontSize: 15, fontWeight: '800', color: c.red },
+    deleteBtn: { marginTop: 0, borderColor: c.red, backgroundColor: c.missedBg },
+    deleteBtnText: { fontFamily: 'PlusJakartaSans', fontSize: 15, fontWeight: '800', color: c.red },
+  });

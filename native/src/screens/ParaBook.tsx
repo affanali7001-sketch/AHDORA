@@ -38,7 +38,7 @@ import {
 } from 'react-native';
 import type { ScreenProps } from '../lib/nav';
 import { stringsFor, type AppLanguage } from '../lib/strings';
-import { C, F, L, S, T, makeT, makeL, type Palette} from '../lib/theme';
+import { F, S, makeT, makeL, type Palette } from '../lib/theme';
 import { getAppTheme, paletteFor, usePalette } from '../lib/appTheme';
 import { PillButton } from '../components/ui';
 import TilawahPlayer from '../components/TilawahPlayer';
@@ -65,9 +65,14 @@ const BISMILLAH = 'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَ
 const ALQURAN_BASE = 'https://api.alquran.cloud/v1';
 /* Same mushaf colours as QuranBook (Mihrab palette) — the only hex
  * values outside the foundation tokens. */
-const MUSHAF_BG = '#FFFFFF';
-const MUSHAF_INK = '#191814';
-const PLAYING_BG = '#E2EEEA';
+const MUSHAF_BG = '#FBF7EC';
+const MUSHAF_INK = '#20313A';
+const MUSHAF_BAND_BG = '#E6F0EC';
+const MUSHAF_BORDER = '#0B5F58';
+const MUSHAF_INNER_BORDER = '#0F766E';
+const MUSHAF_MUTED = '#5F7183';
+const MUSHAF_LINE = '#E7DFCF';
+const PLAYING_BG = '#E6F0EC';
 
 export type JuzInfo = {
   number: number;
@@ -978,7 +983,7 @@ function renderBookPage(
                   <Text style={styles.bismillah}>
                     {BISMILLAH}
                     {seg.surah.number === 1 ? (
-                      <Text style={styles.marker}> {toArabicIndic(1)} </Text>
+                      <Text style={styles.marker}> ۝ {toArabicIndic(1)} </Text>
                     ) : null}
                   </Text>
                 ) : null}
@@ -994,8 +999,7 @@ function renderBookPage(
                     >
                       {a.text.trim()}{' '}
                       <Text style={styles.marker}>
-                        {' '}
-                        {toArabicIndic(a.numberInSurah)}{' '}
+                        {' '}۝ {toArabicIndic(a.numberInSurah)}{' '}
                       </Text>{' '}
                     </Text>
                   ))}
@@ -1117,11 +1121,11 @@ const makeStyles = (c: Palette) => StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  juzNumText: { fontFamily: F.sans, fontSize: 16, fontWeight: '800', color: c.teal900 },
+  juzNumText: { fontFamily: F.sans, fontSize: 16, fontWeight: '800', color: c.peachInk },
   juzMeta: { flex: 1 },
   juzName: { fontFamily: F.sans, fontSize: 16, fontWeight: '700', color: c.ink },
   juzSub: { fontFamily: F.sans, fontSize: 13, color: c.muted, marginTop: 2 },
-  juzArabic: { fontFamily: F.arabic, fontSize: 24, color: c.teal700 },
+  juzArabic: { fontFamily: F.arabic, fontSize: 24, color: c.bronze, writingDirection: 'rtl', textAlign: 'right' },
   /* ---- Reader (scrolls as one, like the Quran Book) ---- */
   readerTop: {},
   readerHead: {
@@ -1161,7 +1165,7 @@ const makeStyles = (c: Palette) => StyleSheet.create({
   backFace: {
     backgroundColor: MUSHAF_BG,
     borderWidth: 2.5,
-    borderColor: c.teal900,
+    borderColor: MUSHAF_BORDER,
     borderRadius: 8,
     marginHorizontal: S.pad,
     marginTop: 4,
@@ -1193,14 +1197,14 @@ const makeStyles = (c: Palette) => StyleSheet.create({
     padding: 16,
     marginTop: 10,
   },
-  doneTitle: { fontFamily: F.sans, fontSize: 16, fontWeight: '800', color: c.white },
-  doneBody: { fontFamily: F.sans, fontSize: 13.5, color: c.navInactive, marginTop: 6, lineHeight: 20 },
+  doneTitle: { fontFamily: F.sans, fontSize: 16, fontWeight: '800', color: c.onPrimary },
+  doneBody: { fontFamily: F.sans, fontSize: 13.5, color: '#D9E8E2', marginTop: 6, lineHeight: 20 },
   /* ---- Mushaf page (same as QuranBook) ---- */
   mushaf: {
     marginTop: 4,
     backgroundColor: MUSHAF_BG,
     borderWidth: 2.5,
-    borderColor: c.teal900,
+    borderColor: MUSHAF_BORDER,
     borderRadius: 8,
     padding: 8,
     shadowColor: c.teal950,
@@ -1211,7 +1215,7 @@ const makeStyles = (c: Palette) => StyleSheet.create({
   },
   mushafInner: {
     borderWidth: 1.5,
-    borderColor: c.teal700,
+    borderColor: MUSHAF_INNER_BORDER,
     borderRadius: 4,
     paddingHorizontal: 16,
     paddingVertical: 12,
@@ -1223,20 +1227,20 @@ const makeStyles = (c: Palette) => StyleSheet.create({
     fontSize: 12.5,
     fontWeight: '800',
     letterSpacing: 4,
-    color: c.teal700,
+    color: MUSHAF_INNER_BORDER,
     textAlign: 'center',
     marginVertical: 10,
   },
   bandOuter: {
     borderWidth: 1,
-    borderColor: c.teal700,
+    borderColor: MUSHAF_INNER_BORDER,
     padding: 3,
     marginHorizontal: 6,
   },
   surahBand: {
     borderWidth: 2,
-    borderColor: c.teal900,
-    backgroundColor: c.teal100,
+    borderColor: MUSHAF_BORDER,
+    backgroundColor: MUSHAF_BAND_BG,
     paddingVertical: 8,
     paddingHorizontal: 10,
     alignItems: 'center',
@@ -1245,8 +1249,9 @@ const makeStyles = (c: Palette) => StyleSheet.create({
     fontFamily: F.arabic,
     fontSize: 25,
     lineHeight: 38,
-    color: c.teal950,
+    color: MUSHAF_BORDER,
     textAlign: 'center',
+    writingDirection: 'rtl',
   },
   bismillah: {
     fontFamily: F.arabic,
@@ -1254,6 +1259,7 @@ const makeStyles = (c: Palette) => StyleSheet.create({
     lineHeight: 46,
     color: MUSHAF_INK,
     textAlign: 'center',
+    writingDirection: 'rtl',
     marginTop: 14,
     marginBottom: 2,
   },
@@ -1263,21 +1269,22 @@ const makeStyles = (c: Palette) => StyleSheet.create({
     lineHeight: 53, // 23.5 * 2.25
     color: MUSHAF_INK,
     textAlign: 'justify',
+    writingDirection: 'rtl',
     marginVertical: 6,
   },
   marker: {
     fontFamily: F.arabic,
     fontSize: 14.5,
-    color: c.teal700,
-    backgroundColor: c.teal100,
+    color: MUSHAF_INNER_BORDER,
+    backgroundColor: MUSHAF_BAND_BG,
     borderRadius: 13,
   },
-  ayahPlaying: { color: c.teal500 },
+  ayahPlaying: { backgroundColor: PLAYING_BG },
   mushafFoot: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     borderTopWidth: 1,
-    borderTopColor: c.line,
+    borderTopColor: MUSHAF_LINE,
     borderStyle: 'dashed',
     marginTop: 10,
     paddingTop: 8,
@@ -1287,7 +1294,7 @@ const makeStyles = (c: Palette) => StyleSheet.create({
     fontSize: 11.5,
     fontWeight: '800',
     letterSpacing: 1,
-    color: c.muted,
+    color: MUSHAF_MUTED,
   },
   /* ---- Players ---- */
   player: { borderRadius: 20, paddingHorizontal: 16, paddingVertical: 14, marginTop: 16 },
@@ -1316,11 +1323,11 @@ const makeStyles = (c: Palette) => StyleSheet.create({
   playBtnPeach: { backgroundColor: c.peachMid },
   playBtnTeal: { backgroundColor: c.teal700 },
   playIcon: { fontSize: 20, textAlign: 'center' },
-  playIconPeach: { color: c.white },
-  playIconTeal: { color: c.white },
+  playIconPeach: { color: c.onPrimary },
+  playIconTeal: { color: c.onPrimary },
   playerBody: { flex: 1 },
   playerTitle: { fontFamily: F.sans, fontSize: 14.5, fontWeight: '800', color: c.ink },
-  playerTitleDark: { color: c.white },
+  playerTitleDark: { color: c.onPrimary },
   playerTrack: { height: 6, borderRadius: 999, overflow: 'hidden', marginTop: 10, marginBottom: 6 },
   playerTrackDark: { backgroundColor: 'rgba(255,255,255,0.22)' },
   playerTrackLight: { backgroundColor: c.teal100 },
@@ -1340,18 +1347,20 @@ const makeStyles = (c: Palette) => StyleSheet.create({
     borderStyle: 'dashed',
     borderRadius: 12,
   },
-  ayahRowPlaying: { backgroundColor: PLAYING_BG },
+  ayahRowPlaying: { backgroundColor: c.tint },
   ayahArabic: {
     fontFamily: F.arabic,
     fontSize: 25,
     lineHeight: 52,
     color: c.ink,
     textAlign: 'right',
+    writingDirection: 'rtl',
   },
   translit: {
     fontFamily: F.sans,
     fontSize: 13.5,
-    color: c.teal700,
+    color: c.muted,
+    fontStyle: 'italic',
     lineHeight: 21,
     marginTop: 6,
   },
@@ -1360,6 +1369,7 @@ const makeStyles = (c: Palette) => StyleSheet.create({
     lineHeight: 26,
     color: c.ink,
     textAlign: 'right',
+    writingDirection: 'rtl',
     marginTop: 6,
   },
   english: {

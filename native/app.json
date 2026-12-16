@@ -2,13 +2,13 @@
   "expo": {
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#004353",
+        "backgroundColor": "#071321",
         "backgroundImage": "./assets/android-icon-background.png",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "package": "com.ahdora.app",
-      "versionCode": 4,
+      "versionCode": 5,
       "predictiveBackGestureEnabled": false,
       "permissions": [
         "android.permission.SCHEDULE_EXACT_ALARM"
@@ -22,8 +22,8 @@
     "name": "AHDORA",
     "orientation": "portrait",
     "slug": "ahdora",
-    "userInterfaceStyle": "light",
-    "version": "1.0.3",
+    "userInterfaceStyle": "automatic",
+    "version": "1.0.4",
     "web": {
       "favicon": "./assets/favicon.png"
     },
@@ -39,7 +39,19 @@
       "./plugins/withAhdoraBlock",
       "./plugins/withAhdoraAdmin",
       "expo-font",
-      "expo-splash-screen",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 200,
+          "resizeMode": "contain",
+          "backgroundColor": "#071321",
+          "dark": {
+            "image": "./assets/splash-icon.png",
+            "backgroundColor": "#071321"
+          }
+        }
+      ],
       "expo-video",
       [
         "expo-notifications",

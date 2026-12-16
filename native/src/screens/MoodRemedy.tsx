@@ -13,8 +13,8 @@ import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from
 import * as Clipboard from 'expo-clipboard';
 import type { ScreenProps } from '../lib/nav';
 import type { AppLanguage } from '../lib/strings';
-import { C, F, L, T } from '../lib/theme';
-import { DARK, useAppTheme } from '../lib/appTheme';
+import { F, makeT, makeL, type Palette } from '../lib/theme';
+import { useAppTheme, usePalette } from '../lib/appTheme';
 import { Card, Chip, EmptyState, PillButton } from '../components/ui';
 import {
   MOODS,
@@ -140,6 +140,7 @@ function remedyCopyText(r: MoodRemedy): string {
 export default function MoodRemedyScreen({ lang, user }: ScreenProps) {
   const s = STRINGS[lang];
   const th = useAppTheme();
+  const c = usePalette(); const t = makeT(c); const l = makeL(c); const styles = makeStyles(c);
   const uid = user?.id ?? 'anon';
   const today = todayDateKey();
 
@@ -249,10 +250,10 @@ export default function MoodRemedyScreen({ lang, user }: ScreenProps) {
     const playingThis = isAyah && audio.playing && audio.title === remedyTitle(r);
     const ref = isAyah ? r.reference : r.source;
     return (
-      <Card key={r.id} style={[styles.remedyCard, th.dark && styles.cardDark]}>
+      <Card key={r.id} style={styles.remedyCard}>
         <View style={styles.remedyHead}>
           <Chip label={tag} tone="teal" />
-          <Text style={[styles.refText, th.dark && styles.accentDark]}>{ref}</Text>
+          <Text style={styles.refText}>{ref}</Text>
           <Pressable
             onPress={() => toggleFavorite(r.id)}
             accessibilityRole="button"
@@ -263,13 +264,13 @@ export default function MoodRemedyScreen({ lang, user }: ScreenProps) {
           </Pressable>
         </View>
         {isAyah && r.quoteNote ? (
-          <Text style={[styles.quoteNote, th.dark && styles.accentDark]}>{r.quoteNote}</Text>
+          <Text style={styles.quoteNote}>{r.quoteNote}</Text>
         ) : null}
-        <Text style={[styles.arabicText, th.dark && styles.textDark]}>{r.arabic}</Text>
+        <Text style={styles.arabicText}>{r.arabic}</Text>
         {!isAyah ? (
-          <Text style={[styles.translit, th.dark && styles.mutedDark]}>{r.transliteration}</Text>
+          <Text style={styles.translit}>{r.transliteration}</Text>
         ) : null}
-        <Text style={[styles.translation, th.dark && styles.accentDark]}>
+        <Text style={styles.translation}>
           {isAyah ? r.translation : r.meaning}
         </Text>
         {isAyah && r.fullArabic ? (
@@ -278,14 +279,14 @@ export default function MoodRemedyScreen({ lang, user }: ScreenProps) {
               onPress={() => setShowFullId((cur) => (cur === r.id ? null : r.id))}
               hitSlop={6}
             >
-              <Text style={[styles.fullToggle, th.dark && styles.accentDark]}>
+              <Text style={styles.fullToggle}>
                 {showFullId === r.id ? s.hideFull : s.fullAyah}
               </Text>
             </Pressable>
             {showFullId === r.id ? (
               <View>
-                <Text style={[styles.arabicText, th.dark && styles.textDark]}>{r.fullArabic}</Text>
-                <Text style={[styles.translation, th.dark && styles.accentDark]}>
+                <Text style={styles.arabicText}>{r.fullArabic}</Text>
+                <Text style={styles.translation}>
                   {r.fullTranslation}
                 </Text>
               </View>
@@ -312,7 +313,7 @@ export default function MoodRemedyScreen({ lang, user }: ScreenProps) {
           ) : null}
         </View>
         {isAyah && audio.error && playingThis ? (
-          <Text style={T.error}>{audio.error}</Text>
+          <Text style={t.error}>{audio.error}</Text>
         ) : null}
       </Card>
     );
@@ -320,28 +321,28 @@ export default function MoodRemedyScreen({ lang, user }: ScreenProps) {
 
   return (
     <ScrollView
-      style={[styles.scroll, th.dark && { backgroundColor: DARK.bg }]}
-      contentContainerStyle={L.scroll}
+      style={styles.scroll}
+      contentContainerStyle={l.scroll}
     >
-      <Text style={[T.title, th.dark && styles.textDark]}>{s.title}</Text>
-      <Text style={[T.sub, th.dark && styles.mutedDark]}>{s.subtitle}</Text>
+      <Text style={t.title}>{s.title}</Text>
+      <Text style={t.sub}>{s.subtitle}</Text>
 
       {!loaded ? (
-        <ActivityIndicator color={C.teal700} style={{ marginTop: 24 }} />
+        <ActivityIndicator color={c.teal700} style={{ marginTop: 24 }} />
       ) : (
         <View>
-          <Card style={[styles.todayCard, th.dark && styles.cardDark]}>
-            <Text style={[T.label, th.dark && styles.accentDark]}>{s.todayCard}</Text>
+          <Card style={styles.todayCard}>
+            <Text style={t.label}>{s.todayCard}</Text>
             {todayEntry ? (
-              <Text style={[styles.todayText, th.dark && styles.textDark]}>
+              <Text style={styles.todayText}>
                 {moodById(todayEntry.mood).emoji} {s.checkedInToday(moodLabel(moodById(todayEntry.mood)))}
               </Text>
             ) : (
-              <Text style={[T.cardBody, th.dark && styles.mutedDark]}>{s.notCheckedIn}</Text>
+              <Text style={t.cardBody}>{s.notCheckedIn}</Text>
             )}
           </Card>
 
-          <Text style={[T.h2, styles.sectionTitle, th.dark && styles.textDark]}>{s.chooseMood}</Text>
+          <Text style={[t.h2, styles.sectionTitle]}>{s.chooseMood}</Text>
           <View style={styles.moodGrid}>
             {MOODS.map((m) => {
               const active = selectedMood === m.id;
@@ -367,31 +368,31 @@ export default function MoodRemedyScreen({ lang, user }: ScreenProps) {
 
           {mood && remedy ? (
             <View>
-              <Text style={[T.h2, styles.sectionTitle, th.dark && styles.textDark]}>
+              <Text style={[t.h2, styles.sectionTitle]}>
                 {s.remedyFor(moodLabel(mood))}
               </Text>
               {renderRemedyCard(remedy, { showNext: true })}
             </View>
           ) : null}
 
-          <Text style={[T.h2, styles.sectionTitle, th.dark && styles.textDark]}>{s.favorites}</Text>
+          <Text style={[t.h2, styles.sectionTitle]}>{s.favorites}</Text>
           {favoriteRemedies.length === 0 ? (
             <EmptyState title={s.favorites} body={s.noFavorites} dark={th.dark} />
           ) : (
             favoriteRemedies.map((r) => renderRemedyCard(r, { showNext: false }))
           )}
 
-          <Text style={[T.h2, styles.sectionTitle, th.dark && styles.textDark]}>{s.history}</Text>
+          <Text style={[t.h2, styles.sectionTitle]}>{s.history}</Text>
           {checkins.length === 0 ? (
             <EmptyState title={s.history} body={s.noHistory} dark={th.dark} />
           ) : (
             checkins.map((c) => {
               const m = moodById(c.mood);
               return (
-                <Card key={c.date} style={[styles.historyRow, th.dark && styles.cardDark]}>
+                <Card key={c.date} style={styles.historyRow}>
                   <Text style={styles.historyEmoji}>{m.emoji}</Text>
-                  <Text style={[styles.historyLabel, th.dark && styles.textDark]}>{moodLabel(m)}</Text>
-                  <Text style={[styles.historyDate, th.dark && styles.mutedDark]}>
+                  <Text style={styles.historyLabel}>{moodLabel(m)}</Text>
+                  <Text style={styles.historyDate}>
                     {formatDateKey(c.date)}
                   </Text>
                 </Card>
@@ -404,43 +405,45 @@ export default function MoodRemedyScreen({ lang, user }: ScreenProps) {
   );
 }
 
-const styles = StyleSheet.create({
-  scroll: { flex: 1, backgroundColor: C.ice },
+const makeStyles = (c: Palette) => StyleSheet.create({
+  scroll: { flex: 1, backgroundColor: c.ice },
   sectionTitle: { marginTop: 22, marginBottom: 10 },
   todayCard: { marginTop: 16 },
-  todayText: { fontFamily: F.sans, fontSize: 15, fontWeight: '700', color: C.ink, marginTop: 4 },
+  todayText: { fontFamily: F.sans, fontSize: 15, fontWeight: '700', color: c.ink, marginTop: 4 },
   moodGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   moodChip: {
     width: '31%',
-    backgroundColor: C.white,
+    backgroundColor: c.white,
     borderWidth: 1.5,
-    borderColor: C.line,
+    borderColor: c.line,
     borderRadius: 16,
+    minHeight: 76,
+    justifyContent: 'center',
     paddingVertical: 12,
     alignItems: 'center',
     gap: 4,
   },
-  moodChipActive: { backgroundColor: C.teal900, borderColor: C.teal900 },
+  moodChipActive: { backgroundColor: c.teal700, borderColor: c.bronze },
   moodChipPressed: { opacity: 0.85 },
   moodEmoji: { fontSize: 26 },
-  moodLabel: { fontFamily: F.sans, fontSize: 12.5, fontWeight: '700', color: C.ink, textAlign: 'center' },
-  moodLabelActive: { color: C.white },
+  moodLabel: { fontFamily: F.sans, fontSize: 12.5, fontWeight: '700', color: c.ink, textAlign: 'center' },
+  moodLabelActive: { color: c.onPrimary },
   remedyCard: { gap: 10 },
   remedyHead: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  refText: { flex: 1, fontFamily: F.sans, fontSize: 12.5, fontWeight: '700', color: C.teal700 },
-  heart: { fontSize: 24, color: C.muted, lineHeight: 28 },
-  heartOn: { color: C.red },
-  quoteNote: { fontFamily: F.sans, fontSize: 12, fontWeight: '700', color: C.peachInk },
+  refText: { flex: 1, fontFamily: F.sans, fontSize: 12.5, fontWeight: '700', color: c.teal700 },
+  heart: { fontSize: 24, color: c.muted, lineHeight: 28 },
+  heartOn: { color: c.red },
+  quoteNote: { fontFamily: F.sans, fontSize: 12, fontWeight: '700', color: c.bronze },
   arabicText: {
     fontFamily: F.arabic,
     fontSize: 22,
-    lineHeight: 36,
-    color: C.ink,
+    lineHeight: 40,
+    color: c.ink,
     textAlign: 'right',
   },
-  translit: { fontFamily: F.sans, fontSize: 13.5, fontStyle: 'italic', color: C.muted, lineHeight: 20 },
-  translation: { fontFamily: F.sans, fontSize: 14.5, color: C.teal700, lineHeight: 22 },
-  fullToggle: { fontFamily: F.sans, fontSize: 13, fontWeight: '700', color: C.teal500, marginTop: 2 },
+  translit: { fontFamily: F.sans, fontSize: 13.5, fontStyle: 'italic', color: c.muted, lineHeight: 20 },
+  translation: { fontFamily: F.sans, fontSize: 14.5, color: c.teal700, lineHeight: 22 },
+  fullToggle: { fontFamily: F.sans, fontSize: 13, fontWeight: '700', color: c.teal700, marginTop: 2, paddingVertical: 10 },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 4 },
   historyRow: {
     flexDirection: 'row',
@@ -450,10 +453,6 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   historyEmoji: { fontSize: 20 },
-  historyLabel: { flex: 1, fontFamily: F.sans, fontSize: 14.5, fontWeight: '700', color: C.ink },
-  historyDate: { fontFamily: F.sans, fontSize: 12.5, color: C.muted },
-  cardDark: { backgroundColor: DARK.card, borderColor: DARK.border },
-  textDark: { color: DARK.text },
-  mutedDark: { color: DARK.muted },
-  accentDark: { color: DARK.accent },
+  historyLabel: { flex: 1, fontFamily: F.sans, fontSize: 14.5, fontWeight: '700', color: c.ink },
+  historyDate: { fontFamily: F.sans, fontSize: 12.5, color: c.muted },
 });

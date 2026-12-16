@@ -13,14 +13,15 @@
  * "saved" note is shown.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { apiFetch } from '../lib/api';
 import type { ScreenProps } from '../lib/nav';
 import { stringsFor } from '../lib/strings';
-import { C, L, T, makeT, makeL, type Palette} from '../lib/theme';
+import { makeT, makeL, type Palette } from '../lib/theme';
 import { usePalette } from '../lib/appTheme';
 import { Card, Chip, PillButton } from '../components/ui';
-import { HeroImageCard } from '../components/premium';
+import { HeroImageCard, ProgressRing } from '../components/premium';
 import STUDY_HERO_URI from '../assets-embedded/study-hero';
 import {
   listSubjects,
@@ -36,6 +37,10 @@ import {
 import { syncStudyBlockFromSession } from '../lib/appBlock';
 
 const PRESETS = [15, 25, 50];
+/** Custom duration bounds (minutes) — same server start call as presets. */
+const CUSTOM_MIN = 5;
+const CUSTOM_MAX = 240;
+const CUSTOM_STEP = 5;
 
 function formatMs(ms: number): string {
   const totalSeconds = Math.max(0, Math.ceil(ms / 1000));
@@ -69,6 +74,7 @@ export default function FocusScreen({ lang }: ScreenProps) {
   const [session, setSession] = useState<PomodoroSession | null>(null);
   const [remainingMs, setRemainingMs] = useState(25 * 60_000);
   const [selectedMinutes, setSelectedMinutes] = useState(25);
+  const [customOpen, setCustomOpen] = useState(false);
   const [subjectName, setSubjectName] = useState<string | null>(null);
   const [subjectId, setSubjectId] = useState<string | null>(null);
   const [todayFocus, setTodayFocus] = useState<number | null>(null);
@@ -233,8 +239,18 @@ export default function FocusScreen({ lang }: ScreenProps) {
 
   function pickPreset(minutes: number) {
     if (session) return;
+    setCustomOpen(false);
     setSelectedMinutes(minutes);
     setRemainingMs(minutes * 60_000);
+    setSavedNote('');
+  }
+
+  /** Custom duration: hours/minutes via 5-minute steps, clamped. */
+  function adjustCustom(delta: number) {
+    if (session) return;
+    const next = Math.min(CUSTOM_MAX, Math.max(CUSTOM_MIN, selectedMinutes + delta));
+    setSelectedMinutes(next);
+    setRemainingMs(next * 60_000);
     setSavedNote('');
   }
 
@@ -248,9 +264,6 @@ export default function FocusScreen({ lang }: ScreenProps) {
 
   return (
     <ScrollView contentContainerStyle={l.scroll} showsVerticalScrollIndicator={false}>
-      <Text style={t.title}>{s.focusTitle}</Text>
-      <Text style={[t.sub, { marginBottom: 14 }]}>{s.focusSub}</Text>
-
       <HeroImageCard
         image={{ uri: STUDY_HERO_URI }}
         title={s.focusTitle}
@@ -270,10 +283,27 @@ export default function FocusScreen({ lang }: ScreenProps) {
           {error ? <Text style={t.error}>{error}</Text> : null}
           {savedNote ? <Text style={styles.savedNote}>{savedNote}</Text> : null}
 
-          {/* Huge plain timer on the ice background — no dark card */}
+          {/* Timer inside a progress ring (reference p23): the ring
+              fills with real elapsed time of the server session. */}
           <View style={styles.timerWrap}>
-            <Text style={styles.timer}>{formatMs(session ? remainingMs : selectedMinutes * 60_000)}</Text>
-            <Text style={t.sub}>{modeLine}</Text>
+            <View style={styles.ringWrap}>
+              <ProgressRing
+                value={
+                  session
+                    ? Math.max(0, session.plannedMinutes * 60_000 - remainingMs)
+                    : 0
+                }
+                max={(session ? session.plannedMinutes : selectedMinutes) * 60_000}
+                size={248}
+                strokeWidth={11}
+              />
+              <View style={styles.ringCenter} pointerEvents="none">
+                <Text style={styles.timer}>
+                  {formatMs(session ? remainingMs : selectedMinutes * 60_000)}
+                </Text>
+                <Text style={styles.modeLine}>{modeLine}</Text>
+              </View>
+            </View>
           </View>
 
           <View style={styles.presets}>
@@ -281,11 +311,58 @@ export default function FocusScreen({ lang }: ScreenProps) {
               <Chip
                 key={m}
                 label={`${m} min`}
-                selected={selectedMinutes === m}
+                selected={!customOpen && selectedMinutes === m}
                 onPress={() => pickPreset(m)}
               />
             ))}
+            <Chip
+              label={lang === 'hi' ? 'Custom' : 'Custom'}
+              selected={customOpen}
+              onPress={() => {
+                if (!session) setCustomOpen(true);
+              }}
+            />
           </View>
+          {customOpen && !session ? (
+            <View style={styles.customRow}>
+              <Pressable
+                onPress={() => adjustCustom(-CUSTOM_STEP)}
+                disabled={selectedMinutes <= CUSTOM_MIN}
+                accessibilityRole="button"
+                accessibilityLabel="-5 minutes"
+                style={({ pressed }) => [
+                  styles.stepBtn,
+                  selectedMinutes <= CUSTOM_MIN && styles.stepDisabled,
+                  pressed && styles.stepPressed,
+                ]}
+              >
+                <Ionicons name="remove" size={22} color={c.teal700} />
+              </Pressable>
+              <View style={styles.customValue}>
+                <Text style={styles.customText}>
+                  {Math.floor(selectedMinutes / 60) > 0
+                    ? `${Math.floor(selectedMinutes / 60)}h ${selectedMinutes % 60}m`
+                    : `${selectedMinutes} min`}
+                </Text>
+                <Text style={styles.customSub}>
+                  {lang === 'hi' ? 'Apna time chuno' : 'Choose your duration'}
+                </Text>
+              </View>
+              <Pressable
+                onPress={() => adjustCustom(CUSTOM_STEP)}
+                disabled={selectedMinutes >= CUSTOM_MAX}
+                accessibilityRole="button"
+                accessibilityLabel="+5 minutes"
+                style={({ pressed }) => [
+                  styles.stepBtn,
+                  selectedMinutes >= CUSTOM_MAX && styles.stepDisabled,
+                  pressed && styles.stepPressed,
+                ]}
+              >
+                <Ionicons name="add" size={22} color={c.teal700} />
+              </Pressable>
+            </View>
+          ) : null}
 
           <View style={styles.btnRow}>
             <View style={{ flex: 2 }}>
@@ -298,10 +375,16 @@ export default function FocusScreen({ lang }: ScreenProps) {
 
           <View style={styles.statGrid}>
             <View style={styles.stat}>
+              <View style={styles.statIcon}>
+                <Ionicons name="timer-outline" size={19} color={c.teal700} />
+              </View>
               <Text style={styles.statValue}>{todayFocus === null ? '—' : `${todayFocus} min`}</Text>
               <Text style={styles.statLabel}>{s.focusToday}</Text>
             </View>
             <View style={styles.stat}>
+              <View style={styles.statIcon}>
+                <Ionicons name="flame-outline" size={19} color={c.bronze} />
+              </View>
               <Text style={styles.statValue}>{weekSessions === null ? '—' : String(weekSessions)}</Text>
               <Text style={styles.statLabel}>{s.focusSessions}</Text>
             </View>
@@ -313,14 +396,64 @@ export default function FocusScreen({ lang }: ScreenProps) {
 }
 
 const makeStyles = (c: Palette) => StyleSheet.create({
-  timerWrap: { alignItems: 'center', marginTop: 20 },
+  timerWrap: { alignItems: 'center', marginTop: 18 },
+  ringWrap: { width: 248, height: 248, alignItems: 'center', justifyContent: 'center' },
+  ringCenter: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 28,
+  },
   timer: {
     fontFamily: 'PlusJakartaSans',
-    fontSize: 64,
+    fontSize: 56,
     fontWeight: '800',
     letterSpacing: -2,
     color: c.ink,
     fontVariant: ['tabular-nums'],
+  },
+  modeLine: {
+    fontFamily: 'PlusJakartaSans',
+    fontSize: 13.5,
+    fontWeight: '700',
+    color: c.muted,
+    marginTop: 4,
+    textAlign: 'center',
+  },
+  customRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 16,
+    marginTop: 14,
+  },
+  stepBtn: {
+    width: 52,
+    height: 52,
+    borderRadius: 26,
+    backgroundColor: c.white,
+    borderWidth: 1.5,
+    borderColor: c.line,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  stepPressed: { backgroundColor: c.teal100, borderColor: c.teal500 },
+  stepDisabled: { opacity: 0.45 },
+  customValue: { alignItems: 'center', minWidth: 110 },
+  customText: { fontFamily: 'PlusJakartaSans', fontSize: 22, fontWeight: '800', color: c.ink },
+  customSub: { fontFamily: 'PlusJakartaSans', fontSize: 12, color: c.muted, marginTop: 2 },
+  statIcon: {
+    width: 36,
+    height: 36,
+    borderRadius: 12,
+    backgroundColor: c.teal100,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 10,
   },
   presets: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', marginTop: 16 },
   btnRow: { flexDirection: 'row', gap: 10, marginTop: 18 },
@@ -338,8 +471,13 @@ const makeStyles = (c: Palette) => StyleSheet.create({
     backgroundColor: c.white,
     borderWidth: 1,
     borderColor: c.line,
-    borderRadius: 18,
-    padding: 14,
+    borderRadius: 22,
+    padding: 16,
+    shadowColor: '#071321',
+    shadowOpacity: 0.08,
+    shadowRadius: 14,
+    shadowOffset: { width: 0, height: 6 },
+    elevation: 3,
   },
   statValue: { fontFamily: 'PlusJakartaSans', fontSize: 23, fontWeight: '800', color: c.ink },
   statLabel: { fontFamily: 'PlusJakartaSans', fontSize: 12.5, color: c.muted, fontWeight: '600', marginTop: 2 },

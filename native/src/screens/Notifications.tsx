@@ -28,7 +28,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { ScreenProps } from '../lib/nav';
 import { stringsFor } from '../lib/strings';
-import { C, L, T, makeT, makeL, type Palette} from '../lib/theme';
+import { Ionicons } from '@expo/vector-icons';
+import { makeT, makeL, type Palette } from '../lib/theme';
 import { usePalette } from '../lib/appTheme';
 import { Card, PillButton, Switch } from '../components/ui';
 import {
@@ -216,8 +217,18 @@ export default function NotificationsScreen({ lang }: ScreenProps) {
         : s.ntQuietNotSet
     : '';
 
-  const row = (title: string, sub: string, value: boolean, onChange: (v: boolean) => void, last = false) => (
+  const row = (
+    icon: keyof typeof Ionicons.glyphMap,
+    title: string,
+    sub: string,
+    value: boolean,
+    onChange: (v: boolean) => void,
+    last = false,
+  ) => (
     <View style={[styles.switchRow, last && { borderBottomWidth: 0 }]}>
+      <View style={styles.rowIcon}>
+        <Ionicons name={icon} size={19} color={c.teal700} />
+      </View>
       <View style={styles.switchText}>
         <Text style={styles.switchLabel}>{title}</Text>
         <Text style={styles.switchSub}>{sub}</Text>
@@ -243,7 +254,12 @@ export default function NotificationsScreen({ lang }: ScreenProps) {
           {error ? <Text style={t.error}>{error}</Text> : null}
 
           <Card>
-            <Text style={t.cardTitle}>{s.ntSysT}</Text>
+            <View style={styles.cardHead}>
+              <View style={styles.rowIcon}>
+                <Ionicons name="notifications-outline" size={19} color={c.teal700} />
+              </View>
+              <Text style={[t.cardTitle, { flex: 1 }]}>{s.ntSysT}</Text>
+            </View>
             <Text style={[t.cardBody, { marginTop: 6 }]}>{s.ntSysS}</Text>
             <Text
               style={[
@@ -258,25 +274,31 @@ export default function NotificationsScreen({ lang }: ScreenProps) {
                 <PillButton label={s.ntPermBtn} small onPress={() => void requestPermission()} />
               </View>
             ) : null}
-            {row(s.ntPrayerT, s.ntPrayerS, settings.categories.prayer, (v) => void togglePrayerSystem(v), true)}
+            {row('time-outline', s.ntPrayerT, s.ntPrayerS, settings.categories.prayer, (v) => void togglePrayerSystem(v), true)}
           </Card>
           {schedNote ? <Text style={styles.note}>{schedNote}</Text> : null}
 
           <Card>
-            {row(s.ntMissedT, s.ntMissedS, missedTeaching, (v) => void toggleMissedTeaching(v))}
-            {row(s.ntStudyT, s.ntStudyS, settings.categories.study, (v) => void toggleCategory('study', v))}
+            {row('book-outline', s.ntMissedT, s.ntMissedS, missedTeaching, (v) => void toggleMissedTeaching(v))}
+            {row('school-outline', s.ntStudyT, s.ntStudyS, settings.categories.study, (v) => void toggleCategory('study', v))}
             {row(
+              'people-outline',
               s.ntFriendT,
               s.ntFriendS,
               settings.categories.friend && settings.categories.challenge,
               (v) => void toggleFriendChallenge(v),
             )}
-            {row(s.ntSleepT, s.ntSleepS, settings.categories.sleep, (v) => void toggleCategory('sleep', v), true)}
+            {row('moon-outline', s.ntSleepT, s.ntSleepS, settings.categories.sleep, (v) => void toggleCategory('sleep', v), true)}
           </Card>
           <Text style={styles.note}>{s.ntSavedLocal}</Text>
 
           <Card>
-            <Text style={t.cardTitle}>{s.ntQuiet}</Text>
+            <View style={styles.cardHead}>
+              <View style={styles.rowIcon}>
+                <Ionicons name="volume-mute-outline" size={19} color={c.teal700} />
+              </View>
+              <Text style={[t.cardTitle, { flex: 1 }]}>{s.ntQuiet}</Text>
+            </View>
             <Text style={[t.cardBody, { marginTop: 6 }]}>{quietText}</Text>
           </Card>
         </View>
@@ -286,11 +308,22 @@ export default function NotificationsScreen({ lang }: ScreenProps) {
 }
 
 const makeStyles = (c: Palette) => StyleSheet.create({
+  cardHead: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  rowIcon: {
+    width: 38,
+    height: 38,
+    borderRadius: 13,
+    backgroundColor: c.teal100,
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexShrink: 0,
+  },
   switchRow: {
     flexDirection: 'row',
-    alignItems: 'flex-start',
+    alignItems: 'center',
     gap: 12,
     paddingVertical: 13,
+    minHeight: 60,
     borderBottomWidth: 1,
     borderBottomColor: c.line,
   },

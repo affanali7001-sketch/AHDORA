@@ -42,8 +42,9 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { ScreenProps } from '../lib/nav';
 import { takeQuranPageTarget, takeQuranSurahTarget } from '../lib/navTarget';
 import { stringsFor, type AppLanguage } from '../lib/strings';
-import { C, F, L, S, T } from '../lib/theme';
-import { DARK, useAppTheme } from '../lib/appTheme';
+import { F, S, makeT, makeL, type Palette } from '../lib/theme';
+import { useAppTheme, usePalette } from '../lib/appTheme';
+import { Ionicons } from '@expo/vector-icons';
 import { Chip, Field, Input, PillButton, Switch, TealHead } from '../components/ui';
 import TilawahPlayer from '../components/TilawahPlayer';
 import { HeroImageCard } from '../components/premium';
@@ -105,7 +106,11 @@ const MUSHAF_BG = '#FBF7EC';
 const MUSHAF_INK = '#20313A';
 const MUSHAF_BG_DARK = '#FBF7EC';
 const MUSHAF_INK_DARK = '#20313A';
-const MUSHAF_MUTED = '#718096';
+const MUSHAF_MUTED = '#5F7183';
+const MUSHAF_BAND_BG = '#E6F0EC';
+const MUSHAF_BORDER = '#0B5F58';
+const MUSHAF_INNER_BORDER = '#0F766E';
+const MUSHAF_LINE = '#E7DFCF';
 const PLAYING_BG = '#E6F0EC';
 
 /** Render tajweed segments as coloured spans (plain ink for rule null). */
@@ -182,19 +187,20 @@ function TajweedRulesList({
   dark: boolean;
 }) {
   const shared = stringsFor(lang);
+  const c = usePalette(); const t = makeT(c); const styles = makeStyles(c);
   if (!tajweedOn) {
-    return <Text style={T.note}>{shared.understandTajweedOff}</Text>;
+    return <Text style={t.note}>{shared.understandTajweedOff}</Text>;
   }
   if (!segments) {
     return (
-      <Text style={T.error}>
+      <Text style={t.error}>
         {tajweedFailed ? shared.tajweedFailed : shared.tajweedLoading}
       </Text>
     );
   }
   const rules = tajweedRulesInAyah(segments);
   if (rules.length === 0) {
-    return <Text style={T.note}>{shared.understandNoTajweed}</Text>;
+    return <Text style={t.note}>{shared.understandNoTajweed}</Text>;
   }
   return (
     <View>
@@ -437,6 +443,7 @@ export default function QuranBookScreen({
 }: ScreenProps & { initialView?: 'landing' | 'reader' }) {
   const s = STRINGS[lang];
   const shared = stringsFor(lang);
+  const c = usePalette(); const t = makeT(c); const l = makeL(c); const styles = makeStyles(c);
   const [view, setView] = useState<'landing' | 'reader'>(initialView);
   const [page, setPage] = useState(1);
   const [pageJump, setPageJump] = useState('');
@@ -1020,9 +1027,9 @@ export default function QuranBookScreen({
   /* ------------------------------ Landing ------------------------------ */
   if (view === 'landing') {
     return (
-      <ScrollView style={styles.scroll} contentContainerStyle={L.scroll}>
-        <Text style={T.title}>{shared.quranTitle}</Text>
-        <Text style={[T.sub, { marginBottom: 14 }]}>{shared.quranSub}</Text>
+      <ScrollView style={styles.scroll} contentContainerStyle={l.scroll}>
+        <Text style={t.title}>{shared.quranTitle}</Text>
+        <Text style={[t.sub, { marginBottom: 14 }]}>{shared.quranSub}</Text>
 
         {/* Quran entry hero — Continue opens the real mushaf at the
             saved position, same as the button in the card below. */}
@@ -1099,7 +1106,7 @@ export default function QuranBookScreen({
             })}
           </View>
         ) : (
-          <Text style={T.note}>{dailyLogNote ?? s.loading}</Text>
+          <Text style={t.note}>{dailyLogNote ?? s.loading}</Text>
         )}
 
         <Text style={styles.sectionTitle}>{shared.indexTitle}</Text>
@@ -1125,7 +1132,7 @@ export default function QuranBookScreen({
             />
           ) : null}
         </View>
-        {surahError ? <Text style={T.error}>{surahError}</Text> : null}
+        {surahError ? <Text style={t.error}>{surahError}</Text> : null}
         {filteredSurahs.map((su) => (
           <Pressable
             key={su.number}
@@ -1146,8 +1153,8 @@ export default function QuranBookScreen({
             <Text style={styles.surahArabic}>{su.name}</Text>
           </Pressable>
         ))}
-        <Text style={T.note}>{s.note604}</Text>
-        <Text style={T.note}>
+        <Text style={t.note}>{s.note604}</Text>
+        <Text style={t.note}>
           Source: {ARABIC_SOURCE}
         </Text>
       </ScrollView>
@@ -1188,7 +1195,7 @@ export default function QuranBookScreen({
       ref={scrollRef}
       onScrollBeginDrag={pauseFollow}
       style={styles.scroll}
-      contentContainerStyle={L.scroll}
+      contentContainerStyle={l.scroll}
     >
       {/* Mihrab mushaf header: back arrow + surah name, Audio +
           Translation buttons, fullscreen — then the Juz label and
@@ -1201,7 +1208,7 @@ export default function QuranBookScreen({
           accessibilityLabel={shared.readerBack}
           hitSlop={8}
         >
-          <Text style={styles.headBackGlyph}>‹</Text>
+          <Ionicons name="chevron-back" size={22} color={c.ink} />
         </Pressable>
         <Text style={styles.headTitle} numberOfLines={1}>
           {firstSeg?.surah.englishName ?? 'Quran Book'}
@@ -1213,9 +1220,16 @@ export default function QuranBookScreen({
           accessibilityLabel={shared.readerAudio}
           hitSlop={6}
         >
-          <Text style={[styles.headBtnText, headerAudioOn && styles.headBtnTextOn]}>
-            ♪ {shared.readerAudio}
-          </Text>
+          <View style={styles.headBtnInner}>
+            <Ionicons
+              name="musical-notes-outline"
+              size={15}
+              color={headerAudioOn ? c.onPrimary : c.peachInk}
+            />
+            <Text style={[styles.headBtnText, headerAudioOn && styles.headBtnTextOn]}>
+              {shared.readerAudio}
+            </Text>
+          </View>
         </Pressable>
         <Pressable
           onPress={() => setShowTranslation((v) => !v)}
@@ -1239,7 +1253,7 @@ export default function QuranBookScreen({
           }
           hitSlop={6}
         >
-          <Text style={styles.headBtnText}>{fullscreen ? '✕' : '⛶'}</Text>
+          <Ionicons name={fullscreen ? 'contract-outline' : 'expand-outline'} size={16} color={c.peachInk} />
         </Pressable>
       </View>
       <View style={styles.juzRow}>
@@ -1253,9 +1267,16 @@ export default function QuranBookScreen({
           accessibilityLabel={shared.readerNight}
           hitSlop={6}
         >
-          <Text style={[styles.nightPillText, nightOn && styles.nightPillTextOn]}>
-            ☾ {shared.readerNight}
-          </Text>
+          <View style={styles.headBtnInner}>
+            <Ionicons
+              name="moon-outline"
+              size={14}
+              color={nightOn ? c.onPrimary : c.bronze}
+            />
+            <Text style={[styles.nightPillText, nightOn && styles.nightPillTextOn]}>
+              {shared.readerNight}
+            </Text>
+          </View>
         </Pressable>
       </View>
 
@@ -1286,7 +1307,7 @@ export default function QuranBookScreen({
               }
             }}
           />
-          <Text style={T.note}>
+          <Text style={t.note}>
             {s.urduAudioCredit} · {URDU_AUDIO.bitrate}
           </Text>
 
@@ -1307,10 +1328,10 @@ export default function QuranBookScreen({
       )}
 
       {pageLoading ? (
-        <ActivityIndicator color={C.teal500} size="large" style={styles.loader} />
+        <ActivityIndicator color={c.teal500} size="large" style={styles.loader} />
       ) : pageError ? (
         <View style={styles.errorCard}>
-          <Text style={T.error}>{pageError}</Text>
+          <Text style={t.error}>{pageError}</Text>
           <PillButton
             label={shared.retry}
             variant="primary"
@@ -1341,7 +1362,7 @@ export default function QuranBookScreen({
                 <Text style={styles.audioLoading}>{shared.tajweedLoading}</Text>
               ) : null}
               {tajweedFailed && tajweedOn ? (
-                <Text style={T.error}>{shared.tajweedFailed}</Text>
+                <Text style={t.error}>{shared.tajweedFailed}</Text>
               ) : null}
               {legendOpen ? (
                 <View style={styles.legendCard}>
@@ -1366,7 +1387,7 @@ export default function QuranBookScreen({
                       ))}
                     </View>
                   ))}
-                  <Text style={T.note}>{shared.tajweedTafkheemNote}</Text>
+                  <Text style={t.note}>{shared.tajweedTafkheemNote}</Text>
                 </View>
               ) : null}
             </>
@@ -1520,7 +1541,7 @@ export default function QuranBookScreen({
               }}
             />
           </View>
-          {pageJumpMsg ? <Text style={T.error}>{pageJumpMsg}</Text> : null}
+          {pageJumpMsg ? <Text style={t.error}>{pageJumpMsg}</Text> : null}
 
           {/* Translation picker + tarjuma list + Understand panels
               + mark-read — hidden in fullscreen, only the page stays. */}
@@ -1555,7 +1576,7 @@ export default function QuranBookScreen({
               <Text style={styles.audioLoading}>{s.translationLoading}</Text>
             ) : null}
             {translationFailed ? (
-              <Text style={T.error}>{s.translationFailed}</Text>
+              <Text style={t.error}>{s.translationFailed}</Text>
             ) : null}
           </View>
 
@@ -1570,7 +1591,7 @@ export default function QuranBookScreen({
               onPress={() => setShowTranslation((v) => !v)}
             />
           </View>
-          {tarjumaFailed ? <Text style={T.error}>{s.tarjumaUnavailable}</Text> : null}
+          {tarjumaFailed ? <Text style={t.error}>{s.tarjumaUnavailable}</Text> : null}
           {mushaf.ayahs.map((a) => (
             <View
               key={a.number}
@@ -1685,7 +1706,7 @@ export default function QuranBookScreen({
                         <Text style={styles.audioLoading}>{s.translationLoading}</Text>
                       ) : null}
                       {translationFailed ? (
-                        <Text style={T.error}>{s.translationFailed}</Text>
+                        <Text style={t.error}>{s.translationFailed}</Text>
                       ) : null}
                     </>
                   ) : null}
@@ -1702,13 +1723,13 @@ export default function QuranBookScreen({
                       ) : null}
                       {tafsirLoading ? (
                         <ActivityIndicator
-                          color={C.teal500}
+                          color={c.teal500}
                           size="small"
                           style={styles.tafsirLoader}
                         />
                       ) : tafsirError ? (
                         <>
-                          <Text style={T.error}>{tafsirError}</Text>
+                          <Text style={t.error}>{tafsirError}</Text>
                           <View style={styles.tafsirBtnRow}>
                             <PillButton
                               label={shared.retry}
@@ -1759,7 +1780,7 @@ export default function QuranBookScreen({
           <Text style={styles.pageFooter}>
             Page {page} of {TOTAL_PAGES} · Surah {firstSeg?.surah.englishName ?? ''}
           </Text>
-          <Text style={T.note}>Urdu text: {URDU_TEXT_NAME}</Text>
+          <Text style={t.note}>Urdu text: {URDU_TEXT_NAME}</Text>
             </>
           )}
         </>
@@ -1786,14 +1807,14 @@ export function QuranReaderScreen(props: ScreenProps) {
   return <QuranBookScreen {...props} initialView="reader" />;
 }
 
-const styles = StyleSheet.create({
-  scroll: { flex: 1, backgroundColor: C.ice },
+const makeStyles = (c: Palette) => StyleSheet.create({
+  scroll: { flex: 1, backgroundColor: c.ice },
   loader: { marginVertical: 40 },
-  infoMsg: { fontFamily: F.sans, fontSize: 13, color: C.teal500, textAlign: 'center', marginTop: 10 },
+  infoMsg: { fontFamily: F.sans, fontSize: 13, color: c.teal500, textAlign: 'center', marginTop: 10 },
   audioLoading: {
     fontFamily: F.sans,
     fontSize: 13,
-    color: C.muted,
+    color: c.muted,
     textAlign: 'center',
     marginTop: 8,
   },
@@ -1801,25 +1822,25 @@ const styles = StyleSheet.create({
     fontFamily: F.sans,
     fontSize: 16.5,
     fontWeight: '800',
-    color: C.ink,
+    color: c.ink,
     marginTop: 20,
     marginBottom: 10,
   },
   errorCard: {
-    backgroundColor: C.white,
+    backgroundColor: c.white,
     borderRadius: 20,
     borderWidth: 1,
-    borderColor: C.line,
+    borderColor: c.line,
     padding: 18,
     marginTop: 16,
   },
   /* ---- Landing ---- */
   tealHead: { marginTop: 14 },
-  todayTitle: { fontFamily: F.sans, fontSize: 18, fontWeight: '800', color: C.white },
+  todayTitle: { fontFamily: F.sans, fontSize: 18, fontWeight: '800', color: c.onPrimary },
   bigLine: { marginTop: 10, marginBottom: 2 },
-  bigNum: { fontFamily: F.sans, fontSize: 24, fontWeight: '800', color: C.white },
-  bigUnit: { fontFamily: F.sans, fontSize: 15, fontWeight: '700', color: C.white },
-  bigMeta: { fontFamily: F.sans, fontSize: 14, fontWeight: '600', color: C.navInactive },
+  bigNum: { fontFamily: F.sans, fontSize: 24, fontWeight: '800', color: c.onPrimary },
+  bigUnit: { fontFamily: F.sans, fontSize: 15, fontWeight: '700', color: c.onPrimary },
+  bigMeta: { fontFamily: F.sans, fontSize: 14, fontWeight: '600', color: '#D9E8E2' },
   progressTrack: {
     height: 8,
     borderRadius: 999,
@@ -1827,11 +1848,11 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     marginTop: 10,
   },
-  progressFill: { height: 8, backgroundColor: C.peachMid, borderRadius: 999 },
+  progressFill: { height: 8, backgroundColor: c.gold, borderRadius: 999 },
   lastLine: {
     fontFamily: F.sans,
     fontSize: 13,
-    color: C.navInactive,
+    color: '#D9E8E2',
     marginTop: 8,
     marginBottom: 14,
   },
@@ -1839,9 +1860,9 @@ const styles = StyleSheet.create({
   surahRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: C.white,
+    backgroundColor: c.white,
     borderWidth: 1,
-    borderColor: C.line,
+    borderColor: c.line,
     borderRadius: 16,
     padding: 12,
     marginBottom: 8,
@@ -1850,16 +1871,16 @@ const styles = StyleSheet.create({
     width: 38,
     height: 38,
     borderRadius: 10, // square badge (preview .surah-num)
-    backgroundColor: C.teal100,
+    backgroundColor: c.teal100,
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 12,
   },
-  surahNumText: { fontFamily: F.sans, fontSize: 15, fontWeight: '800', color: C.teal900 },
+  surahNumText: { fontFamily: F.sans, fontSize: 15, fontWeight: '800', color: c.peachInk },
   surahMeta: { flex: 1 },
-  surahName: { fontFamily: F.sans, fontSize: 16, fontWeight: '700', color: C.ink },
-  surahSub: { fontFamily: F.sans, fontSize: 12, color: C.muted, marginTop: 2 },
-  surahArabic: { fontFamily: F.arabic, fontSize: 20, color: C.teal900 },
+  surahName: { fontFamily: F.sans, fontSize: 16, fontWeight: '700', color: c.ink },
+  surahSub: { fontFamily: F.sans, fontSize: 12, color: c.muted, marginTop: 2 },
+  surahArabic: { fontFamily: F.arabic, fontSize: 20, color: c.bronze, writingDirection: 'rtl', textAlign: 'right' },
   /* ---- Mihrab mushaf header: back + surah + Audio/Translation/fullscreen ---- */
   mihrabHead: {
     flexDirection: 'row',
@@ -1875,26 +1896,27 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     flexShrink: 0,
   },
-  headBackGlyph: { fontSize: 26, lineHeight: 30, color: C.ink, textAlign: 'center' },
+  headBackGlyph: { fontSize: 26, lineHeight: 30, color: c.ink, textAlign: 'center' },
   headTitle: {
     flex: 1,
     fontFamily: F.sans,
     fontSize: 19,
     fontWeight: '800',
-    color: C.ink,
+    color: c.ink,
   },
   headBtn: {
     paddingHorizontal: 10,
     paddingVertical: 7,
     borderRadius: 999,
-    backgroundColor: C.white,
+    backgroundColor: c.white,
     borderWidth: 1,
-    borderColor: C.line,
+    borderColor: c.line,
     flexShrink: 0,
   },
-  headBtnOn: { backgroundColor: C.teal700, borderColor: C.teal700 },
-  headBtnText: { fontFamily: F.sans, fontSize: 13, fontWeight: '700', color: C.teal700 },
-  headBtnTextOn: { color: C.white },
+  headBtnOn: { backgroundColor: c.teal700, borderColor: c.teal700 },
+  headBtnInner: { flexDirection: 'row', alignItems: 'center', gap: 5 },
+  headBtnText: { fontFamily: F.sans, fontSize: 13, fontWeight: '700', color: c.peachInk },
+  headBtnTextOn: { color: c.onPrimary },
   juzRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -1906,25 +1928,25 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontWeight: '800',
     letterSpacing: 0.5,
-    color: C.bronze,
+    color: c.bronze,
   },
   nightPill: {
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 999,
-    backgroundColor: C.white,
+    backgroundColor: c.white,
     borderWidth: 1,
-    borderColor: C.bronze,
+    borderColor: c.bronze,
   },
-  nightPillOn: { backgroundColor: C.navy, borderColor: C.navy },
-  nightPillText: { fontFamily: F.sans, fontSize: 13, fontWeight: '700', color: C.bronze },
-  nightPillTextOn: { color: C.white },
+  nightPillOn: { backgroundColor: c.navy, borderColor: c.navy },
+  nightPillText: { fontFamily: F.sans, fontSize: 13, fontWeight: '700', color: c.bronze },
+  nightPillTextOn: { color: c.onPrimary },
   /* ---- "Understand" panel under one ayah ---- */
   understandCard: {
-    backgroundColor: C.white,
+    backgroundColor: c.white,
     borderRadius: S.radius,
     borderWidth: 1,
-    borderColor: C.line,
+    borderColor: c.line,
     padding: 14,
     marginTop: 12,
   },
@@ -1935,12 +1957,13 @@ const styles = StyleSheet.create({
     gap: 10,
     paddingVertical: 6,
   },
-  tajweedRuleLabel: { fontFamily: F.sans, fontSize: 13.5, color: C.ink, flex: 1 },
+  tajweedRuleLabel: { fontFamily: F.sans, fontSize: 13.5, color: c.ink, flex: 1 },
   tajweedRuleWord: {
     fontFamily: F.arabic,
     fontSize: 20,
     lineHeight: 30,
     textAlign: 'right',
+    writingDirection: 'rtl',
     flexShrink: 0,
   },
   /* ---- Reader ---- */
@@ -1951,21 +1974,21 @@ const styles = StyleSheet.create({
     marginTop: 14,
   },
   pageTag: {
-    backgroundColor: C.peach,
+    backgroundColor: c.peach,
     borderRadius: 999,
     paddingHorizontal: 9,
     paddingVertical: 4,
   },
-  pageTagText: { fontFamily: F.sans, fontSize: 11, fontWeight: '800', color: C.peachInk },
-  readerSub: { fontFamily: F.sans, fontSize: 13, color: C.muted, marginTop: 4 },
+  pageTagText: { fontFamily: F.sans, fontSize: 11, fontWeight: '800', color: c.peachInk },
+  readerSub: { fontFamily: F.sans, fontSize: 13, color: c.muted, marginTop: 4 },
   mushaf: {
     marginTop: 14,
     backgroundColor: MUSHAF_BG,
     borderWidth: 2.5,
-    borderColor: C.teal900,
+    borderColor: MUSHAF_BORDER,
     borderRadius: 8,
     padding: 8,
-    shadowColor: C.teal950,
+    shadowColor: c.teal950,
     shadowOpacity: 0.16,
     shadowRadius: 14,
     shadowOffset: { width: 0, height: 6 },
@@ -1973,7 +1996,7 @@ const styles = StyleSheet.create({
   },
   mushafInner: {
     borderWidth: 1.5,
-    borderColor: C.teal700,
+    borderColor: MUSHAF_INNER_BORDER,
     borderRadius: 4,
     paddingHorizontal: 16,
     paddingVertical: 12,
@@ -1987,20 +2010,20 @@ const styles = StyleSheet.create({
     fontSize: 12.5,
     fontWeight: '800',
     letterSpacing: 4,
-    color: C.teal700,
+    color: MUSHAF_INNER_BORDER,
     textAlign: 'center',
     marginVertical: 10,
   },
   bandOuter: {
     borderWidth: 1,
-    borderColor: C.teal700,
+    borderColor: MUSHAF_INNER_BORDER,
     padding: 3,
     marginHorizontal: 6,
   },
   surahBand: {
     borderWidth: 2,
-    borderColor: C.teal900,
-    backgroundColor: C.teal100,
+    borderColor: MUSHAF_BORDER,
+    backgroundColor: MUSHAF_BAND_BG,
     paddingVertical: 8,
     paddingHorizontal: 10,
     alignItems: 'center',
@@ -2009,8 +2032,9 @@ const styles = StyleSheet.create({
     fontFamily: F.arabic,
     fontSize: 25,
     lineHeight: 38,
-    color: C.teal950,
+    color: MUSHAF_BORDER,
     textAlign: 'center',
+    writingDirection: 'rtl',
   },
   bismillah: {
     fontFamily: F.arabic,
@@ -2018,6 +2042,7 @@ const styles = StyleSheet.create({
     lineHeight: 46,
     color: MUSHAF_INK,
     textAlign: 'center',
+    writingDirection: 'rtl',
     marginTop: 14,
     marginBottom: 2,
   },
@@ -2027,24 +2052,25 @@ const styles = StyleSheet.create({
     lineHeight: 53, // 23.5 * 2.25
     color: MUSHAF_INK,
     textAlign: 'justify',
+    writingDirection: 'rtl',
     marginVertical: 6,
   },
   marker: {
     fontFamily: F.arabic,
     fontSize: 14.5,
-    color: C.teal700,
-    backgroundColor: C.teal100,
+    color: MUSHAF_INNER_BORDER,
+    backgroundColor: MUSHAF_BAND_BG,
     borderRadius: 13,
   },
   markerDark: { color: MUSHAF_MUTED, backgroundColor: 'rgba(15,118,110,0.12)' },
-  mushafDark: { backgroundColor: MUSHAF_BG_DARK, borderColor: DARK.border },
-  mushafInnerDark: { backgroundColor: MUSHAF_BG_DARK, borderColor: DARK.border },
+  mushafDark: { backgroundColor: MUSHAF_BG_DARK, borderColor: '#B98A3E' },
+  mushafInnerDark: { backgroundColor: MUSHAF_BG_DARK, borderColor: '#B98A3E' },
   surahBandDark: { backgroundColor: '#F3ECDD', borderColor: '#E8C98E' },
   surahBandMeta: {
     fontFamily: F.sans,
     fontSize: 12.5,
     fontWeight: '700',
-    color: C.teal700,
+    color: MUSHAF_INNER_BORDER,
     textAlign: 'center',
     marginTop: 4,
   },
@@ -2053,18 +2079,18 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    backgroundColor: C.white,
+    backgroundColor: c.white,
     borderRadius: S.radius,
     borderWidth: 1,
-    borderColor: C.line,
+    borderColor: c.line,
     padding: 14,
     marginTop: 12,
   },
   translationRow: {
-    backgroundColor: C.white,
+    backgroundColor: c.white,
     borderRadius: S.radius,
     borderWidth: 1,
-    borderColor: C.line,
+    borderColor: c.line,
     padding: 14,
     marginTop: 12,
     gap: 8,
@@ -2074,10 +2100,10 @@ const styles = StyleSheet.create({
     marginVertical: 2,
   },
   legendCard: {
-    backgroundColor: C.white,
+    backgroundColor: c.white,
     borderRadius: S.radius,
     borderWidth: 1,
-    borderColor: C.line,
+    borderColor: c.line,
     padding: 16,
     marginTop: 12,
   },
@@ -2085,13 +2111,13 @@ const styles = StyleSheet.create({
     fontFamily: F.sans,
     fontSize: 14,
     fontWeight: '800',
-    color: C.ink,
+    color: c.ink,
     marginTop: 12,
     marginBottom: 6,
   },
   legendRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 3 },
   legendDot: { width: 14, height: 14, borderRadius: 7, flexShrink: 0 },
-  legendText: { fontFamily: F.sans, fontSize: 13.5, color: C.ink },
+  legendText: { fontFamily: F.sans, fontSize: 13.5, color: c.ink },
   /* ---- Tarjuma list head ---- */
   tarjumaHead: {
     flexDirection: 'row',
@@ -2102,14 +2128,14 @@ const styles = StyleSheet.create({
     fontFamily: F.sans,
     fontSize: 12,
     fontWeight: '800',
-    color: C.teal700,
+    color: c.peachInk,
     marginBottom: 4,
   },
   mushafFoot: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     borderTopWidth: 1,
-    borderTopColor: C.line,
+    borderTopColor: MUSHAF_LINE,
     borderStyle: 'dashed',
     marginTop: 10,
     paddingTop: 8,
@@ -2119,22 +2145,22 @@ const styles = StyleSheet.create({
     fontSize: 11.5,
     fontWeight: '800',
     letterSpacing: 1,
-    color: C.muted,
+    color: MUSHAF_MUTED,
   },
   /* ---- Players ---- */
   player: { borderRadius: 20, paddingHorizontal: 16, paddingVertical: 14, marginTop: 16 },
   playerDark: {
-    backgroundColor: C.teal900,
-    shadowColor: C.teal950,
+    backgroundColor: c.teal900,
+    shadowColor: c.teal950,
     shadowOpacity: 0.3,
     shadowRadius: 14,
     shadowOffset: { width: 0, height: 7 },
     elevation: 5,
   },
   playerLight: {
-    backgroundColor: C.white,
+    backgroundColor: c.white,
     borderWidth: 1,
-    borderColor: C.line,
+    borderColor: c.line,
   },
   playerRow: { flexDirection: 'row', gap: 14 },
   playBtn: {
@@ -2145,59 +2171,62 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     flexShrink: 0,
   },
-  playBtnPeach: { backgroundColor: C.peachMid },
-  playBtnTeal: { backgroundColor: C.teal700 },
+  playBtnPeach: { backgroundColor: c.peachMid },
+  playBtnTeal: { backgroundColor: c.teal700 },
   playIcon: { fontSize: 20, textAlign: 'center' },
-  playIconPeach: { color: C.white },
-  playIconTeal: { color: C.white },
+  playIconPeach: { color: c.onPrimary },
+  playIconTeal: { color: c.onPrimary },
   playerBody: { flex: 1 },
-  playerTitle: { fontFamily: F.sans, fontSize: 14.5, fontWeight: '800', color: C.ink },
-  playerTitleDark: { color: C.white },
+  playerTitle: { fontFamily: F.sans, fontSize: 14.5, fontWeight: '800', color: c.ink },
+  playerTitleDark: { color: c.onPrimary },
   playerTrack: { height: 6, borderRadius: 999, overflow: 'hidden', marginTop: 10, marginBottom: 6 },
   playerTrackDark: { backgroundColor: 'rgba(255,255,255,0.22)' },
-  playerTrackLight: { backgroundColor: C.teal100 },
+  playerTrackLight: { backgroundColor: c.teal100 },
   playerFill: { height: 6, borderRadius: 999 },
   playerTimes: { flexDirection: 'row', justifyContent: 'space-between' },
-  playerTime: { fontFamily: F.sans, fontSize: 12, color: C.muted },
-  playerTimeDark: { color: C.navInactive },
+  playerTime: { fontFamily: F.sans, fontSize: 12, color: c.muted },
+  playerTimeDark: { color: c.navInactive },
   playerNote: { fontFamily: F.sans, fontSize: 12.5, lineHeight: 18, marginTop: 10 },
-  playerNoteDark: { color: C.navInactive },
-  playerNoteLight: { color: C.muted },
+  playerNoteDark: { color: c.navInactive },
+  playerNoteLight: { color: c.muted },
   /* ---- Tarjuma list ---- */
   ayahRow: {
     paddingHorizontal: 4,
     paddingVertical: 14,
     borderBottomWidth: 1,
-    borderBottomColor: C.line,
+    borderBottomColor: c.line,
     borderStyle: 'dashed',
     borderRadius: 12,
   },
-  ayahRowPlaying: { backgroundColor: PLAYING_BG },
+  ayahRowPlaying: { backgroundColor: c.tint },
   ayahArabic: {
     fontFamily: F.arabic,
     fontSize: 25,
     lineHeight: 52,
-    color: C.ink,
+    color: c.ink,
     textAlign: 'right',
+    writingDirection: 'rtl',
   },
   translit: {
     fontFamily: F.sans,
     fontSize: 13.5,
-    color: C.teal700,
+    color: c.muted,
+    fontStyle: 'italic',
     lineHeight: 21,
     marginTop: 6,
   },
   urduText: {
     fontSize: 15,
     lineHeight: 26,
-    color: C.ink,
+    color: c.ink,
     textAlign: 'right',
+    writingDirection: 'rtl',
     marginTop: 6,
   },
   english: {
     fontFamily: F.sans,
     fontSize: 13.5,
-    color: C.muted,
+    color: c.muted,
     lineHeight: 21,
     marginTop: 3,
   },
@@ -2207,10 +2236,10 @@ const styles = StyleSheet.create({
   reciterRow: { flexDirection: 'row', flexWrap: 'wrap' as const, gap: 8 },
   tafsirBtnRow: { flexDirection: 'row', marginTop: 10 },
   tafsirCard: {
-    backgroundColor: C.white,
+    backgroundColor: c.white,
     borderRadius: S.radius,
     borderWidth: 1,
-    borderColor: C.line,
+    borderColor: c.line,
     padding: 16,
     marginTop: 16,
   },
@@ -2218,20 +2247,20 @@ const styles = StyleSheet.create({
     fontFamily: F.sans,
     fontSize: 16,
     fontWeight: '800',
-    color: C.ink,
+    color: c.ink,
   },
   tafsirSource: {
     fontFamily: F.sans,
     fontSize: 12.5,
     fontWeight: '700',
-    color: C.teal700,
+    color: c.peachInk,
     marginTop: 4,
   },
   tafsirText: {
     fontFamily: F.sans,
     fontSize: 14.5,
     lineHeight: 23,
-    color: C.ink,
+    color: c.ink,
     marginTop: 12,
   },
   tafsirLoader: { marginVertical: 16 },
@@ -2241,15 +2270,15 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    backgroundColor: C.white,
+    backgroundColor: c.white,
     borderRadius: S.radius,
     borderWidth: 1,
-    borderColor: C.line,
+    borderColor: c.line,
     padding: 14,
     marginTop: 12,
   },
-  autoTitle: { fontFamily: F.sans, fontSize: 14.5, fontWeight: '700' as const, color: C.ink },
-  autoNote: { fontFamily: F.sans, fontSize: 12.5, color: C.muted, marginTop: 2 },
+  autoTitle: { fontFamily: F.sans, fontSize: 14.5, fontWeight: '700' as const, color: c.ink },
+  autoNote: { fontFamily: F.sans, fontSize: 12.5, color: c.muted, marginTop: 2 },
   seekRow: {
     flexDirection: 'row',
     gap: 8,
@@ -2258,10 +2287,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   logCard: {
-    backgroundColor: C.white,
+    backgroundColor: c.white,
     borderRadius: S.radius,
     borderWidth: 1,
-    borderColor: C.line,
+    borderColor: c.line,
     paddingVertical: 4,
     paddingHorizontal: 14,
   },
@@ -2271,17 +2300,17 @@ const styles = StyleSheet.create({
     gap: 8,
     paddingVertical: 9,
     borderBottomWidth: 1,
-    borderBottomColor: C.line,
+    borderBottomColor: c.line,
   },
-  logDate: { fontFamily: F.sans, fontSize: 13, color: C.muted, width: 64 },
-  logDateToday: { color: C.teal700, fontWeight: '700' as const },
+  logDate: { fontFamily: F.sans, fontSize: 13, color: c.muted, width: 64 },
+  logDateToday: { color: c.peachInk, fontWeight: '700' as const },
   logCell: { flex: 1, fontFamily: F.sans, fontSize: 13, textAlign: 'center' as const },
-  logDone: { color: C.teal500 },
-  logMissed: { color: C.red },
+  logDone: { color: c.teal500 },
+  logMissed: { color: c.red },
   pageFooter: {
     fontFamily: F.sans,
     fontSize: 12.5,
-    color: C.muted,
+    color: c.muted,
     textAlign: 'center',
     marginTop: 10,
   },

@@ -31,7 +31,8 @@ import {
 } from 'react-native';
 import type { ScreenProps } from '../lib/nav';
 import { stringsFor } from '../lib/strings';
-import { C, L, T, makeT, makeL, type Palette} from '../lib/theme';
+import { Ionicons } from '@expo/vector-icons';
+import { makeT, makeL, type Palette } from '../lib/theme';
 import { usePalette } from '../lib/appTheme';
 import { Card, EmptyState, PillButton, SectionTitle, Switch } from '../components/ui';
 import {
@@ -94,6 +95,7 @@ function minutesUntilSleep(config: AppBlockConfig, now: Date): number | null {
 }
 
 function PermRow({
+  icon,
   title,
   sub,
   granted,
@@ -102,6 +104,7 @@ function PermRow({
   openLabel,
   onOpen,
 }: {
+  icon: keyof typeof Ionicons.glyphMap;
   title: string;
   sub: string;
   granted: boolean;
@@ -113,12 +116,22 @@ function PermRow({
   const c = usePalette(); const t = makeT(c); const l = makeL(c); const styles = makeStyles(c);
   return (
     <View style={styles.permRow}>
+      <View style={styles.permIcon}>
+        <Ionicons name={icon} size={20} color={granted ? c.teal700 : c.amber} />
+      </View>
       <View style={styles.permText}>
         <Text style={styles.permTitle}>{title}</Text>
         <Text style={styles.permSub}>{sub}</Text>
-        <Text style={[styles.permState, granted ? styles.permOk : styles.permBad]}>
-          {granted ? `✓ ${grantedLabel}` : `✕ ${notGrantedLabel}`}
-        </Text>
+        <View style={styles.permStateRow}>
+          <Ionicons
+            name={granted ? 'checkmark-circle' : 'close-circle'}
+            size={15}
+            color={granted ? c.teal500 : c.red}
+          />
+          <Text style={[styles.permState, granted ? styles.permOk : styles.permBad]}>
+            {granted ? grantedLabel : notGrantedLabel}
+          </Text>
+        </View>
       </View>
       {!granted ? (
         <PillButton label={openLabel} onPress={onOpen} variant="peach" small />
@@ -300,7 +313,13 @@ export default function AppBlockScreen({ lang, goTo }: ScreenProps) {
 
   return (
     <ScrollView contentContainerStyle={l.scroll} showsVerticalScrollIndicator={false}>
-      <Pressable onPress={() => goTo('dashboard')} accessibilityRole="button">
+      <Pressable
+        onPress={() => goTo('dashboard')}
+        accessibilityRole="button"
+        accessibilityLabel={s.back}
+        style={({ pressed }) => [styles.backRow, pressed && { opacity: 0.7 }]}
+      >
+        <Ionicons name="chevron-back" size={20} color={c.teal700} />
         <Text style={styles.back}>{s.back}</Text>
       </Pressable>
       <Text style={t.title}>{s.abTitle}</Text>
@@ -335,9 +354,36 @@ export default function AppBlockScreen({ lang, goTo }: ScreenProps) {
             </Card>
           ) : null}
 
+          {/* Master status — the real service state, reference p20 */}
+          <View style={[styles.statusCard, config.blocking_enabled && styles.statusCardOn]}>
+            <View style={styles.statusIcon}>
+              <Ionicons
+                name={config.blocking_enabled ? 'shield-checkmark' : 'shield-outline'}
+                size={26}
+                color={config.blocking_enabled ? c.gold : c.muted}
+              />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={[styles.statusTitle, config.blocking_enabled && styles.statusTitleOn]}>
+                {s.abMaster} — {config.blocking_enabled ? 'ON' : 'OFF'}
+              </Text>
+              <Text style={[styles.statusSub, config.blocking_enabled && styles.statusSubOn]}>
+                {s.abMasterSub}
+              </Text>
+            </View>
+            <Switch
+              value={config.blocking_enabled}
+              onValueChange={(v) => {
+                setSavedMsg(null);
+                setConfig((cfg) => ({ ...cfg, blocking_enabled: v }));
+              }}
+            />
+          </View>
+
           <SectionTitle title={s.abPermissionsTitle} />
           <Card>
             <PermRow
+              icon="accessibility-outline"
               title={s.abPermAccessibility}
               sub={s.abPermAccessibilitySub}
               granted={status?.accessibility === true}
@@ -350,6 +396,7 @@ export default function AppBlockScreen({ lang, goTo }: ScreenProps) {
             />
             <View style={styles.divider} />
             <PermRow
+              icon="bar-chart-outline"
               title={s.abPermUsage}
               sub={s.abPermUsageSub}
               granted={status?.usageAccess === true}
@@ -362,6 +409,7 @@ export default function AppBlockScreen({ lang, goTo }: ScreenProps) {
             />
             <View style={styles.divider} />
             <PermRow
+              icon="layers-outline"
               title={s.abPermOverlay}
               sub={s.abPermOverlaySub}
               granted={status?.overlay === true}
@@ -379,23 +427,6 @@ export default function AppBlockScreen({ lang, goTo }: ScreenProps) {
               small
               style={{ marginTop: 12 }}
             />
-          </Card>
-
-          <SectionTitle title={s.abMaster} />
-          <Card>
-            <View style={styles.toggleRow}>
-              <View style={styles.toggleText}>
-                <Text style={styles.toggleLabel}>{s.abMaster}</Text>
-                <Text style={styles.toggleSub}>{s.abMasterSub}</Text>
-              </View>
-              <Switch
-                value={config.blocking_enabled}
-                onValueChange={(v) => {
-                  setSavedMsg(null);
-                  setConfig((c) => ({ ...c, blocking_enabled: v }));
-                }}
-              />
-            </View>
           </Card>
 
           <SectionTitle title={s.abPrayerTitle} />
@@ -556,7 +587,7 @@ export default function AppBlockScreen({ lang, goTo }: ScreenProps) {
                         blocked ? styles.checkboxOn : styles.checkboxOff,
                       ]}
                     >
-                      {blocked ? <Text style={styles.checkMark}>✓</Text> : null}
+                      {blocked ? <Ionicons name="checkmark" size={16} color={c.onPrimary} /> : null}
                     </View>
                   </Pressable>
                 );
@@ -580,23 +611,72 @@ export default function AppBlockScreen({ lang, goTo }: ScreenProps) {
 
 const makeStyles = (c: Palette) => StyleSheet.create({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12 },
-  back: { fontSize: 16, fontWeight: '700', color: c.teal, marginBottom: 16 },
+  backRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 2,
+    minHeight: 44,
+    alignSelf: 'flex-start',
+    marginBottom: 8,
+    marginLeft: -6,
+    paddingRight: 12,
+  },
+  back: { fontFamily: 'PlusJakartaSans', fontSize: 15, fontWeight: '700', color: c.teal700 },
+  statusCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 14,
+    backgroundColor: c.white,
+    borderWidth: 1,
+    borderColor: c.line,
+    borderRadius: 22,
+    padding: 18,
+    marginTop: 16,
+    shadowColor: '#071321',
+    shadowOpacity: 0.08,
+    shadowRadius: 14,
+    shadowOffset: { width: 0, height: 6 },
+    elevation: 3,
+  },
+  statusCardOn: { backgroundColor: c.teal950, borderColor: c.teal950 },
+  statusIcon: {
+    width: 52,
+    height: 52,
+    borderRadius: 17,
+    backgroundColor: c.teal100,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  statusTitle: { fontFamily: 'PlusJakartaSans', fontSize: 16, fontWeight: '800', color: c.ink },
+  statusTitleOn: { color: c.onPrimary },
+  statusSub: { fontFamily: 'PlusJakartaSans', fontSize: 12.5, color: c.muted, lineHeight: 18, marginTop: 3 },
+  statusSubOn: { color: c.navInactive },
   warnCard: { backgroundColor: c.peach2, borderColor: c.peach, marginTop: 16 },
   warnText: { fontSize: 15, fontWeight: '700', color: c.peachDeep, lineHeight: 21 },
   warnSub: { fontSize: 14, color: c.muted, lineHeight: 20, marginTop: 6 },
   savedText: { fontSize: 14, fontWeight: '700', color: c.teal, marginTop: 12 },
   lockCard: { backgroundColor: c.teal950, borderColor: c.teal950, marginTop: 16 },
-  lockTitle: { color: c.white, fontSize: 20, fontWeight: '800' },
+  lockTitle: { fontFamily: 'PlusJakartaSans', color: c.onPrimary, fontSize: 20, fontWeight: '800' },
   lockBody: { color: c.navInactive, fontSize: 14, lineHeight: 21, marginTop: 8, marginBottom: 16 },
-  permRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 6 },
+  permRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8, minHeight: 56 },
+  permIcon: {
+    width: 42,
+    height: 42,
+    borderRadius: 14,
+    backgroundColor: c.teal100,
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexShrink: 0,
+  },
+  permStateRow: { flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 6 },
   permText: { flex: 1 },
   permTitle: { fontSize: 15, fontWeight: '800', color: c.ink },
   permSub: { fontSize: 13, color: c.muted, lineHeight: 18, marginTop: 2 },
-  permState: { fontSize: 13, fontWeight: '800', marginTop: 6 },
+  permState: { fontFamily: 'PlusJakartaSans', fontSize: 13, fontWeight: '800' },
   permOk: { color: c.teal2 },
   permBad: { color: c.red },
   divider: { height: 1, backgroundColor: c.line, marginVertical: 10 },
-  toggleRow: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 12 },
+  toggleRow: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 12, minHeight: 48 },
   toggleText: { flex: 1 },
   toggleLabel: { fontSize: 15, fontWeight: '800', color: c.ink },
   toggleSub: { fontSize: 13, color: c.muted, lineHeight: 18, marginTop: 2 },
@@ -610,6 +690,8 @@ const makeStyles = (c: Palette) => StyleSheet.create({
     borderRadius: 14,
     paddingHorizontal: 14,
     paddingVertical: 10,
+    minHeight: 50,
+    fontFamily: 'PlusJakartaSans',
     fontSize: 15,
     color: c.ink,
     marginTop: 12,
@@ -620,6 +702,7 @@ const makeStyles = (c: Palette) => StyleSheet.create({
     alignItems: 'center',
     gap: 12,
     paddingVertical: 10,
+    minHeight: 54,
     borderBottomWidth: 1,
     borderBottomColor: c.line,
   },
@@ -636,5 +719,4 @@ const makeStyles = (c: Palette) => StyleSheet.create({
   },
   checkboxOn: { backgroundColor: c.teal, borderColor: c.teal },
   checkboxOff: { backgroundColor: c.white, borderColor: c.line },
-  checkMark: { color: c.white, fontSize: 15, fontWeight: '800' },
 });

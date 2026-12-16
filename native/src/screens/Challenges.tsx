@@ -16,10 +16,11 @@ import { ActivityIndicator, Pressable, ScrollView, Share, StyleSheet, Text, View
 import { apiFetch } from '../lib/api';
 import type { ScreenProps } from '../lib/nav';
 import { stringsFor, type AppLanguage } from '../lib/strings';
-import { C, L, T, makeT, makeL, type Palette} from '../lib/theme';
+import { Ionicons } from '@expo/vector-icons';
+import { makeT, makeL, type Palette } from '../lib/theme';
 import { usePalette } from '../lib/appTheme';
 import { Card, Chip, EmptyState, Input, PillButton, TealHead } from '../components/ui';
-import { HeroImageCard } from '../components/premium';
+import { Avatar, HeroImageCard } from '../components/premium';
 import CHALLENGE_HERO_URI from '../assets-embedded/challenge-hero';
 import {
   acceptChallengeInvite,
@@ -349,9 +350,6 @@ export default function ChallengesScreen({ lang }: ScreenProps) {
 
   return (
     <ScrollView contentContainerStyle={l.scroll} showsVerticalScrollIndicator={false}>
-      <Text style={t.title}>{s.chTitle}</Text>
-      <Text style={[t.sub, { marginBottom: 14 }]}>{s.chSub}</Text>
-
       {/* Featured challenge hero (image only — real challenge data
           stays in the cards below). */}
       <HeroImageCard
@@ -382,9 +380,12 @@ export default function ChallengesScreen({ lang }: ScreenProps) {
                   Day {hero.currentDay} / {hero.totalDays}
                 </Text>
               </View>
-              <Text style={styles.heroStreak}>
-                🔥 {hero.streak} <Text style={styles.heroStreakSub}>{s.chStreakWord}</Text>
-              </Text>
+              <View style={styles.heroStreakRow}>
+                <Ionicons name="flame" size={26} color={c.gold} />
+                <Text style={styles.heroStreak}>
+                  {hero.streak} <Text style={styles.heroStreakSub}>{s.chStreakWord}</Text>
+                </Text>
+              </View>
               <View style={styles.streakGrid}>
                 {gridCells.map((cell, i) => (
                   <View
@@ -396,15 +397,20 @@ export default function ChallengesScreen({ lang }: ScreenProps) {
                       cell === 'missed' && styles.streakMissed,
                     ]}
                   >
-                    <Text
-                      style={[
-                        styles.streakCellText,
-                        cell === 'done' && styles.streakDoneText,
-                        cell === 'today' && styles.streakTodayText,
-                      ]}
-                    >
-                      {cell === 'done' ? '✓' : cell === 'missed' ? '😢' : cell === 'today' ? hero.currentDay : ''}
-                    </Text>
+                    {cell === 'done' ? (
+                      <Ionicons name="checkmark" size={15} color={c.onPrimary} />
+                    ) : cell === 'missed' ? (
+                      <Ionicons name="close" size={14} color={c.red} />
+                    ) : (
+                      <Text
+                        style={[
+                          styles.streakCellText,
+                          cell === 'today' && styles.streakTodayText,
+                        ]}
+                      >
+                        {cell === 'today' ? hero.currentDay : ''}
+                      </Text>
+                    )}
                   </View>
                 ))}
               </View>
@@ -437,7 +443,12 @@ export default function ChallengesScreen({ lang }: ScreenProps) {
               ) : (
                 <Text style={styles.checkedIn}>{s.chCheckedIn}</Text>
               )}
-              <Pressable onPress={() => void leave()} disabled={busyId === hero.challengeId} accessibilityRole="button">
+              <Pressable
+                onPress={() => void leave()}
+                disabled={busyId === hero.challengeId}
+                accessibilityRole="button"
+                style={({ pressed }) => [styles.leaveBtn, pressed && { opacity: 0.7 }]}
+              >
                 <Text style={styles.leave}>{s.chLeave}</Text>
               </Pressable>
             </TealHead>
@@ -458,11 +469,7 @@ export default function ChallengesScreen({ lang }: ScreenProps) {
                 {incoming.map((r, i) =>
                   r.other ? (
                     <View key={r.id} style={styles.friendRow}>
-                      <View style={[styles.avatar, i % 2 === 1 && styles.avatarPeach]}>
-                        <Text style={[styles.avatarText, i % 2 === 1 && styles.avatarTextPeach]}>
-                          {r.other.initial}
-                        </Text>
-                      </View>
+                      <Avatar name={r.other.name} size={44} />
                       <View style={{ flex: 1 }}>
                         <Text style={styles.friendName}>{r.other.name}</Text>
                         <Text style={styles.friendSub}>{s.frSentYou}</Text>
@@ -487,9 +494,7 @@ export default function ChallengesScreen({ lang }: ScreenProps) {
                 )}
                 {invites.map((inv) => (
                   <View key={inv.id} style={styles.friendRow}>
-                    <View style={styles.avatar}>
-                      <Text style={styles.avatarText}>{inv.other?.initial ?? '?'}</Text>
-                    </View>
+                    <Avatar name={inv.other?.name ?? '?'} size={44} />
                     <View style={{ flex: 1 }}>
                       <Text style={styles.friendName}>{inv.other?.name ?? ''}</Text>
                       <Text style={styles.friendSub}>
@@ -550,16 +555,15 @@ export default function ChallengesScreen({ lang }: ScreenProps) {
                 const reqSent = reqSentIds.has(u.id);
                 return (
                   <View key={u.id} style={styles.friendRow}>
-                    <View style={[styles.avatar, i % 2 === 1 && styles.avatarPeach]}>
-                      <Text style={[styles.avatarText, i % 2 === 1 && styles.avatarTextPeach]}>
-                        {u.initial}
-                      </Text>
-                    </View>
+                    <Avatar name={u.name} size={44} />
                     <View style={{ flex: 1 }}>
                       <Text style={styles.friendName}>{u.name}</Text>
-                      <Text style={styles.friendSub}>
-                        ⭐ {typeof u.points === 'number' ? u.points : 0} {s.frPoints}
-                      </Text>
+                      <View style={styles.pointsRow}>
+                        <Ionicons name="star" size={13} color={c.bronze} />
+                        <Text style={styles.friendSub}>
+                          {typeof u.points === 'number' ? u.points : 0} {s.frPoints}
+                        </Text>
+                      </View>
                     </View>
                     <View style={styles.userBtns}>
                       {!isFriend ? (
@@ -643,17 +647,16 @@ export default function ChallengesScreen({ lang }: ScreenProps) {
                         targetUser?.id === u.id && styles.targetRow,
                       ]}
                     >
-                      <View style={[styles.avatar, i % 2 === 1 && styles.avatarPeach]}>
-                        <Text style={[styles.avatarText, i % 2 === 1 && styles.avatarTextPeach]}>
-                          {u.initial}
-                        </Text>
-                      </View>
+                      <Avatar name={u.name} size={44} />
                       <View style={{ flex: 1 }}>
                         <Text style={styles.friendName}>{u.name}</Text>
-                        <Text style={styles.friendSub}>
-                          ⭐ {typeof u.points === 'number' ? u.points : 0} {s.frPoints}
-                          {isFriend ? '' : ` · ${s.frReq}`}
-                        </Text>
+                        <View style={styles.pointsRow}>
+                          <Ionicons name="star" size={13} color={c.bronze} />
+                          <Text style={styles.friendSub}>
+                            {typeof u.points === 'number' ? u.points : 0} {s.frPoints}
+                            {isFriend ? '' : ` · ${s.frReq}`}
+                          </Text>
+                        </View>
                       </View>
                       {isFriend ? (
                         <PillButton
@@ -699,17 +702,16 @@ export default function ChallengesScreen({ lang }: ScreenProps) {
             ) : (
               friendProgress.map(({ friend, progress }, i) => (
                 <View key={friend.id} style={styles.friendRow}>
-                  <View style={[styles.avatar, i % 2 === 1 && styles.avatarPeach]}>
-                    <Text style={[styles.avatarText, i % 2 === 1 && styles.avatarTextPeach]}>
-                      {friend.initial}
-                    </Text>
-                  </View>
+                  <Avatar name={friend.name} size={44} />
                   <View style={{ flex: 1 }}>
                     <Text style={styles.friendName}>{friend.name}</Text>
-                    <Text style={styles.friendSub}>
-                      Day {progress.friend.currentDay} / {progress.friend.totalDays} · 🔥{' '}
-                      {progress.friend.completedDays} din streak
-                    </Text>
+                    <View style={styles.pointsRow}>
+                      <Text style={styles.friendSub}>
+                        Day {progress.friend.currentDay} / {progress.friend.totalDays} ·
+                      </Text>
+                      <Ionicons name="flame" size={13} color={c.bronze} />
+                      <Text style={styles.friendSub}>{progress.friend.completedDays} din streak</Text>
+                    </View>
                   </View>
                   <Text style={styles.rankTag}>{i + 1 === 1 ? '1st' : i + 1 === 2 ? '2nd' : '3rd'}</Text>
                 </View>
@@ -793,7 +795,7 @@ const makeStyles = (c: Palette) => StyleSheet.create({
     lineHeight: 18,
   },
   heroHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: 8 },
-  heroTitle: { fontFamily: 'PlusJakartaSans', fontSize: 17, fontWeight: '800', color: c.white, flex: 1 },
+  heroTitle: { fontFamily: 'PlusJakartaSans', fontSize: 17, fontWeight: '800', color: c.onPrimary, flex: 1 },
   heroTag: {
     fontFamily: 'PlusJakartaSans',
     fontSize: 11,
@@ -805,7 +807,9 @@ const makeStyles = (c: Palette) => StyleSheet.create({
     paddingVertical: 4,
     overflow: 'hidden',
   },
-  heroStreak: { fontFamily: 'PlusJakartaSans', fontSize: 26, fontWeight: '800', color: c.white, marginTop: 12 },
+  heroStreakRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 12 },
+  heroStreak: { fontFamily: 'PlusJakartaSans', fontSize: 26, fontWeight: '800', color: c.onPrimary },
+  pointsRow: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 2 },
   heroStreakSub: { fontSize: 15, fontWeight: '700', color: c.navInactive },
   streakGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 5, marginTop: 10 },
   streakCell: {
@@ -818,14 +822,14 @@ const makeStyles = (c: Palette) => StyleSheet.create({
   },
   streakDone: { backgroundColor: c.teal500 },
   streakToday: { backgroundColor: c.peach, borderWidth: 2, borderColor: c.peachMid },
-  streakMissed: { backgroundColor: '#FDF0ED' },
+  streakMissed: { backgroundColor: c.missedBg },
   streakCellText: { fontFamily: 'PlusJakartaSans', fontSize: 12, fontWeight: '700', color: c.muted },
-  streakDoneText: { color: c.white },
   streakTodayText: { color: c.peachInk },
   heroNote: { fontFamily: 'PlusJakartaSans', fontSize: 12.5, color: c.navInactive, marginTop: 10, lineHeight: 18 },
   heroBtns: { flexDirection: 'row', gap: 8, marginTop: 14 },
   checkedIn: { fontFamily: 'PlusJakartaSans', fontSize: 13, fontWeight: '700', color: c.navInactive, textAlign: 'center', marginTop: 4 },
-  leave: { fontFamily: 'PlusJakartaSans', fontSize: 13, fontWeight: '700', color: c.peachInk, textAlign: 'center', marginTop: 10 },
+  leaveBtn: { minHeight: 44, alignItems: 'center', justifyContent: 'center', marginTop: 4 },
+  leave: { fontFamily: 'PlusJakartaSans', fontSize: 13, fontWeight: '700', color: c.gold, textAlign: 'center' },
   friendRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: c.line },
   reqBtns: { flexDirection: 'row', gap: 6 },
   userBtns: { flexDirection: 'column', gap: 6, alignItems: 'flex-end' },
@@ -835,10 +839,6 @@ const makeStyles = (c: Palette) => StyleSheet.create({
     paddingHorizontal: 8,
     marginHorizontal: -8,
   },
-  avatar: { width: 44, height: 44, borderRadius: 22, backgroundColor: c.teal700, alignItems: 'center', justifyContent: 'center' },
-  avatarPeach: { backgroundColor: c.peachMid },
-  avatarText: { fontFamily: 'PlusJakartaSans', fontSize: 17, fontWeight: '800', color: c.white },
-  avatarTextPeach: { color: c.white },
   friendName: { fontFamily: 'PlusJakartaSans', fontSize: 15, fontWeight: '700', color: c.ink, flex: 1 },
   friendSub: { fontFamily: 'PlusJakartaSans', fontSize: 12.5, color: c.muted, marginTop: 2 },
   rankTag: {
@@ -852,7 +852,7 @@ const makeStyles = (c: Palette) => StyleSheet.create({
     paddingVertical: 4,
     overflow: 'hidden',
   },
-  dareCard: { backgroundColor: c.peach, borderWidth: 1, borderColor: c.peach, borderRadius: 20, padding: 16, marginBottom: 12 },
+  dareCard: { backgroundColor: c.peach, borderWidth: 1, borderColor: c.line, borderRadius: 22, padding: 18, marginBottom: 12 },
   dareTitle: { fontFamily: 'PlusJakartaSans', fontSize: 15.5, fontWeight: '800', color: c.peachInk },
   dareBody: { fontFamily: 'PlusJakartaSans', fontSize: 14, color: c.peachInk, lineHeight: 22, marginTop: 6, marginBottom: 12 },
   dareText: { fontFamily: 'PlusJakartaSans', fontSize: 14, fontWeight: '700', color: c.peachInk, lineHeight: 20, marginTop: 10 },

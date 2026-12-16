@@ -154,6 +154,7 @@ export default function TasbihDesignScreen({ lang, user }: ScreenProps) {
             <Pressable
               onPress={() => void handleDelete(item.id)}
               style={styles.deleteBadge}
+              hitSlop={10}
               accessibilityRole="button"
               accessibilityLabel={`${s.tasDelete}: ${item.name}`}
             >
@@ -241,7 +242,9 @@ const makeStyles = (c: Palette) => StyleSheet.create({
     color: c.ink,
   },
   previewArea: {
-    backgroundColor: '#E2EEEA',
+    backgroundColor: c.tint,
+    borderWidth: 1,
+    borderColor: c.bronze,
     borderRadius: S.radiusSm,
     alignItems: 'center',
     justifyContent: 'center',
@@ -258,12 +261,16 @@ const makeStyles = (c: Palette) => StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
   rowWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   swatch: {
-    padding: 3,
+    padding: 5,
+    minWidth: 48,
+    minHeight: 48,
+    alignItems: 'center',
+    justifyContent: 'center',
     borderRadius: 999,
     borderWidth: 2,
     borderColor: 'transparent',
   },
-  swatchOn: { borderColor: c.teal700, backgroundColor: c.teal100 },
+  swatchOn: { borderColor: c.bronze, backgroundColor: c.teal100 },
   saveAs: {
     width: 76,
     height: 76,
@@ -278,7 +285,7 @@ const makeStyles = (c: Palette) => StyleSheet.create({
   saveAsPlus: { fontFamily: F.sans, fontSize: 24, fontWeight: '700', color: c.teal700, lineHeight: 26 },
   saveAsText: {
     fontFamily: F.sans,
-    fontSize: 9.5,
+    fontSize: 10.5,
     fontWeight: '700',
     color: c.teal700,
     textAlign: 'center',
@@ -297,16 +304,16 @@ const makeStyles = (c: Palette) => StyleSheet.create({
   savedName: { fontFamily: F.sans, fontSize: 11, fontWeight: '700', color: c.ink, marginTop: 4 },
   deleteBadge: {
     position: 'absolute',
-    top: -7,
-    right: -7,
-    width: 22,
-    height: 22,
-    borderRadius: 11,
+    top: -9,
+    right: -9,
+    width: 28,
+    height: 28,
+    borderRadius: 14,
     backgroundColor: c.red,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  deleteBadgeText: { color: c.white, fontSize: 14, fontWeight: '800', lineHeight: 16 },
+  deleteBadgeText: { color: c.onPrimary, fontSize: 15, fontWeight: '800', lineHeight: 17 },
   empty: { fontFamily: F.sans, fontSize: 13, color: c.muted, marginTop: 8 },
   shapeCell: {
     alignItems: 'center',
@@ -318,9 +325,10 @@ const makeStyles = (c: Palette) => StyleSheet.create({
     paddingBottom: 8,
     paddingHorizontal: 6,
     minWidth: 62,
+    minHeight: 84,
   },
-  shapeCellOn: { borderColor: c.teal700, backgroundColor: c.teal100 },
+  shapeCellOn: { borderColor: c.bronze, backgroundColor: c.teal100 },
   shapeLabel: { fontFamily: F.sans, fontSize: 11, fontWeight: '700', color: c.muted, marginTop: 6 },
-  shapeLabelOn: { color: c.teal900 },
+  shapeLabelOn: { color: c.teal700 },
   chipRow: { flexDirection: 'row', flexWrap: 'wrap', marginBottom: 8 },
 });

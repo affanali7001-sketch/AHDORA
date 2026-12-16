@@ -12,7 +12,8 @@ import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { ScreenProps } from '../lib/nav';
 import { stringsFor, type AppLanguage } from '../lib/strings';
-import { C, F, L, T, makeT, makeL, type Palette} from '../lib/theme';
+import { F, makeT, makeL, type Palette } from '../lib/theme';
+import { Ionicons } from '@expo/vector-icons';
 import { usePalette } from '../lib/appTheme';
 import { Card, Chip, EmptyState, PillButton, ProgressBar } from '../components/ui';
 import { HeroImageCard } from '../components/premium';
@@ -141,7 +142,7 @@ export default function DashboardScreen({ lang, user, goTo }: ScreenProps) {
       <Text style={t.title}>{s.dashTitle}</Text>
       <Text style={[t.sub, { marginBottom: 14 }]}>{s.dashSub}</Text>
 
-      {/* Daily reflection — verified Verse of the Day (same pick as Home). */}
+      {/* Daily reflection — curated Verse of the Day (same pick as Home). */}
       {(() => {
         const verse = CURATED_AYAHS[new Date().getDate() % CURATED_AYAHS.length];
         return (
@@ -152,11 +153,9 @@ export default function DashboardScreen({ lang, user, goTo }: ScreenProps) {
             subtitle={lang === 'hi' ? verse.meaning : verse.english}
             actionLabel={s.tileLifeAyahs}
             onAction={() => goTo('lifeAyahs')}
-            height={230}
+            height={215}
           >
-            <Text style={{ fontFamily: F.arabic, color: '#F5EBDD', fontSize: 20, lineHeight: 32, marginTop: 8 }}>
-              {verse.arabic}
-            </Text>
+            <Text style={styles.verseArabic}>{verse.arabic}</Text>
           </HeroImageCard>
         );
       })()}
@@ -168,26 +167,30 @@ export default function DashboardScreen({ lang, user, goTo }: ScreenProps) {
           {/* 2×2 stat grid — real values only */}
           <View style={styles.statGrid}>
             <View style={styles.stat}>
+              <Ionicons name="moon-outline" size={18} color={c.bronze} />
               <Text style={styles.statValue}>
                 {prayedCount !== null ? `${prayedCount} / 5` : '—'}
               </Text>
               <Text style={styles.statLabel}>{s.dashSalah}</Text>
             </View>
             <View style={styles.stat}>
+              <Ionicons name="school-outline" size={18} color={c.bronze} />
               <Text style={styles.statValue}>
                 {stats ? `${stats.todayFocusMinutes} min` : '—'}
               </Text>
               <Text style={styles.statLabel}>{s.dashStudy}</Text>
             </View>
             <View style={styles.stat}>
+              <Ionicons name="timer-outline" size={18} color={c.bronze} />
               <Text style={styles.statValue}>
                 {stats ? `${stats.todayFocusMinutes} min` : '—'}
               </Text>
               <Text style={styles.statLabel}>{s.dashFocus}</Text>
             </View>
             <View style={styles.stat}>
+              <Ionicons name="flame-outline" size={18} color={c.bronze} />
               <Text style={styles.statValue}>
-                {challenge ? `🔥 ${challenge.streak}` : '—'}
+                {challenge ? `${challenge.streak}` : '—'}
               </Text>
               <Text style={styles.statLabel}>{s.dashStreak}</Text>
             </View>
@@ -282,8 +285,9 @@ const makeStyles = (c: Palette) => StyleSheet.create({
     backgroundColor: c.white,
     borderWidth: 1,
     borderColor: c.line,
-    borderRadius: 18,
-    padding: 14,
+    borderRadius: 20,
+    padding: 16,
+    gap: 4,
   },
   statValue: {
     fontFamily: F.sans,
@@ -298,6 +302,15 @@ const makeStyles = (c: Palette) => StyleSheet.create({
     fontWeight: '600',
     color: c.muted,
     marginTop: 2,
+  },
+  verseArabic: {
+    fontFamily: F.arabic,
+    color: '#F5EBDD',
+    fontSize: 20,
+    lineHeight: 34,
+    marginTop: 8,
+    writingDirection: 'rtl',
+    textAlign: 'right',
   },
   rowBetween: {
     flexDirection: 'row',

@@ -1,5 +1,9 @@
 /**
- * Signup screen — real account creation against the live API.
+ * Signup screen (batch 1, reference image 07) — Madinah hero header,
+ * name/email/password/confirm, required Terms & Privacy checkbox
+ * (UI gate only; the API contract is unchanged and nothing extra is
+ * sent). No phone field, no Google/Apple buttons. Real account
+ * creation against the live API.
  * Mirrors Login.tsx: calls signup() from api.ts (CSRF + manual
  * cookie jar), surfaces the server's error message. The server
  * requires name 2–60 chars and password 12–128 chars, so the
@@ -35,9 +39,11 @@ import {
   skipNotificationsAfterAuth,
 } from '../lib/notificationPrompt';
 import { stringsFor } from '../lib/strings';
-import { C, L, T, makeT, makeL, type Palette} from '../lib/theme';
+import { F, S, makeT, makeL, type Palette } from '../lib/theme';
 import { usePalette } from '../lib/appTheme';
-import { Card, PillButton } from '../components/ui';
+import { Ionicons } from '@expo/vector-icons';
+import { Card, Checkbox, PillButton } from '../components/ui';
+import { BrandHero, PrimaryButton } from '../components/premium';
 
 export default function SignupScreen({ lang, goTo, onLoginSuccess }: ScreenProps) {
   const c = usePalette(); const t = makeT(c); const l = makeL(c); const styles = makeStyles(c);
@@ -48,6 +54,8 @@ export default function SignupScreen({ lang, goTo, onLoginSuccess }: ScreenProps
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  // Terms & Privacy agreement — required before the API is called.
+  const [agreedToTerms, setAgreedToTerms] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -93,6 +101,14 @@ export default function SignupScreen({ lang, goTo, onLoginSuccess }: ScreenProps
     // both entries must match, so a typo cannot lock the user out.
     if (password !== confirmPassword) {
       setError(s.passwordsNoMatch);
+      return;
+    }
+    if (!agreedToTerms) {
+      setError(
+        lang === 'hi'
+          ? 'Aage badhne ke liye Terms & Privacy Policy se agree karna zaroori hai.'
+          : 'Please agree to the Terms & Privacy Policy to continue.',
+      );
       return;
     }
     setBusy(true);
@@ -158,12 +174,7 @@ export default function SignupScreen({ lang, goTo, onLoginSuccess }: ScreenProps
       showsVerticalScrollIndicator={false}
       keyboardShouldPersistTaps="handled"
     >
-      <Pressable onPress={() => goTo('welcome')} accessibilityRole="button">
-        <Text style={styles.back}>← {s.back}</Text>
-      </Pressable>
-
-      <Text style={styles.salamArabic}>{s.salamArabic}</Text>
-      <Text style={styles.salam}>{s.salam}</Text>
+      <BrandHero height={170} />
       <Text style={styles.title}>{s.signupTitle}</Text>
       <Text style={styles.sub}>{s.signupSub}</Text>
 
@@ -216,36 +227,43 @@ export default function SignupScreen({ lang, goTo, onLoginSuccess }: ScreenProps
       ) : (
         <>
           <Text style={t.label}>{s.fullName}</Text>
-      <TextInput
-        style={styles.input}
-        value={name}
-        onChangeText={setName}
-        placeholder={s.namePlaceholder}
-        placeholderTextColor={c.muted}
-        autoCapitalize="words"
-        autoCorrect={false}
-        autoComplete="name"
-        editable={!busy}
-      />
+      <View style={styles.inputRow}>
+        <Ionicons name="person-outline" size={19} color={c.muted} />
+        <TextInput
+          style={styles.input}
+          value={name}
+          onChangeText={setName}
+          placeholder={s.namePlaceholder}
+          placeholderTextColor={c.muted}
+          autoCapitalize="words"
+          autoCorrect={false}
+          autoComplete="name"
+          editable={!busy}
+        />
+      </View>
 
       <Text style={t.label}>{s.email}</Text>
-      <TextInput
-        style={styles.input}
-        value={email}
-        onChangeText={setEmail}
-        placeholder={s.emailPlaceholder}
-        placeholderTextColor={c.muted}
-        keyboardType="email-address"
-        autoCapitalize="none"
-        autoCorrect={false}
-        autoComplete="email"
-        editable={!busy}
-      />
+      <View style={styles.inputRow}>
+        <Ionicons name="mail-outline" size={19} color={c.muted} />
+        <TextInput
+          style={styles.input}
+          value={email}
+          onChangeText={setEmail}
+          placeholder={s.emailPlaceholder}
+          placeholderTextColor={c.muted}
+          keyboardType="email-address"
+          autoCapitalize="none"
+          autoCorrect={false}
+          autoComplete="email"
+          editable={!busy}
+        />
+      </View>
 
       <Text style={t.label}>{s.password}</Text>
-      <View style={styles.passwordRow}>
+      <View style={styles.inputRow}>
+        <Ionicons name="lock-closed-outline" size={19} color={c.muted} />
         <TextInput
-          style={styles.passwordInput}
+          style={styles.input}
           value={password}
           onChangeText={setPassword}
           placeholder="••••••••••••"
@@ -258,16 +276,26 @@ export default function SignupScreen({ lang, goTo, onLoginSuccess }: ScreenProps
           onFocus={scrollPasswordIntoView}
           onSubmitEditing={submit}
         />
-        <Pressable onPress={() => setShowPassword((v) => !v)} accessibilityRole="button">
-          <Text style={styles.showToggle}>{showPassword ? s.hide : s.show}</Text>
+        <Pressable
+          onPress={() => setShowPassword((v) => !v)}
+          accessibilityRole="button"
+          accessibilityLabel={showPassword ? s.hide : s.show}
+          style={styles.eyeBtn}
+        >
+          <Ionicons
+            name={showPassword ? 'eye-off-outline' : 'eye-outline'}
+            size={21}
+            color={c.muted}
+          />
         </Pressable>
       </View>
       <Text style={t.note}>{s.passwordHint}</Text>
 
       <Text style={t.label}>{s.confirmPassword}</Text>
-      <View style={styles.passwordRow}>
+      <View style={styles.inputRow}>
+        <Ionicons name="lock-closed-outline" size={19} color={c.muted} />
         <TextInput
-          style={styles.passwordInput}
+          style={styles.input}
           value={confirmPassword}
           onChangeText={setConfirmPassword}
           placeholder="••••••••••••"
@@ -280,20 +308,50 @@ export default function SignupScreen({ lang, goTo, onLoginSuccess }: ScreenProps
           onFocus={scrollPasswordIntoView}
           onSubmitEditing={submit}
         />
-        <Pressable onPress={() => setShowConfirmPassword((v) => !v)} accessibilityRole="button">
-          <Text style={styles.showToggle}>{showConfirmPassword ? s.hide : s.show}</Text>
+        <Pressable
+          onPress={() => setShowConfirmPassword((v) => !v)}
+          accessibilityRole="button"
+          accessibilityLabel={showConfirmPassword ? s.hide : s.show}
+          style={styles.eyeBtn}
+        >
+          <Ionicons
+            name={showConfirmPassword ? 'eye-off-outline' : 'eye-outline'}
+            size={21}
+            color={c.muted}
+          />
         </Pressable>
       </View>
+
+      <Checkbox
+        checked={agreedToTerms}
+        onChange={setAgreedToTerms}
+        disabled={busy}
+        label={
+          lang === 'hi'
+            ? 'Mujhe Terms & Privacy Policy manzoor hai'
+            : 'I agree to the Terms & Privacy Policy'
+        }
+      />
 
       {error ? <Text style={t.error}>{error}</Text> : null}
       {notice ? <Text style={t.note}>{notice}</Text> : null}
 
-      <View style={{ marginTop: 16 }}>
-        <PillButton label={`${s.createAccount} →`} onPress={submit} disabled={busy} busy={busy} />
+      <View style={{ marginTop: 14 }}>
+        <PrimaryButton
+          label={`${s.createAccount} →`}
+          onPress={submit}
+          disabled={busy}
+          busy={busy}
+          block
+        />
       </View>
       {busy ? <Text style={t.note}>{s.creatingAccount}</Text> : null}
 
-      <Pressable onPress={() => goTo('login')} accessibilityRole="button">
+      <Pressable
+        onPress={() => goTo('login')}
+        accessibilityRole="button"
+        style={styles.loginLinkWrap}
+      >
         <Text style={styles.loginLink}>{s.alreadyHaveAccount}</Text>
       </Pressable>
         </>
@@ -304,62 +362,61 @@ export default function SignupScreen({ lang, goTo, onLoginSuccess }: ScreenProps
 }
 
 const makeStyles = (c: Palette) => StyleSheet.create({
-  back: { fontSize: 15, fontWeight: '700', color: c.teal, marginBottom: 20 },
-  salamArabic: {
-    fontSize: 26,
-    color: c.teal,
-    textAlign: 'center',
-    marginBottom: 6,
-  },
-  salam: {
-    fontSize: 22,
-    fontWeight: '800',
-    color: c.teal900,
-    textAlign: 'center',
-    marginBottom: 26,
-  },
   title: {
-    fontSize: 34,
+    fontFamily: F.sans,
+    fontSize: 26,
     fontWeight: '800',
     color: c.ink,
     textAlign: 'center',
     letterSpacing: -0.5,
   },
   sub: {
-    fontSize: 15,
+    fontFamily: F.sans,
+    fontSize: 14,
     color: c.muted,
     textAlign: 'center',
-    marginTop: 8,
-    marginBottom: 24,
+    lineHeight: 22,
+    marginTop: 6,
+    marginBottom: 22,
   },
-  input: {
-    backgroundColor: c.white,
-    borderWidth: 1,
-    borderColor: c.line,
-    borderRadius: 14,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-    fontSize: 15,
-    color: c.ink,
-    marginBottom: 16,
-  },
-  passwordRow: {
+  inputRow: {
     flexDirection: 'row',
     alignItems: 'center',
+    gap: 10,
     backgroundColor: c.white,
     borderWidth: 1,
     borderColor: c.line,
-    borderRadius: 14,
-    paddingHorizontal: 14,
-    marginBottom: 8,
+    borderRadius: S.radiusSm,
+    paddingLeft: 16,
+    paddingRight: 6,
+    marginBottom: 14,
+    minHeight: 52,
   },
-  passwordInput: { flex: 1, paddingVertical: 12, fontSize: 15, color: c.ink },
-  showToggle: { color: c.teal, fontWeight: '700', fontSize: 14, marginLeft: 8 },
+  input: {
+    flex: 1,
+    fontFamily: F.sans,
+    paddingVertical: 13,
+    fontSize: 15,
+    color: c.ink,
+    minHeight: 52,
+  },
+  eyeBtn: {
+    width: S.touchSm,
+    height: S.touchSm,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  loginLinkWrap: {
+    minHeight: S.touchSm,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 8,
+  },
   loginLink: {
+    fontFamily: F.sans,
     fontSize: 14,
     fontWeight: '700',
-    color: c.teal,
+    color: c.goldDeep,
     textAlign: 'center',
-    marginTop: 20,
   },
 });

@@ -148,11 +148,11 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 4 },
     elevation: 6,
   },
-  dim: { opacity: 0.2 },
+  dim: { opacity: 0.35 },
   labelWrap: {
     ...StyleSheet.absoluteFill,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  label: { fontFamily: F.arabic, fontWeight: '700' },
+  label: { fontFamily: F.arabic, fontWeight: '700', lineHeight: 22 },
 });

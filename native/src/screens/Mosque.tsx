@@ -13,7 +13,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Linking, ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { ScreenProps } from '../lib/nav';
 import { stringsFor } from '../lib/strings';
-import { C, L, T, makeT, makeL, type Palette} from '../lib/theme';
+import { C, F, L, T, makeT, makeL, type Palette} from '../lib/theme';
 import { usePalette } from '../lib/appTheme';
 import { Card, Field, Input, PillButton } from '../components/ui';
 import { getProfile } from '../lib/apiSocial';
@@ -111,7 +111,9 @@ export default function MosqueScreen({ lang }: ScreenProps) {
           <PillButton label={s.retry} onPress={() => void runSearch(city)} />
         </Card>
       ) : mosques.length === 0 ? (
-        <Text style={styles.note}>{s.mosqueNoResults}</Text>
+        <Card>
+          <Text style={styles.note}>{s.mosqueNoResults}</Text>
+        </Card>
       ) : (
         mosques.map((m) => (
           <Card key={m.id}>
@@ -135,15 +137,15 @@ export default function MosqueScreen({ lang }: ScreenProps) {
 
 const makeStyles = (c: Palette) => StyleSheet.create({
   center: { alignItems: 'center', paddingVertical: 32 },
-  note: { fontFamily: 'PlusJakartaSans', fontSize: 13, color: c.muted, marginTop: 10, textAlign: 'center', lineHeight: 18 },
+  note: { fontFamily: F.sans, fontSize: 13, color: c.muted, marginTop: 10, textAlign: 'center', lineHeight: 18 },
   head: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: 8 },
-  name: { fontFamily: 'PlusJakartaSans', fontSize: 15.5, fontWeight: '800', color: c.ink, flex: 1 },
+  name: { fontFamily: F.sans, fontSize: 15.5, fontWeight: '800', color: c.ink, flex: 1 },
   distance: {
-    fontFamily: 'PlusJakartaSans',
-    fontSize: 11,
+    fontFamily: F.sans,
+    fontSize: 11.5,
     fontWeight: '800',
     backgroundColor: c.teal100,
-    color: c.teal900,
+    color: c.bronze,
     borderRadius: 999,
     paddingHorizontal: 9,
     paddingVertical: 4,

@@ -59,7 +59,8 @@ import {
   View,
 } from 'react-native';
 import { stringsFor, type AppLanguage } from '../lib/strings';
-import { C, F, S, makeT, makeL, type Palette} from '../lib/theme';
+import { F, S, makeT, makeL, type Palette } from '../lib/theme';
+import { Ionicons } from '@expo/vector-icons';
 import { usePalette } from '../lib/appTheme';
 import { Chip, Input, PillButton, Switch } from './ui';
 import {
@@ -372,7 +373,7 @@ export default function TilawahPlayer({
             accessibilityLabel="Stop audio"
             hitSlop={8}
           >
-            <Text style={styles.dismissGlyph}>✕</Text>
+            <Ionicons name="close" size={15} color={c.navInactive} />
           </Pressable>
         ) : null}
       </View>
@@ -400,7 +401,7 @@ export default function TilawahPlayer({
         <Text style={styles.reciterName} numberOfLines={1}>
           {reciterFor(audio.reciterId).name}
         </Text>
-        <Text style={styles.reciterChevron}>›</Text>
+        <Ionicons name="chevron-forward" size={15} color={c.gold} />
       </Pressable>
 
       {/* 4 — ayah seek bar (drag it) + elapsed / total on the right.
@@ -439,14 +440,15 @@ export default function TilawahPlayer({
           accessibilityLabel="Previous surah"
           hitSlop={10}
         >
-          <Text
-            style={[
-              styles.surahStepGlyph,
-              (currentSurah === null || currentSurah <= 1) && styles.glyphDim,
-            ]}
-          >
-            ‹
-          </Text>
+          <Ionicons
+            name="chevron-back"
+            size={24}
+            color={
+              currentSurah === null || currentSurah <= 1
+                ? 'rgba(255,255,255,0.35)'
+                : c.onPrimary
+            }
+          />
         </Pressable>
         <Pressable
           onPress={() => prevQuranAyah()}
@@ -456,9 +458,11 @@ export default function TilawahPlayer({
           accessibilityLabel="Previous ayah"
           hitSlop={10}
         >
-          <Text style={[styles.ayahStepGlyph, !audioActive && styles.glyphDim]}>
-            ⏮
-          </Text>
+          <Ionicons
+            name="play-skip-back"
+            size={21}
+            color={audioActive ? c.onPrimary : 'rgba(255,255,255,0.35)'}
+          />
         </Pressable>
         <Pressable
           onPress={onPlayPause}
@@ -470,7 +474,7 @@ export default function TilawahPlayer({
           {audio.busy && audioActive ? (
             <ActivityIndicator color={c.onPrimary} size="large" />
           ) : (
-            <Text style={styles.playGlyph}>{audio.playing ? '❚❚' : '▶'}</Text>
+            <Ionicons name={audio.playing ? 'pause' : 'play'} size={26} color={c.onPrimary} />
           )}
         </Pressable>
         <Pressable
@@ -481,9 +485,11 @@ export default function TilawahPlayer({
           accessibilityLabel="Next ayah"
           hitSlop={10}
         >
-          <Text style={[styles.ayahStepGlyph, !audioActive && styles.glyphDim]}>
-            ⏭
-          </Text>
+          <Ionicons
+            name="play-skip-forward"
+            size={21}
+            color={audioActive ? c.onPrimary : 'rgba(255,255,255,0.35)'}
+          />
         </Pressable>
         <Pressable
           onPress={() => void jumpSurah(1)}
@@ -495,14 +501,15 @@ export default function TilawahPlayer({
           accessibilityLabel="Next surah"
           hitSlop={10}
         >
-          <Text
-            style={[
-              styles.surahStepGlyph,
-              (currentSurah === null || currentSurah >= 114) && styles.glyphDim,
-            ]}
-          >
-            ›
-          </Text>
+          <Ionicons
+            name="chevron-forward"
+            size={24}
+            color={
+              currentSurah === null || currentSurah >= 114
+                ? 'rgba(255,255,255,0.35)'
+                : c.onPrimary
+            }
+          />
         </Pressable>
       </View>
 
@@ -564,7 +571,7 @@ export default function TilawahPlayer({
           accessibilityLabel={s.tilawahRepeat}
         >
           <Text style={[styles.pillText, audio.repeatMode !== 'off' && styles.pillTextOn]}>
-            ↻ {repeatLabel}
+            {repeatLabel}
           </Text>
         </Pressable>
         <Pressable
@@ -573,7 +580,7 @@ export default function TilawahPlayer({
           accessibilityRole="button"
           accessibilityLabel={s.reciterTitle}
         >
-          <Text style={styles.pillText}>♪</Text>
+          <Ionicons name="musical-notes-outline" size={16} color={c.onPrimary} />
         </Pressable>
         <Pressable
           onPress={onOpenList}
@@ -581,7 +588,7 @@ export default function TilawahPlayer({
           accessibilityRole="button"
           accessibilityLabel="Surah list"
         >
-          <Text style={styles.pillText}>☰</Text>
+          <Ionicons name="list-outline" size={17} color={c.onPrimary} />
         </Pressable>
       </View>
       {audio.sleepTimer ? (
@@ -643,7 +650,7 @@ export default function TilawahPlayer({
               accessibilityLabel={s.understandClose}
               hitSlop={8}
             >
-              <Text style={styles.dismissGlyph}>✕</Text>
+              <Ionicons name="close" size={15} color={c.navInactive} />
             </Pressable>
           </View>
           <Input
@@ -681,7 +688,7 @@ export default function TilawahPlayer({
                       </Text>
                       <Text style={styles.reciterRowMeta}>{r.bitrate} · EveryAyah</Text>
                     </Pressable>
-                    {selected ? <Text style={styles.reciterCheck}>✓</Text> : null}
+                    {selected ? <Ionicons name="checkmark" size={18} color={c.gold} /> : null}
                     <Pressable
                       onPress={() => void previewReciter(r.id)}
                       disabled={previewBusyId !== null}
@@ -693,7 +700,7 @@ export default function TilawahPlayer({
                       {previewing ? (
                         <ActivityIndicator color={c.navy} size="small" />
                       ) : (
-                        <Text style={styles.previewGlyph}>▶</Text>
+                        <Ionicons name="play" size={15} color={c.onPrimary} />
                       )}
                     </Pressable>
                   </View>
@@ -765,8 +772,8 @@ export default function TilawahPlayer({
 
 const makeStyles = (c: Palette) => StyleSheet.create({
   card: {
-    borderRadius: 16,
-    paddingHorizontal: 14,
+    borderRadius: 22,
+    paddingHorizontal: 16,
     paddingVertical: 12,
     marginTop: 12,
     shadowColor: c.teal950,
@@ -788,9 +795,9 @@ const makeStyles = (c: Palette) => StyleSheet.create({
     flexShrink: 1,
   },
   dismissBtn: {
-    width: 24,
-    height: 24,
-    borderRadius: 12,
+    width: 30,
+    height: 30,
+    borderRadius: 15,
     backgroundColor: 'rgba(255,255,255,0.12)',
     alignItems: 'center',
     justifyContent: 'center',
@@ -811,7 +818,7 @@ const makeStyles = (c: Palette) => StyleSheet.create({
     color: c.onPrimary,
     flexShrink: 1,
   },
-  surahArabic: { fontFamily: F.arabic, fontSize: 18, color: c.onPrimary, flexShrink: 0 },
+  surahArabic: { fontFamily: F.arabic, fontSize: 18, color: c.gold, flexShrink: 0, writingDirection: 'rtl', textAlign: 'right' },
   /* 3 — reciter row: a choice, not a card. */
   reciterLine: {
     flexDirection: 'row',
@@ -820,7 +827,7 @@ const makeStyles = (c: Palette) => StyleSheet.create({
     alignSelf: 'flex-start',
     marginTop: 2,
   },
-  reciterName: { fontFamily: F.sans, fontSize: 12.5, color: c.skyBlue },
+  reciterName: { fontFamily: F.sans, fontSize: 12.5, color: c.gold },
   reciterChevron: { fontSize: 14, color: c.skyBlue },
   /* 4 — ayah seek bar (draggable, thumb) + time. */
   scrubTouch: { height: 24, justifyContent: 'center', marginTop: 4 },
@@ -830,13 +837,13 @@ const makeStyles = (c: Palette) => StyleSheet.create({
     backgroundColor: 'rgba(255,255,255,0.22)',
     overflow: 'hidden',
   },
-  scrubFill: { height: 4, borderRadius: 2, backgroundColor: c.skyBlue },
+  scrubFill: { height: 4, borderRadius: 2, backgroundColor: c.gold },
   scrubThumb: {
     position: 'absolute',
     width: 10,
     height: 10,
     borderRadius: 5,
-    backgroundColor: c.skyBlue,
+    backgroundColor: c.gold,
     marginLeft: -5,
   },
   timeRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 },
@@ -868,7 +875,9 @@ const makeStyles = (c: Palette) => StyleSheet.create({
     width: 56,
     height: 56,
     borderRadius: 28,
-    backgroundColor: c.skyBlue,
+    backgroundColor: c.teal700,
+    borderWidth: 1.5,
+    borderColor: c.gold,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -892,7 +901,7 @@ const makeStyles = (c: Palette) => StyleSheet.create({
     marginTop: 8,
   },
   pill: {
-    minHeight: 30,
+    minHeight: 36,
     minWidth: 40,
     paddingHorizontal: 10,
     borderRadius: 999,
@@ -900,13 +909,13 @@ const makeStyles = (c: Palette) => StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  pillOn: { backgroundColor: c.skyBlue },
+  pillOn: { backgroundColor: c.teal700 },
   pillText: { fontFamily: F.sans, fontSize: 12.5, fontWeight: '700', color: c.onPrimary },
   pillTextOn: { color: c.onPrimary },
   sleepStatus: {
     fontFamily: F.sans,
     fontSize: 12.5,
-    color: c.skyBlue,
+    color: c.gold,
     textAlign: 'center',
     marginTop: 6,
   },
@@ -942,7 +951,7 @@ const makeStyles = (c: Palette) => StyleSheet.create({
     paddingVertical: 10,
     marginBottom: 6,
   },
-  reciterRowOn: { backgroundColor: 'rgba(135,165,217,0.28)' },
+  reciterRowOn: { backgroundColor: 'rgba(22,135,125,0.30)' },
   reciterMain: { flex: 1 },
   reciterRowName: { fontFamily: F.sans, fontSize: 14.5, fontWeight: '700', color: c.onPrimary },
   reciterRowMeta: { fontFamily: F.sans, fontSize: 12, color: c.navInactive, marginTop: 2 },
@@ -951,7 +960,7 @@ const makeStyles = (c: Palette) => StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: c.skyBlue,
+    backgroundColor: c.teal700,
     alignItems: 'center',
     justifyContent: 'center',
     flexShrink: 0,

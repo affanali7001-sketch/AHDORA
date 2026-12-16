@@ -2,7 +2,8 @@
  * Tasbeeh — rebuilt to Mihrab's Tasbih counter design (screenshots,
  * re-implemented from scratch in AHDORA's own code).
  *
- * Full-screen black counter: the dhikr in big white text, a HUGE count
+ * Full-screen counter (navy in dark, warm ivory in light): the dhikr
+ * in big text, a HUGE count
  * with "out of N" below it, and a vertical string of flower beads on
  * the right — counted beads are lit in the user's design colour,
  * upcoming beads are dimmed, and more light up as the count rises.
@@ -67,7 +68,8 @@ import { StatusBar } from 'expo-status-bar';
 import * as Haptics from 'expo-haptics';
 import type { ScreenProps } from '../lib/nav';
 import { stringsFor } from '../lib/strings';
-import { F } from '../lib/theme';
+import { F, type Palette } from '../lib/theme';
+import { useAppTheme, usePalette } from '../lib/appTheme';
 import TasbihBead from '../components/TasbihBead';
 import {
   loadRunningCount,
@@ -116,6 +118,9 @@ function completeHaptic(): void {
 }
 
 export default function TasbeehScreen({ lang, user, goTo, goBack }: ScreenProps) {
+  const c = usePalette();
+  const { dark } = useAppTheme();
+  const styles = makeStyles(c);
   const s = stringsFor(lang);
   const uid = user?.id ?? 'anon';
   const [dhikrIndex, setDhikrIndex] = useState(0);
@@ -242,7 +247,7 @@ export default function TasbeehScreen({ lang, user, goTo, goBack }: ScreenProps)
       showsVerticalScrollIndicator={false}
       keyboardShouldPersistTaps="handled"
     >
-      <StatusBar style="light" />
+      <StatusBar style={dark ? 'light' : 'dark'} />
 
       {/* Header: title + Design button. */}
       <View style={styles.header}>
@@ -397,7 +402,7 @@ export default function TasbeehScreen({ lang, user, goTo, goBack }: ScreenProps)
           value={customText}
           onChangeText={setCustomText}
           placeholder={s.tasCustom}
-          placeholderTextColor="#666666"
+          placeholderTextColor={c.muted}
           keyboardType="number-pad"
           onSubmitEditing={applyCustomTarget}
           onBlur={applyCustomTarget}
@@ -420,11 +425,8 @@ export default function TasbeehScreen({ lang, user, goTo, goBack }: ScreenProps)
   );
 }
 
-// Mihrab primary green — the Tasbih accent (was gold; the theme has no gold).
-const GREEN = '#0F766E';
-
-const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: '#000000' },
+const makeStyles = (c: Palette) => StyleSheet.create({
+  root: { flex: 1, backgroundColor: c.ice },
   /** Plain document flow: blocks stack, tall content scrolls —
       nothing can ever be squeezed into overlapping its neighbour. */
   scrollContent: { paddingBottom: 24 },
@@ -436,31 +438,36 @@ const styles = StyleSheet.create({
     paddingTop: 10,
     paddingBottom: 4,
   },
-  headerTitle: { fontFamily: F.sans, fontSize: 20, fontWeight: '800', color: '#FFFFFF' },
+  headerTitle: { fontFamily: F.sans, fontSize: 20, fontWeight: '800', color: c.ink },
   designBtn: {
     borderWidth: 1,
-    borderColor: '#555555',
+    borderColor: c.line,
+    backgroundColor: c.white,
     borderRadius: 999,
+    minHeight: 44,
+    justifyContent: 'center',
     paddingHorizontal: 16,
     paddingVertical: 7,
   },
-  designBtnText: { fontFamily: F.sans, fontSize: 13, fontWeight: '700', color: '#FFFFFF' },
+  designBtnText: { fontFamily: F.sans, fontSize: 13, fontWeight: '700', color: c.teal700 },
   /** Pinned height: the chips are ~46dp tall; without this the
       horizontal ScrollView measured far taller on the phone and
       left a ~120dp black gap under the header (Run #48). */
   chipScroll: { height: 52, flexGrow: 0 },
   chipRow: { paddingHorizontal: 16, paddingVertical: 6, gap: 8, alignItems: 'center' },
   chip: {
-    backgroundColor: '#161616',
+    backgroundColor: c.white,
     borderWidth: 1.5,
-    borderColor: '#333333',
+    borderColor: c.line,
     borderRadius: 999,
+    minHeight: 44,
+    justifyContent: 'center',
     paddingHorizontal: 14,
     paddingVertical: 8,
   },
-  chipOn: { borderColor: GREEN, backgroundColor: '#0F766E' },
-  chipText: { fontFamily: F.sans, fontSize: 13.5, fontWeight: '700', color: '#999999' },
-  chipTextOn: { color: '#FFFFFF' },
+  chipOn: { borderColor: c.bronze, backgroundColor: c.teal700 },
+  chipText: { fontFamily: F.sans, fontSize: 13.5, fontWeight: '700', color: c.muted },
+  chipTextOn: { color: c.onPrimary },
   targetRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -469,9 +476,10 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   customInput: {
-    backgroundColor: '#161616',
+    backgroundColor: c.white,
     borderWidth: 1.5,
-    borderColor: '#333333',
+    borderColor: c.line,
+    minHeight: 44,
     borderRadius: 999,
     paddingHorizontal: 12,
     paddingVertical: 7,
@@ -480,7 +488,7 @@ const styles = StyleSheet.create({
     fontFamily: F.sans,
     fontSize: 13.5,
     fontWeight: '700',
-    color: '#FFFFFF',
+    color: c.ink,
   },
   counter: {
     flexDirection: 'row',
@@ -512,12 +520,12 @@ const styles = StyleSheet.create({
    * room to spare — at any system font size, because fontSize and
    * lineHeight scale together.
    */
-  arabic: { fontFamily: F.arabic, fontSize: 30, color: '#FFFFFF', lineHeight: 64 },
+  arabic: { fontFamily: F.arabic, fontSize: 30, color: c.ink, lineHeight: 64 },
   dhikrName: {
     fontFamily: F.sans,
     fontSize: 34,
     fontWeight: '800',
-    color: '#FFFFFF',
+    color: c.ink,
     marginTop: 6,
     // 44dp covers Plus Jakarta Sans 800's natural 43.2dp line at
     // 34pt, so a wrapped name (e.g. "La ilaha illallah" on a narrow
@@ -531,17 +539,18 @@ const styles = StyleSheet.create({
     fontSize: 88,
     fontWeight: '200',
     lineHeight: 100,
-    color: '#FFFFFF',
+    color: c.ink,
   },
-  outOf: { fontFamily: F.sans, fontSize: 18, color: '#888888', marginTop: 2 },
-  status: { fontFamily: F.sans, fontSize: 14, color: '#888888', marginTop: 10, minHeight: 20 },
-  todayTotal: { fontFamily: F.sans, fontSize: 13, color: '#777777', marginTop: 4 },
+  outOf: { fontFamily: F.sans, fontSize: 18, color: c.muted, marginTop: 2 },
+  status: { fontFamily: F.sans, fontSize: 14, color: c.muted, marginTop: 10, minHeight: 20 },
+  todayTotal: { fontFamily: F.sans, fontSize: 13, fontWeight: '700', color: c.bronze, marginTop: 4 },
   resetText: {
     fontFamily: F.sans,
     fontSize: 13,
     fontWeight: '700',
-    color: '#999999',
+    color: c.bronze,
     marginTop: 10,
+    paddingVertical: 8,
     textDecorationLine: 'underline',
   },
   completeBox: {
@@ -551,28 +560,32 @@ const styles = StyleSheet.create({
     marginBottom: 4,
     marginHorizontal: 20,
     borderWidth: 1.5,
-    borderColor: GREEN,
+    borderColor: c.bronze,
     borderRadius: 16,
-    backgroundColor: '#0F766E',
+    backgroundColor: c.teal700,
     padding: 14,
   },
-  completeText: { fontFamily: F.sans, fontSize: 15, fontWeight: '800', color: '#FFFFFF' },
+  completeText: { fontFamily: F.sans, fontSize: 15, fontWeight: '800', color: c.onPrimary },
   completeRow: { flexDirection: 'row', gap: 10, marginTop: 12 },
   continueBtn: {
-    backgroundColor: GREEN,
+    backgroundColor: c.gold,
     borderRadius: 999,
+    minHeight: 48,
+    justifyContent: 'center',
     paddingHorizontal: 16,
     paddingVertical: 9,
   },
-  continueBtnText: { fontFamily: F.sans, fontSize: 13.5, fontWeight: '800', color: '#F5EBDD' },
+  continueBtnText: { fontFamily: F.sans, fontSize: 13.5, fontWeight: '800', color: c.navy },
   completeResetBtn: {
     borderWidth: 1,
-    borderColor: '#555555',
+    borderColor: c.onPrimary,
     borderRadius: 999,
+    minHeight: 48,
+    justifyContent: 'center',
     paddingHorizontal: 16,
     paddingVertical: 9,
   },
-  completeResetText: { fontFamily: F.sans, fontSize: 13.5, fontWeight: '700', color: '#FFFFFF' },
+  completeResetText: { fontFamily: F.sans, fontSize: 13.5, fontWeight: '700', color: c.onPrimary },
   stringCol: {
     width: 84,
     alignItems: 'center',
@@ -584,7 +597,7 @@ const styles = StyleSheet.create({
     top: 6,
     bottom: 6,
     width: 2,
-    backgroundColor: '#2E2E2E',
+    backgroundColor: c.line,
   },
   beads: {
     flex: 1,
@@ -594,19 +607,22 @@ const styles = StyleSheet.create({
   hint: {
     fontFamily: F.sans,
     fontSize: 12.5,
-    color: '#666666',
+    color: c.muted,
     textAlign: 'center',
     marginTop: 4,
   },
   exitBtn: {
     alignSelf: 'center',
     borderWidth: 1,
-    borderColor: '#444444',
+    borderColor: c.line,
+    backgroundColor: c.white,
     borderRadius: 999,
+    minHeight: 48,
+    justifyContent: 'center',
     paddingHorizontal: 38,
     paddingVertical: 11,
     marginTop: 10,
     marginBottom: 18,
   },
-  exitText: { fontFamily: F.sans, fontSize: 15, fontWeight: '600', color: '#999999' },
+  exitText: { fontFamily: F.sans, fontSize: 15, fontWeight: '700', color: c.ink },
 });

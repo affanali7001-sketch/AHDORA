@@ -20,7 +20,7 @@
  *   advance to the next queue item; when the queue ends, the auto-play
  *   chain runs (see onQueueFinished).
  *
- * Auto-play chain (autoPlay defaults to true):
+ * Auto-play chain (autoPlay defaults to OFF — user opt-in only):
  * - tilawat queue finished -> Urdu tarjuma queue for the SAME page.
  * - urdu queue finished -> record the page as listened + mark it read,
  *   then start tilawat for page+1 (or stop at page 604).
@@ -323,7 +323,10 @@ let mode: QuranAudioMode = null;
 let page = 1;
 let mushaf: MushafPage | null = null;
 let title = '';
-let autoPlay = true;
+// Autoplay is OFF by default (batch 1 decision, 2026-12-16): audio
+// never chains to the next queue/page unless the user turns the
+// Auto-play switch on (setQuranAutoPlay).
+let autoPlay = false;
 /** Tilawat reciter in use (persisted; Alafasy until the user picks one). */
 let reciterId = DEFAULT_QURAN_RECITER_ID;
 const RATE_STORAGE_KEY = 'ahdora:quran:rate';

@@ -17,7 +17,8 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import DateTimePicker, { type DateTimePickerEvent } from '@react-native-community/datetimepicker';
 import { formatTime12h } from '../lib/apiCore';
-import { C, makeT, makeL, type Palette} from '../lib/theme';
+import { Ionicons } from '@expo/vector-icons';
+import type { Palette } from '../lib/theme';
 import { usePalette } from '../lib/appTheme';
 
 type Props = {
@@ -45,7 +46,7 @@ function toHHMM(date: Date): string {
 }
 
 export default function TimePickerField({ value, onChange, placeholder, editable = true }: Props) {
-  const c = usePalette(); const t = makeT(c); const l = makeL(c); const styles = makeStyles(c);
+  const c = usePalette(); const styles = makeStyles(c);
   const [open, setOpen] = useState(false);
 
   function handleChange(event: DateTimePickerEvent, selected?: Date) {
@@ -71,10 +72,18 @@ export default function TimePickerField({ value, onChange, placeholder, editable
           if (editable) setOpen(true);
         }}
         accessibilityRole="button"
-        style={[styles.field, !editable && styles.disabled]}
+        accessibilityLabel={display || placeholder || 'Pick a time'}
+        accessibilityState={{ disabled: !editable }}
+        style={({ pressed }) => [
+          styles.field,
+          !editable && styles.disabled,
+          pressed && editable && styles.pressed,
+        ]}
       >
         <Text style={[styles.text, !value && styles.placeholder]}>{display || '—'}</Text>
-        <Text style={styles.clock}>🕐</Text>
+        <View style={styles.clockChip}>
+          <Ionicons name="time-outline" size={18} color={c.teal700} />
+        </View>
       </Pressable>
       {open ? (
         <DateTimePicker
@@ -95,14 +104,24 @@ const makeStyles = (c: Palette) => StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     backgroundColor: c.white,
-    borderWidth: 1,
+    borderWidth: 1.5,
     borderColor: c.line,
     borderRadius: 14,
     paddingHorizontal: 14,
-    paddingVertical: 12,
+    paddingVertical: 10,
+    minHeight: 52,
   },
+  pressed: { opacity: 0.85, borderColor: c.teal500 },
   disabled: { opacity: 0.6 },
-  text: { fontSize: 15, color: c.ink },
-  placeholder: { color: c.muted },
-  clock: { fontSize: 16, marginLeft: 8 },
+  text: { fontFamily: 'PlusJakartaSans', fontSize: 15, fontWeight: '700', color: c.ink },
+  placeholder: { color: c.muted, fontWeight: '400' },
+  clockChip: {
+    width: 34,
+    height: 34,
+    borderRadius: 11,
+    backgroundColor: c.teal100,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginLeft: 8,
+  },
 });

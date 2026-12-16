@@ -16,7 +16,8 @@ import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Linking, Pressable, ScrollView, Text, View } from 'react-native';
 import type { ScreenProps } from '../lib/nav';
 import { stringsFor } from '../lib/strings';
-import { C, T, makeT, makeL, type Palette} from '../lib/theme';
+import { Ionicons } from '@expo/vector-icons';
+import { makeT, makeL } from '../lib/theme';
 import { usePalette } from '../lib/appTheme';
 import { Card, Input, PillButton, SegmentedControl, TealHead } from '../components/ui';
 import {
@@ -26,9 +27,9 @@ import {
   type FeedbackType,
 } from '../lib/apiSocial';
 
-/** The business support mailbox (Cloudflare Email Routing →
- * affanali7001@gmail.com). Shown in Help Center so users can
- * email directly as well as sending in-app feedback. */
+/** The business support mailbox (Zoho Mail on ahdora.me). Shown
+ * in Help Center so users can email directly as well as sending
+ * in-app feedback. */
 const SUPPORT_EMAIL = 'support@ahdora.me';
 
 export default function SupportScreen({ lang }: ScreenProps) {
@@ -91,16 +92,32 @@ export default function SupportScreen({ lang }: ScreenProps) {
   }
 
   return (
-    <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 24 }}>
-      <TealHead style={{ marginTop: 14 }}>
-        <Text style={{ fontFamily: 'PlusJakartaSans', fontSize: 20, fontWeight: '800', color: c.white }}>
-          {s.supTitle}
-        </Text>
-        <Text style={{ fontFamily: 'PlusJakartaSans', fontSize: 13, color: c.navInactive, marginTop: 4 }}>
-          {s.supSub}
-        </Text>
+    <ScrollView style={{ flex: 1 }} contentContainerStyle={l.scroll} showsVerticalScrollIndicator={false}>
+      <TealHead>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+          <View
+            style={{
+              width: 44,
+              height: 44,
+              borderRadius: 15,
+              backgroundColor: 'rgba(232,201,142,0.18)',
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <Ionicons name="help-buoy-outline" size={23} color={c.gold} />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text style={{ fontFamily: 'PlusJakartaSans', fontSize: 20, fontWeight: '800', color: c.onPrimary }}>
+              {s.supTitle}
+            </Text>
+            <Text style={{ fontFamily: 'PlusJakartaSans', fontSize: 13, color: c.navInactive, marginTop: 3, lineHeight: 18 }}>
+              {s.supSub}
+            </Text>
+          </View>
+        </View>
       </TealHead>
-      <View style={{ paddingHorizontal: 16, paddingTop: 16 }}>
+      <View style={{ paddingTop: 16 }}>
         <Card>
           <Text style={t.cardTitle}>{s.supEmailT}</Text>
           <Text style={[t.cardBody, { marginTop: 6 }]}>{s.supEmailBody}</Text>
@@ -108,8 +125,21 @@ export default function SupportScreen({ lang }: ScreenProps) {
             onPress={() => void Linking.openURL(`mailto:${SUPPORT_EMAIL}`)}
             accessibilityRole="link"
             accessibilityLabel={SUPPORT_EMAIL}
-            style={{ marginTop: 8 }}
+            style={({ pressed }) => [
+              {
+                marginTop: 10,
+                minHeight: 48,
+                flexDirection: 'row',
+                alignItems: 'center',
+                gap: 10,
+                backgroundColor: c.teal100,
+                borderRadius: 14,
+                paddingHorizontal: 14,
+              },
+              pressed && { opacity: 0.85 },
+            ]}
           >
+            <Ionicons name="mail-outline" size={19} color={c.teal700} />
             <Text
               style={{
                 fontFamily: 'PlusJakartaSans',
@@ -189,8 +219,22 @@ export default function SupportScreen({ lang }: ScreenProps) {
                 }}
               >
                 <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8 }}>
-                  <Text style={[t.cardTitle, { fontSize: 14 }]}>{it.subject}</Text>
-                  <Text style={[t.cardBody, { color: c.teal700, fontWeight: '700' }]}>
+                  <Text style={[t.cardTitle, { fontSize: 14, flex: 1 }]}>{it.subject}</Text>
+                  <Text
+                    style={[
+                      t.cardBody,
+                      {
+                        color: it.status === 'resolved' ? c.teal700 : c.amber,
+                        backgroundColor: it.status === 'resolved' ? c.teal100 : c.qazaBg,
+                        fontWeight: '800',
+                        fontSize: 11.5,
+                        borderRadius: 999,
+                        paddingHorizontal: 10,
+                        paddingVertical: 4,
+                        overflow: 'hidden',
+                      },
+                    ]}
+                  >
                     {statusLabel(it.status)}
                   </Text>
                 </View>

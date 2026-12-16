@@ -10,7 +10,8 @@
  */
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { C, F, makeT, makeL, type Palette} from '../lib/theme';
+import { F, makeT, makeL, type Palette } from '../lib/theme';
+import { Ionicons } from '@expo/vector-icons';
 import { usePalette } from '../lib/appTheme';
 import {
   getQuranAudioState,
@@ -70,7 +71,7 @@ export default function MiniPlayer({ onOpenReader }: { onOpenReader: () => void 
           accessibilityRole="button"
           accessibilityLabel="Previous ayah"
         >
-          <Text style={styles.btnText}>⏮</Text>
+          <Ionicons name="play-skip-back" size={17} color={c.onPrimary} />
         </Pressable>
         <Pressable
           onPress={() => toggleQuranAudio()}
@@ -78,9 +79,11 @@ export default function MiniPlayer({ onOpenReader }: { onOpenReader: () => void 
           accessibilityRole="button"
           accessibilityLabel={state.playing ? 'Pause' : 'Play'}
         >
-          <Text style={[styles.btnText, styles.playBtnText]}>
-            {state.playing ? '⏸' : '▶'}
-          </Text>
+          <Ionicons
+            name={state.playing ? 'pause' : 'play'}
+            size={19}
+            color="#071321"
+          />
         </Pressable>
         <Pressable
           onPress={() => nextQuranAyah()}
@@ -88,7 +91,7 @@ export default function MiniPlayer({ onOpenReader }: { onOpenReader: () => void 
           accessibilityRole="button"
           accessibilityLabel="Next ayah"
         >
-          <Text style={styles.btnText}>⏭</Text>
+          <Ionicons name="play-skip-forward" size={17} color={c.onPrimary} />
         </Pressable>
         <Pressable
           onPress={() => stopQuranAudio()}
@@ -96,7 +99,7 @@ export default function MiniPlayer({ onOpenReader }: { onOpenReader: () => void 
           accessibilityRole="button"
           accessibilityLabel="Stop audio"
         >
-          <Text style={styles.btnText}>✕</Text>
+          <Ionicons name="close" size={16} color={c.onPrimary} />
         </Pressable>
       </View>
     </Pressable>
@@ -121,10 +124,10 @@ const makeStyles = (c: Palette) => StyleSheet.create({
   },
   progressFill: {
     height: 2,
-    backgroundColor: c.skyBlue,
+    backgroundColor: c.gold,
   },
   bar: {
-    height: 48,
+    height: 54,
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 10,
@@ -148,17 +151,17 @@ const makeStyles = (c: Palette) => StyleSheet.create({
     marginTop: 1,
   },
   btn: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
+    width: 36,
+    height: 36,
+    borderRadius: 18,
     backgroundColor: 'rgba(255,255,255,0.12)',
     alignItems: 'center',
     justifyContent: 'center',
   },
   playBtn: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
     backgroundColor: c.gold,
   },
   btnText: {

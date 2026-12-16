@@ -31,7 +31,8 @@ import {
 } from 'react-native';
 import type { ScreenProps } from '../lib/nav';
 import { stringsFor, type AppLanguage } from '../lib/strings';
-import { C, F, L, T, makeT, makeL, type Palette} from '../lib/theme';
+import { F, makeT, makeL, type Palette } from '../lib/theme';
+import { Ionicons } from '@expo/vector-icons';
 import { usePalette } from '../lib/appTheme';
 import { Input, PillButton } from '../components/ui';
 import TilawahPlayer from '../components/TilawahPlayer';
@@ -52,8 +53,13 @@ import {
 
 const BISMILLAH = 'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ';
 /* Mihrab mushaf colours — same values as QuranBook.tsx. */
-const MUSHAF_BG = '#FFFFFF';
-const MUSHAF_INK = '#191814';
+const MUSHAF_BG = '#FBF7EC';
+const MUSHAF_INK = '#20313A';
+const MUSHAF_BAND_BG = '#E6F0EC';
+const MUSHAF_BORDER = '#0B5F58';
+const MUSHAF_INNER_BORDER = '#0F766E';
+const MUSHAF_MUTED = '#5F7183';
+const MUSHAF_LINE = '#E7DFCF';
 
 /** Screen-local labels with no global key in strings.ts. */
 const STRINGS: Record<
@@ -128,7 +134,7 @@ function MushafPageView({
                 <Text style={styles.bismillah}>
                   {BISMILLAH}
                   {seg.surah.number === 1 ? (
-                    <Text style={styles.marker}> {toArabicIndic(1)} </Text>
+                    <Text style={styles.marker}> ۝ {toArabicIndic(1)} </Text>
                   ) : null}
                 </Text>
               ) : null}
@@ -139,7 +145,7 @@ function MushafPageView({
                     style={playingAyah === a.number ? styles.ayahPlaying : undefined}
                   >
                     {a.text.trim()}{' '}
-                    <Text style={styles.marker}> {toArabicIndic(a.numberInSurah)} </Text>{' '}
+                    <Text style={styles.marker}> ۝ {toArabicIndic(a.numberInSurah)} </Text>{' '}
                   </Text>
                 ))}
               </Text>
@@ -367,7 +373,7 @@ export default function NowPlayingScreen({ lang, goTo }: ScreenProps) {
                 {starting ? (
                   <ActivityIndicator color={c.teal500} size="small" />
                 ) : playing ? (
-                  <Text style={styles.playingMark}>▶</Text>
+                  <Ionicons name="play" size={15} color={c.peachInk} style={styles.playingMark} />
                 ) : null}
                 <Text style={styles.surahArabic}>{su.name}</Text>
               </Pressable>
@@ -417,12 +423,12 @@ const makeStyles = (c: Palette) => StyleSheet.create({
     fontFamily: F.sans,
     fontSize: 14,
     fontWeight: '800',
-    color: c.teal700,
+    color: c.peachInk,
   },
   mushaf: {
     backgroundColor: MUSHAF_BG,
     borderWidth: 2.5,
-    borderColor: c.teal900,
+    borderColor: MUSHAF_BORDER,
     borderRadius: 8,
     padding: 8,
     shadowColor: c.teal950,
@@ -433,7 +439,7 @@ const makeStyles = (c: Palette) => StyleSheet.create({
   },
   mushafInner: {
     borderWidth: 1.5,
-    borderColor: c.teal700,
+    borderColor: MUSHAF_INNER_BORDER,
     borderRadius: 4,
     paddingHorizontal: 16,
     paddingVertical: 12,
@@ -445,20 +451,20 @@ const makeStyles = (c: Palette) => StyleSheet.create({
     fontSize: 12.5,
     fontWeight: '800',
     letterSpacing: 4,
-    color: c.teal700,
+    color: MUSHAF_INNER_BORDER,
     textAlign: 'center',
     marginVertical: 10,
   },
   bandOuter: {
     borderWidth: 1,
-    borderColor: c.teal700,
+    borderColor: MUSHAF_INNER_BORDER,
     padding: 3,
     marginHorizontal: 6,
   },
   surahBand: {
     borderWidth: 2,
-    borderColor: c.teal900,
-    backgroundColor: c.teal100,
+    borderColor: MUSHAF_BORDER,
+    backgroundColor: MUSHAF_BAND_BG,
     paddingVertical: 8,
     paddingHorizontal: 10,
     alignItems: 'center',
@@ -467,8 +473,9 @@ const makeStyles = (c: Palette) => StyleSheet.create({
     fontFamily: F.arabic,
     fontSize: 25,
     lineHeight: 38,
-    color: c.teal950,
+    color: MUSHAF_BORDER,
     textAlign: 'center',
+    writingDirection: 'rtl',
   },
   bismillah: {
     fontFamily: F.arabic,
@@ -476,6 +483,7 @@ const makeStyles = (c: Palette) => StyleSheet.create({
     lineHeight: 46,
     color: MUSHAF_INK,
     textAlign: 'center',
+    writingDirection: 'rtl',
     marginTop: 14,
     marginBottom: 2,
   },
@@ -485,21 +493,22 @@ const makeStyles = (c: Palette) => StyleSheet.create({
     lineHeight: 53,
     color: MUSHAF_INK,
     textAlign: 'justify',
+    writingDirection: 'rtl',
     marginVertical: 6,
   },
   marker: {
     fontFamily: F.arabic,
     fontSize: 14.5,
-    color: c.teal700,
-    backgroundColor: c.teal100,
+    color: MUSHAF_INNER_BORDER,
+    backgroundColor: MUSHAF_BAND_BG,
     borderRadius: 13,
   },
-  ayahPlaying: { color: c.teal500 },
+  ayahPlaying: { backgroundColor: '#E6F0EC' },
   mushafFoot: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     borderTopWidth: 1,
-    borderTopColor: c.line,
+    borderTopColor: MUSHAF_LINE,
     borderStyle: 'dashed',
     marginTop: 10,
     paddingTop: 8,
@@ -509,7 +518,7 @@ const makeStyles = (c: Palette) => StyleSheet.create({
     fontSize: 11.5,
     fontWeight: '800',
     letterSpacing: 1,
-    color: c.muted,
+    color: MUSHAF_MUTED,
   },
   /* ---- "Start from" surah list ---- */
   startWrap: { marginTop: 4 },
@@ -533,10 +542,10 @@ const makeStyles = (c: Palette) => StyleSheet.create({
     justifyContent: 'center',
     marginRight: 12,
   },
-  surahNumText: { fontFamily: F.sans, fontSize: 15, fontWeight: '800', color: c.teal900 },
+  surahNumText: { fontFamily: F.sans, fontSize: 15, fontWeight: '800', color: c.peachInk },
   surahMeta: { flex: 1 },
   surahName: { fontFamily: F.sans, fontSize: 16, fontWeight: '700', color: c.ink },
   surahSub: { fontFamily: F.sans, fontSize: 12, color: c.muted, marginTop: 2 },
-  surahArabic: { fontFamily: F.arabic, fontSize: 20, color: c.teal900 },
-  playingMark: { fontSize: 13, color: c.teal700, marginRight: 8 },
+  surahArabic: { fontFamily: F.arabic, fontSize: 20, color: c.bronze, writingDirection: 'rtl', textAlign: 'right' },
+  playingMark: { marginRight: 8 },
 });

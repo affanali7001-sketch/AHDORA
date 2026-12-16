@@ -1,9 +1,11 @@
 /**
- * Shared UI primitives for the AHDORA native app.
- * Premium palette (see src/lib/theme.ts): warm ivory / deep navy
- * backgrounds, emerald headers and primary buttons, gold accents.
- * Pill buttons, chips, 52x32 switch, green-head gradient, 3-col tile
- * grid, segmented control, status pills, progress bar, fields.
+ * Shared UI primitives for the AHDORA native app (batch 1 foundation).
+ * Palette (src/lib/theme.ts + appTheme.ts): warm ivory light theme,
+ * deep navy + dark green-emerald dark theme, emerald actions,
+ * restrained gold. Cards radius 20, inputs radius 14/min-height 52,
+ * every interactive element has a 44–52 touch target. Pill buttons,
+ * chips, checkbox, switch, green-head gradient, tile grid, segmented
+ * control, status pills, progress bar, fields.
  */
 import type { ReactNode } from 'react';
 import {
@@ -16,7 +18,8 @@ import {
   type TextInputProps,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { C, F, S, makeT, makeL, type Palette} from '../lib/theme';
+import { Ionicons } from '@expo/vector-icons';
+import { F, S, type Palette } from '../lib/theme';
 import { DARK, useAppTheme, usePalette} from '../lib/appTheme';
 
 export function Card({
@@ -26,7 +29,7 @@ export function Card({
   children: ReactNode;
   style?: object;
 }) {
-  const c = usePalette(); const t = makeT(c); const l = makeL(c); const styles = makeStyles(c);
+  const c = usePalette(); const styles = makeStyles(c);
   return <View style={[styles.card, style]}>{children}</View>;
 }
 
@@ -39,7 +42,7 @@ export function SectionTitle({
   sub?: string;
   action?: ReactNode;
 }) {
-  const c = usePalette(); const t = makeT(c); const l = makeL(c); const styles = makeStyles(c);
+  const c = usePalette(); const styles = makeStyles(c);
   return (
     <View style={styles.sectionHead}>
       <View style={{ flex: 1 }}>
@@ -72,7 +75,7 @@ export function PillButton({
   block?: boolean;
   style?: object;
 }) {
-  const c = usePalette(); const t = makeT(c); const l = makeL(c); const styles = makeStyles(c);
+  const c = usePalette(); const styles = makeStyles(c);
   const { animations } = useAppTheme();
   const btnStyle =
     variant === 'primary'
@@ -104,9 +107,10 @@ export function PillButton({
         style,
       ]}
       accessibilityRole="button"
+      accessibilityState={{ disabled: disabled || busy }}
     >
       {busy ? (
-        <ActivityIndicator color={variant === 'ghost' || variant === 'soft' ? c.teal700 : c.white} />
+        <ActivityIndicator color={variant === 'ghost' || variant === 'soft' ? c.green : c.onPrimary} />
       ) : (
         <Text style={[textStyle, small && styles.btnTextSmall]}>{label}</Text>
       )}
@@ -123,7 +127,7 @@ export function ProgressBar({
   max: number;
   color?: string;
 }) {
-  const c = usePalette(); const t = makeT(c); const l = makeL(c); const styles = makeStyles(c);
+  const c = usePalette(); const styles = makeStyles(c);
   const pct = max > 0 ? Math.min(1, Math.max(0, value / max)) : 0;
   return (
     <View style={styles.progressTrack}>
@@ -143,7 +147,7 @@ export function Chip({
   onPress?: () => void;
   tone?: 'teal' | 'peach' | 'red' | 'muted';
 }) {
-  const c = usePalette(); const t = makeT(c); const l = makeL(c); const styles = makeStyles(c);
+  const c = usePalette(); const styles = makeStyles(c);
   const isOn = !!selected;
   const { animations } = useAppTheme();
   const toneBg =
@@ -156,7 +160,7 @@ export function Chip({
       disabled={!onPress}
       style={({ pressed }) => [
         styles.chip,
-        { backgroundColor: isOn ? c.teal700 : toneBg },
+        { backgroundColor: isOn ? c.greenDeep : toneBg },
         isOn && styles.chipOn,
         pressed && onPress && animations && styles.pressed,
       ]}
@@ -178,7 +182,7 @@ export function Switch({
   onValueChange: (v: boolean) => void;
   disabled?: boolean;
 }) {
-  const c = usePalette(); const t = makeT(c); const l = makeL(c); const styles = makeStyles(c);
+  const c = usePalette(); const styles = makeStyles(c);
   return (
     <Pressable
       onPress={() => onValueChange(!value)}
@@ -196,7 +200,7 @@ export function Switch({
   );
 }
 
-/** Deep-green header block: teal900→teal700 (deep green → primary green) gradient, radius 24. */
+/** Deep-green header block: greenDeep→teal700 gradient, radius 28. */
 export function TealHead({
   children,
   style,
@@ -204,10 +208,10 @@ export function TealHead({
   children: ReactNode;
   style?: object;
 }) {
-  const c = usePalette(); const t = makeT(c); const l = makeL(c); const styles = makeStyles(c);
+  const c = usePalette(); const styles = makeStyles(c);
   return (
     <LinearGradient
-      colors={[c.teal900, c.teal700]}
+      colors={[c.greenDeep, c.teal700]}
       start={{ x: 0, y: 0 }}
       end={{ x: 0.9, y: 1 }}
       style={[styles.tealHead, style]}
@@ -219,7 +223,7 @@ export function TealHead({
 
 /** 3-column tile grid (preview .tiles). */
 export function TileGrid({ children }: { children: ReactNode }) {
-  const c = usePalette(); const t = makeT(c); const l = makeL(c); const styles = makeStyles(c);
+  const c = usePalette(); const styles = makeStyles(c);
   return <View style={styles.tiles}>{children}</View>;
 }
 
@@ -238,7 +242,7 @@ export function Tile({
   /** Dark-theme variant: dark navy card, light label. */
   dark?: boolean;
 }) {
-  const c = usePalette(); const t = makeT(c); const l = makeL(c); const styles = makeStyles(c);
+  const c = usePalette(); const styles = makeStyles(c);
   const { animations } = useAppTheme();
   return (
     <Pressable
@@ -270,7 +274,7 @@ export function SegmentedControl<T extends string>({
   value: T;
   onChange: (v: T) => void;
 }) {
-  const c = usePalette(); const t = makeT(c); const l = makeL(c); const styles = makeStyles(c);
+  const c = usePalette(); const styles = makeStyles(c);
   return (
     <View style={styles.segmented}>
       {options.map((opt) => {
@@ -303,7 +307,7 @@ export function StatusPill({
   label?: string;
   onPress?: () => void;
 }) {
-  const c = usePalette(); const t = makeT(c); const l = makeL(c); const styles = makeStyles(c);
+  const c = usePalette(); const styles = makeStyles(c);
   const { animations } = useAppTheme();
   const norm = state === 'none' ? 'not-yet' : state;
   const text =
@@ -335,7 +339,7 @@ export function StatusPill({
   return (
     <Pressable
       onPress={onPress}
-      style={({ pressed }) => [styles.statusPill, style, pressed && animations && styles.pressed]}
+      style={({ pressed }) => [styles.statusPill, styles.statusPillTouch, style, pressed && animations && styles.pressed]}
       accessibilityRole="button"
     >
       <Text style={textStyle}>{text}</Text>
@@ -343,7 +347,47 @@ export function StatusPill({
   );
 }
 
-/** Field label: 12.5px bold teal700 (primary green). */
+
+/**
+ * Checkbox row — whole row is the touch target (min-height 48),
+ * 24px box, emerald fill + check when on. Used for the signup
+ * Terms & Privacy agreement (required before account creation).
+ */
+export function Checkbox({
+  checked,
+  onChange,
+  label,
+  disabled = false,
+}: {
+  checked: boolean;
+  onChange: (v: boolean) => void;
+  label: string;
+  disabled?: boolean;
+}) {
+  const c = usePalette(); const styles = makeStyles(c);
+  const { animations } = useAppTheme();
+  return (
+    <Pressable
+      onPress={() => onChange(!checked)}
+      disabled={disabled}
+      accessibilityRole="checkbox"
+      accessibilityState={{ checked, disabled }}
+      accessibilityLabel={label}
+      style={({ pressed }) => [
+        styles.checkboxRow,
+        disabled && styles.btnDisabled,
+        pressed && animations && styles.pressed,
+      ]}
+    >
+      <View style={[styles.checkboxBox, checked && styles.checkboxBoxOn]}>
+        {checked ? <Ionicons name="checkmark" size={16} color={c.onPrimary} /> : null}
+      </View>
+      <Text style={styles.checkboxLabel}>{label}</Text>
+    </Pressable>
+  );
+}
+
+/** Field label: 12.5px bold emerald. */
 export function Field({
   label,
   children,
@@ -351,7 +395,7 @@ export function Field({
   label: string;
   children: ReactNode;
 }) {
-  const c = usePalette(); const t = makeT(c); const l = makeL(c); const styles = makeStyles(c);
+  const c = usePalette(); const styles = makeStyles(c);
   return (
     <View style={styles.field}>
       <Text style={styles.fieldLabel}>{label}</Text>
@@ -360,9 +404,9 @@ export function Field({
   );
 }
 
-/** Text input: radius 16, 1.5px line border, 13px/16px padding, 15px text. */
+/** Text input: radius 14, 1px line border, min-height 52, 15px text. */
 export function Input(props: TextInputProps) {
-  const c = usePalette(); const t = makeT(c); const l = makeL(c); const styles = makeStyles(c);
+  const c = usePalette(); const styles = makeStyles(c);
   return (
     <TextInput
       placeholderTextColor={c.muted}
@@ -373,7 +417,7 @@ export function Input(props: TextInputProps) {
 }
 
 export function EmptyState({ title, body, dark = false }: { title: string; body?: string; dark?: boolean }) {
-  const c = usePalette(); const t = makeT(c); const l = makeL(c); const styles = makeStyles(c);
+  const c = usePalette(); const styles = makeStyles(c);
   return (
     <View style={styles.empty}>
       <Text style={[styles.emptyTitle, dark && styles.emptyTitleDark]}>{title}</Text>
@@ -385,16 +429,16 @@ export function EmptyState({ title, body, dark = false }: { title: string; body?
 const makeStyles = (c: Palette) => StyleSheet.create({
   card: {
     backgroundColor: c.white,
-    borderRadius: 22,
+    borderRadius: S.radius,
     borderWidth: 1,
     borderColor: c.line,
-    padding: 20,
+    padding: 18,
     marginBottom: S.gap,
     shadowColor: '#071321',
-    shadowOpacity: 0.08,
-    shadowRadius: 14,
-    shadowOffset: { width: 0, height: 6 },
-    elevation: 3,
+    shadowOpacity: 0.07,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: 5 },
+    elevation: 2,
   },
   sectionHead: { flexDirection: 'row', alignItems: 'flex-start', marginBottom: 10, marginTop: 18 },
   sectionTitle: { fontFamily: F.sans, fontSize: 19, fontWeight: '800', color: c.ink },
@@ -402,25 +446,25 @@ const makeStyles = (c: Palette) => StyleSheet.create({
   pressed: { transform: [{ scale: 0.96 }] },
   btn: {
     borderRadius: 999,
-    minHeight: 50,
+    minHeight: 52,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 22,
     paddingVertical: 13,
     marginBottom: 12,
   },
-  btnSmall: { minHeight: 44, paddingHorizontal: 16, paddingVertical: 8 },
+  btnSmall: { minHeight: S.touchSm, paddingHorizontal: 16, paddingVertical: 8 },
   btnBlock: { width: '100%' },
-  btnPrimary: { backgroundColor: c.teal700 },
-  btnPeach: { backgroundColor: c.peachMid },
+  btnPrimary: { backgroundColor: c.greenDeep },
+  btnPeach: { backgroundColor: c.teal700 },
   btnGhost: { backgroundColor: c.teal100 },
   btnSoft: { backgroundColor: c.white, borderWidth: 1, borderColor: c.line },
-  btnDark: { backgroundColor: c.teal900 },
+  btnDark: { backgroundColor: c.navy },
   btnDisabled: { opacity: 0.55 },
   btnPressed: { transform: [{ scale: 0.96 }] },
   btnTextLight: { fontFamily: F.sans, color: c.onPrimary, fontSize: 15, fontWeight: '800' },
   btnTextPeach: { fontFamily: F.sans, color: c.onPrimary, fontSize: 15, fontWeight: '800' },
-  btnTextGhost: { fontFamily: F.sans, color: c.teal900, fontSize: 15, fontWeight: '800' },
+  btnTextGhost: { fontFamily: F.sans, color: c.green, fontSize: 15, fontWeight: '800' },
   btnTextSmall: { fontSize: 13.5 },
   progressTrack: {
     height: 8,
@@ -433,12 +477,15 @@ const makeStyles = (c: Palette) => StyleSheet.create({
     borderRadius: 999,
     borderWidth: 1,
     borderColor: c.line,
-    paddingHorizontal: 14,
-    paddingVertical: 8,
+    paddingHorizontal: 16,
+    paddingVertical: 10,
     marginRight: 8,
     marginBottom: 8,
+    minHeight: S.touchSm,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  chipOn: { borderColor: c.teal700 },
+  chipOn: { borderColor: c.greenDeep },
   chipText: { fontFamily: F.sans, fontSize: 13, fontWeight: '700' },
   switchTrack: {
     width: 52,
@@ -473,7 +520,7 @@ const makeStyles = (c: Palette) => StyleSheet.create({
     backgroundColor: c.white,
     borderWidth: 1,
     borderColor: c.line,
-    borderRadius: 18,
+    borderRadius: S.radius,
     paddingHorizontal: 8,
     paddingTop: 14,
     paddingBottom: 12,
@@ -510,14 +557,14 @@ const makeStyles = (c: Palette) => StyleSheet.create({
   },
   segmentBtn: {
     flex: 1,
-    minHeight: 44,
+    minHeight: S.touch,
     justifyContent: 'center',
     borderRadius: 999,
     paddingVertical: 11,
     alignItems: 'center',
   },
-  segmentBtnOn: { backgroundColor: c.teal900 },
-  segmentText: { fontFamily: F.sans, fontSize: 14.5, fontWeight: '800', color: c.teal900 },
+  segmentBtnOn: { backgroundColor: c.greenDeep },
+  segmentText: { fontFamily: F.sans, fontSize: 14.5, fontWeight: '800', color: c.green },
   segmentTextOn: { color: c.onPrimary },
   statusPill: {
     borderRadius: 999,
@@ -526,10 +573,12 @@ const makeStyles = (c: Palette) => StyleSheet.create({
     backgroundColor: c.white,
     paddingHorizontal: 12,
     paddingVertical: 7,
+    minHeight: 32,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  statusPrayed: { backgroundColor: c.teal500, borderColor: c.teal500 },
+  statusPillTouch: { minHeight: S.touchSm, paddingHorizontal: 16 },
+  statusPrayed: { backgroundColor: c.greenDeep, borderColor: c.greenDeep },
   statusMissed: { backgroundColor: c.missedBg, borderColor: c.missedBorder },
   statusQaza: { backgroundColor: c.qazaBg, borderColor: c.qazaBorder },
   statusNotYet: {},
@@ -542,22 +591,42 @@ const makeStyles = (c: Palette) => StyleSheet.create({
     fontFamily: F.sans,
     fontSize: 12.5,
     fontWeight: '700',
-    color: c.teal700,
+    color: c.green,
     marginBottom: 6,
     marginLeft: 4,
   },
   input: {
     fontFamily: F.sans,
     backgroundColor: c.white,
-    borderWidth: 1.5,
+    borderWidth: 1,
     borderColor: c.line,
     borderRadius: S.radiusSm,
     paddingHorizontal: 16,
     paddingVertical: 13,
     fontSize: 15,
     color: c.ink,
-    minHeight: 50,
+    minHeight: 52,
   },
+  checkboxRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    minHeight: S.touch,
+    paddingVertical: 6,
+  },
+  checkboxBox: {
+    width: 24,
+    height: 24,
+    borderRadius: 7,
+    borderWidth: 1.5,
+    borderColor: c.muted,
+    backgroundColor: c.white,
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexShrink: 0,
+  },
+  checkboxBoxOn: { backgroundColor: c.greenDeep, borderColor: c.greenDeep },
+  checkboxLabel: { fontFamily: F.sans, fontSize: 14, lineHeight: 20, color: c.ink, flex: 1 },
   empty: {
     backgroundColor: c.white,
     borderRadius: S.radius,

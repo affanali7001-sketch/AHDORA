@@ -1,54 +1,92 @@
 /**
- * Language screen (preview §1) — the FIRST screen of the app.
- * Pick English or Hinglish; the Quran always carries both translations.
- * Reached from Profile later, picking a language returns there.
+ * Language screen (batch 1, reference image 03) — the FIRST screen
+ * of the app. English + Hinglish only (no Urdu/Hindi-script/Arabic
+ * UI); the Quran always carries both translations. Select a language,
+ * then Continue — picking returns to Profile when reached from there,
+ * otherwise goes to Welcome. Same onLang/goTo contract as before.
  */
+import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import type { ScreenProps } from '../lib/nav';
 import { stringsFor, type AppLanguage } from '../lib/strings';
-import { C, F, L, makeT, makeL, type Palette} from '../lib/theme';
+import { F, S, makeL, type Palette } from '../lib/theme';
 import { usePalette } from '../lib/appTheme';
 import { Card } from '../components/ui';
+import { BrandHero, PrimaryButton } from '../components/premium';
 
 export default function LanguageScreen({ lang, user, onLang, goTo }: ScreenProps) {
-  const c = usePalette(); const t = makeT(c); const l = makeL(c); const styles = makeStyles(c);
+  const c = usePalette();
+  const l = makeL(c);
+  const styles = makeStyles(c);
   const s = stringsFor(lang);
+  const [selected, setSelected] = useState<AppLanguage>(lang);
 
-  function pick(next: AppLanguage) {
-    onLang(next);
+  function confirm() {
+    onLang(selected);
     goTo(user ? 'profile' : 'welcome');
   }
 
+  const options: { value: AppLanguage; title: string; desc: string; badge?: string }[] = [
+    { value: 'en', title: 'English', desc: s.langEnglishDesc },
+    {
+      value: 'hi',
+      title: 'Hinglish',
+      desc: s.langHinglishDesc,
+      badge: 'Recommended',
+    },
+  ];
+
   return (
     <ScrollView contentContainerStyle={l.scrollNoNav} showsVerticalScrollIndicator={false}>
-      <Text style={styles.arabic}>{s.salamArabic}</Text>
+      <BrandHero height={180} />
+
       <Text style={styles.title}>{s.langTitle}</Text>
       <Text style={styles.sub}>{s.langSub}</Text>
 
       <View style={styles.options}>
-        <Pressable
-          onPress={() => pick('en')}
-          style={({ pressed }) => [styles.option, pressed && styles.pressed]}
-          accessibilityRole="button"
-        >
-          <View style={styles.optionText}>
-            <Text style={styles.optionTitle}>English</Text>
-            <Text style={styles.optionDesc}>{s.langEnglishDesc}</Text>
-          </View>
-          <Text style={styles.arrow}>→</Text>
-        </Pressable>
-        <Pressable
-          onPress={() => pick('hi')}
-          style={({ pressed }) => [styles.option, pressed && styles.pressed]}
-          accessibilityRole="button"
-        >
-          <View style={styles.optionText}>
-            <Text style={styles.optionTitle}>Hinglish</Text>
-            <Text style={styles.optionDesc}>{s.langHinglishDesc}</Text>
-          </View>
-          <Text style={styles.arrow}>→</Text>
-        </Pressable>
+        {options.map((opt) => {
+          const on = selected === opt.value;
+          return (
+            <Pressable
+              key={opt.value}
+              onPress={() => setSelected(opt.value)}
+              style={({ pressed }) => [
+                styles.option,
+                on && styles.optionOn,
+                pressed && styles.pressed,
+              ]}
+              accessibilityRole="radio"
+              accessibilityState={{ selected: on }}
+              accessibilityLabel={opt.title}
+            >
+              <View style={[styles.optionIcon, on && styles.optionIconOn]}>
+                <Ionicons name="globe-outline" size={20} color={on ? c.goldDeep : c.green} />
+              </View>
+              <View style={styles.optionText}>
+                <View style={styles.optionTitleRow}>
+                  <Text style={styles.optionTitle}>{opt.title}</Text>
+                  {opt.badge ? (
+                    <View style={styles.badge}>
+                      <Text style={styles.badgeText}>{opt.badge}</Text>
+                    </View>
+                  ) : null}
+                </View>
+                <Text style={styles.optionDesc}>{opt.desc}</Text>
+              </View>
+              <View style={[styles.radio, on && styles.radioOn]}>
+                {on ? <Ionicons name="checkmark" size={15} color={c.onGold} /> : null}
+              </View>
+            </Pressable>
+          );
+        })}
       </View>
+
+      <PrimaryButton
+        label={lang === 'hi' ? 'Aage badhein →' : 'Continue →'}
+        onPress={confirm}
+        block
+      />
 
       <Card style={styles.noteCard}>
         <Text style={styles.noteText}>{s.langNote}</Text>
@@ -58,13 +96,6 @@ export default function LanguageScreen({ lang, user, onLang, goTo }: ScreenProps
 }
 
 const makeStyles = (c: Palette) => StyleSheet.create({
-  arabic: {
-    fontFamily: F.arabic,
-    fontSize: 24,
-    color: c.teal700,
-    marginTop: 6,
-    marginBottom: 2,
-  },
   title: {
     fontFamily: F.sans,
     fontSize: 26,
@@ -72,6 +103,7 @@ const makeStyles = (c: Palette) => StyleSheet.create({
     color: c.ink,
     letterSpacing: -0.5,
     lineHeight: 31,
+    textAlign: 'center',
   },
   sub: {
     fontFamily: F.sans,
@@ -79,25 +111,56 @@ const makeStyles = (c: Palette) => StyleSheet.create({
     color: c.muted,
     lineHeight: 22,
     marginTop: 6,
+    textAlign: 'center',
   },
-  options: { marginTop: 22, gap: 12, marginBottom: 14 },
+  options: { marginTop: 22, gap: 12, marginBottom: 18 },
   option: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
+    gap: 14,
     backgroundColor: c.white,
     borderWidth: 1,
     borderColor: c.line,
-    borderRadius: 999,
-    paddingHorizontal: 20,
-    paddingVertical: 18,
+    borderRadius: S.radius,
+    paddingHorizontal: 18,
+    paddingVertical: 16,
+    minHeight: 76,
   },
-  pressed: { transform: [{ scale: 0.97 }] },
+  optionOn: { borderColor: c.goldDeep, borderWidth: 1.5, backgroundColor: c.tint },
+  pressed: { transform: [{ scale: 0.98 }] },
+  optionIcon: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: c.tint,
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexShrink: 0,
+  },
+  optionIconOn: { backgroundColor: c.white },
   optionText: { flex: 1 },
+  optionTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' },
   optionTitle: { fontFamily: F.sans, fontSize: 17, fontWeight: '800', color: c.ink },
-  optionDesc: { fontFamily: F.sans, fontSize: 12.5, color: c.muted, marginTop: 2 },
-  arrow: { fontFamily: F.sans, fontSize: 17, fontWeight: '800', color: c.ink, marginLeft: 12 },
-  noteCard: { backgroundColor: c.peach, borderColor: c.peach, marginBottom: 0 },
+  badge: {
+    backgroundColor: c.greenDeep,
+    borderRadius: 999,
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+  },
+  badgeText: { fontFamily: F.sans, fontSize: 10.5, fontWeight: '800', color: c.onPrimary },
+  optionDesc: { fontFamily: F.sans, fontSize: 12.5, color: c.muted, marginTop: 2, lineHeight: 17 },
+  radio: {
+    width: 26,
+    height: 26,
+    borderRadius: 13,
+    borderWidth: 1.5,
+    borderColor: c.muted,
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexShrink: 0,
+  },
+  radioOn: { backgroundColor: c.gold, borderColor: c.goldDeep },
+  noteCard: { backgroundColor: c.tint, borderColor: c.tint, marginBottom: 0, marginTop: 6 },
   noteText: {
     fontFamily: F.sans,
     fontSize: 13.5,

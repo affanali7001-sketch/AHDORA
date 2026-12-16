@@ -33,7 +33,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { apiFetch } from '../lib/api';
 import type { ScreenProps } from '../lib/nav';
 import { stringsFor } from '../lib/strings';
-import { C, L, T, makeT, makeL, type Palette} from '../lib/theme';
+import { Ionicons } from '@expo/vector-icons';
+import { makeT, makeL, type Palette } from '../lib/theme';
 import { usePalette } from '../lib/appTheme';
 import { Card, Chip, EmptyState, PillButton } from '../components/ui';
 import {
@@ -268,7 +269,12 @@ export default function AnalyticsScreen({ lang, user }: ScreenProps) {
         <View>
           {/* 7-bar chart — renders as soon as the history arrives */}
           <Card>
-            <Text style={t.cardTitle}>{s.anStudy}</Text>
+            <View style={styles.cardHead}>
+              <View style={styles.cardIcon}>
+                <Ionicons name="bar-chart-outline" size={18} color={c.teal700} />
+              </View>
+              <Text style={[t.cardTitle, { flex: 1 }]}>{s.anStudy}</Text>
+            </View>
             {!histLoaded ? (
               <ActivityIndicator color={c.teal700} style={{ marginVertical: 24 }} />
             ) : histError && history.length === 0 ? (
@@ -288,12 +294,19 @@ export default function AnalyticsScreen({ lang, user }: ScreenProps) {
                             styles.barFill,
                             {
                               height: `${Math.max(4, (value / maxBar) * 100)}%`,
-                              backgroundColor: value === maxBar && value > 0 ? c.peachMid : c.teal500,
+                              backgroundColor: value === maxBar && value > 0 ? c.bronze : c.teal500,
                             },
                           ]}
                         />
                       </View>
-                      <Text style={styles.barLabel}>{DAY_LABELS[i]}</Text>
+                      <Text
+                        style={[
+                          styles.barLabel,
+                          i === (new Date().getDay() + 6) % 7 && styles.barLabelToday,
+                        ]}
+                      >
+                        {DAY_LABELS[i]}
+                      </Text>
                     </View>
                   ))}
                 </View>
@@ -319,12 +332,18 @@ export default function AnalyticsScreen({ lang, user }: ScreenProps) {
               ) : null}
               <View style={styles.statGrid}>
                 <View style={styles.stat}>
+                  <View style={styles.statIcon}>
+                    <Ionicons name="time-outline" size={19} color={c.teal700} />
+                  </View>
                   <Text style={styles.statValue}>
                     {prayed} / {prayedTotal}
                   </Text>
                   <Text style={styles.statLabel}>{s.anSalah}</Text>
                 </View>
                 <View style={styles.stat}>
+                  <View style={styles.statIcon}>
+                    <Ionicons name="school-outline" size={19} color={c.teal700} />
+                  </View>
                   <Text style={styles.statValue}>
                     {period === 'monthly' && !histLoaded
                       ? '…'
@@ -335,6 +354,9 @@ export default function AnalyticsScreen({ lang, user }: ScreenProps) {
                   <Text style={styles.statLabel}>{s.anStudyTot}</Text>
                 </View>
                 <View style={styles.stat}>
+                  <View style={styles.statIcon}>
+                    <Ionicons name="timer-outline" size={19} color={c.teal700} />
+                  </View>
                   <Text style={styles.statValue}>
                     {period === 'monthly' && !histLoaded
                       ? '…'
@@ -345,6 +367,9 @@ export default function AnalyticsScreen({ lang, user }: ScreenProps) {
                   <Text style={styles.statLabel}>{s.anFocusTot}</Text>
                 </View>
                 <View style={styles.stat}>
+                  <View style={styles.statIcon}>
+                    <Ionicons name="moon-outline" size={19} color={c.bronze} />
+                  </View>
                   <Text style={styles.statValue}>—</Text>
                   <Text style={styles.statLabel}>{s.anSleepAvg}</Text>
                 </View>
@@ -362,11 +387,30 @@ export default function AnalyticsScreen({ lang, user }: ScreenProps) {
 
 const makeStyles = (c: Palette) => StyleSheet.create({
   chips: { flexDirection: 'row', flexWrap: 'wrap', marginTop: 14 },
+  cardHead: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  cardIcon: {
+    width: 36,
+    height: 36,
+    borderRadius: 12,
+    backgroundColor: c.teal100,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  statIcon: {
+    width: 36,
+    height: 36,
+    borderRadius: 12,
+    backgroundColor: c.teal100,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 10,
+  },
+  barLabelToday: { color: c.bronze, fontWeight: '800' },
   chart: { flexDirection: 'row', alignItems: 'flex-end', gap: 6, marginTop: 14, height: 150 },
   barCol: { flex: 1, alignItems: 'center', height: '100%', justifyContent: 'flex-end' },
   barValue: { fontFamily: 'PlusJakartaSans', fontSize: 10.5, fontWeight: '800', color: c.ink, marginBottom: 4 },
   barTrack: { width: '70%', height: 100, justifyContent: 'flex-end' },
-  barFill: { width: '100%', borderRadius: 5 },
+  barFill: { width: '100%', borderRadius: 6, minHeight: 4 },
   barLabel: { fontFamily: 'PlusJakartaSans', fontSize: 10.5, fontWeight: '700', color: c.muted, marginTop: 6 },
   statGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 2, marginBottom: 14 },
   stat: {
@@ -375,8 +419,13 @@ const makeStyles = (c: Palette) => StyleSheet.create({
     backgroundColor: c.white,
     borderWidth: 1,
     borderColor: c.line,
-    borderRadius: 18,
-    padding: 14,
+    borderRadius: 22,
+    padding: 16,
+    shadowColor: '#071321',
+    shadowOpacity: 0.08,
+    shadowRadius: 14,
+    shadowOffset: { width: 0, height: 6 },
+    elevation: 3,
   },
   statValue: { fontFamily: 'PlusJakartaSans', fontSize: 23, fontWeight: '800', color: c.ink },
   statLabel: { fontFamily: 'PlusJakartaSans', fontSize: 12.5, color: c.muted, fontWeight: '600', marginTop: 2 },

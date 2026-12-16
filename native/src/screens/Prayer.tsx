@@ -385,14 +385,8 @@ export default function PrayerScreen({ lang, user, goTo }: ScreenProps) {
         height={200}
       />
 
-      {hijriLine ? (
-        <Text style={[t.note, { marginBottom: 12, textAlign: 'left' }]}>
-          {s.hijriLabel}: {hijriLine}
-        </Text>
-      ) : null}
-
       {times && next && countdownMins !== null ? (
-        <Card>
+        <Card style={styles.countdownCard}>
           <Text style={t.cardTitle}>
             {s.dashNextPrayer}
             {isTomorrow ? ` · ${s.tomorrowTag}` : ''}
@@ -566,11 +560,13 @@ export default function PrayerScreen({ lang, user, goTo }: ScreenProps) {
 }
 
 const makeStyles = (c: Palette) => StyleSheet.create({
+  countdownCard: { borderLeftWidth: 4, borderLeftColor: c.bronze },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    paddingVertical: 12,
+    minHeight: 56,
+    paddingVertical: 10,
     paddingHorizontal: 2,
   },
   rowBorder: {
@@ -579,6 +575,8 @@ const makeStyles = (c: Palette) => StyleSheet.create({
   },
   rowNext: {
     backgroundColor: c.peach,
+    borderWidth: 1,
+    borderColor: c.bronze,
     borderRadius: 14,
     paddingHorizontal: 10,
   },
@@ -615,13 +613,14 @@ const makeStyles = (c: Palette) => StyleSheet.create({
     fontFamily: F.sans,
     fontSize: 17,
     fontWeight: '700',
-    color: c.teal700,
+    color: c.bronze,
     marginTop: 4,
   },
   methodRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
+    minHeight: 48,
     paddingVertical: 11,
     paddingHorizontal: 4,
     borderBottomWidth: 1,
@@ -661,11 +660,12 @@ const makeStyles = (c: Palette) => StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
+    minHeight: 48,
     paddingVertical: 8,
     borderBottomWidth: 1,
     borderBottomColor: c.line,
   },
-  voiceNameWrap: { flex: 1 },
+  voiceNameWrap: { flex: 1, minHeight: 48, justifyContent: 'center' },
   voiceName: {
     fontFamily: F.sans,
     fontSize: 14.5,

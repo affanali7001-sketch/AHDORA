@@ -1,6 +1,8 @@
 /**
- * Login screen (preview §3) — segmented Log in / Create account tabs,
- * email + password, tint note. Logic UNCHANGED from the verified
+ * Login screen (batch 1, reference image 08) — Madinah hero header,
+ * segmented Log in / Create account tabs, email + password, tint
+ * note. No social login, no remember-me (not in the API contract).
+ * Logic UNCHANGED from the verified
  * Phase 1 flow: login() from api.ts (CSRF + manual cookie jar).
  *
  * "Password bhool gaye?" opens a real reset flow in this same screen:
@@ -38,9 +40,11 @@ import {
   skipNotificationsAfterAuth,
 } from '../lib/notificationPrompt';
 import { stringsFor } from '../lib/strings';
-import { C, F, L, T, makeT, makeL, type Palette} from '../lib/theme';
+import { F, S, makeT, makeL, type Palette } from '../lib/theme';
 import { usePalette } from '../lib/appTheme';
-import { Card, Field, Input, PillButton, SegmentedControl } from '../components/ui';
+import { Ionicons } from '@expo/vector-icons';
+import { Card, PillButton, SegmentedControl } from '../components/ui';
+import { BrandHero, PrimaryButton } from '../components/premium';
 
 type Mode = 'login' | 'reset';
 
@@ -183,8 +187,7 @@ export default function LoginScreen({ lang, goTo, onLoginSuccess }: ScreenProps)
       showsVerticalScrollIndicator={false}
       keyboardShouldPersistTaps="handled"
     >
-      <Text style={styles.arabic}>{s.salamArabic}</Text>
-      <Text style={styles.salam}>{s.salam}</Text>
+      <BrandHero height={170} />
       <Text style={styles.welcome}>
         {mode === 'reset' ? s.resetTitle : s.loginWelcome}
       </Text>
@@ -249,22 +252,27 @@ export default function LoginScreen({ lang, goTo, onLoginSuccess }: ScreenProps)
             }}
           />
 
-          <Field label={s.email}>
-            <Input
+          <Text style={t.label}>{s.email}</Text>
+          <View style={styles.inputRow}>
+            <Ionicons name="mail-outline" size={19} color={c.muted} />
+            <TextInput
+              style={styles.input}
               value={email}
               onChangeText={setEmail}
               placeholder={s.emailPlaceholder}
+              placeholderTextColor={c.muted}
               keyboardType="email-address"
               autoCapitalize="none"
               autoCorrect={false}
               autoComplete="email"
               editable={!busy}
             />
-          </Field>
+          </View>
           <Text style={t.label}>{s.password}</Text>
-          <View style={styles.passwordRow}>
+          <View style={styles.inputRow}>
+            <Ionicons name="lock-closed-outline" size={19} color={c.muted} />
             <TextInput
-              style={styles.passwordInput}
+              style={styles.input}
               value={password}
               onChangeText={setPassword}
               placeholder="••••••••"
@@ -277,16 +285,25 @@ export default function LoginScreen({ lang, goTo, onLoginSuccess }: ScreenProps)
               onFocus={scrollPasswordIntoView}
               onSubmitEditing={submitLogin}
             />
-            <Pressable onPress={() => setShowPassword((v) => !v)} accessibilityRole="button">
-              <Text style={styles.showToggle}>{showPassword ? s.hide : s.show}</Text>
+            <Pressable
+              onPress={() => setShowPassword((v) => !v)}
+              accessibilityRole="button"
+              accessibilityLabel={showPassword ? s.hide : s.show}
+              style={styles.eyeBtn}
+            >
+              <Ionicons
+                name={showPassword ? 'eye-off-outline' : 'eye-outline'}
+                size={21}
+                color={c.muted}
+              />
             </Pressable>
           </View>
 
           {error ? <Text style={t.error}>{error}</Text> : null}
 
           <View style={{ marginTop: 20 }}>
-            <PillButton
-              label={s.loginBtn}
+            <PrimaryButton
+              label={`${s.loginBtn} →`}
               onPress={submitLogin}
               disabled={busy}
               busy={busy}
@@ -313,18 +330,22 @@ export default function LoginScreen({ lang, goTo, onLoginSuccess }: ScreenProps)
         </>
       ) : (
         <>
-          <Field label={s.email}>
-            <Input
+          <Text style={t.label}>{s.email}</Text>
+          <View style={styles.inputRow}>
+            <Ionicons name="mail-outline" size={19} color={c.muted} />
+            <TextInput
+              style={styles.input}
               value={email}
               onChangeText={setEmail}
               placeholder={s.emailPlaceholder}
+              placeholderTextColor={c.muted}
               keyboardType="email-address"
               autoCapitalize="none"
               autoCorrect={false}
               autoComplete="email"
               editable={!busy}
             />
-          </Field>
+          </View>
 
           {error ? <Text style={t.error}>{error}</Text> : null}
           {resetSent ? (
@@ -334,8 +355,8 @@ export default function LoginScreen({ lang, goTo, onLoginSuccess }: ScreenProps)
           ) : null}
 
           <View style={{ marginTop: 20 }}>
-            <PillButton
-              label={s.resetBtn}
+            <PrimaryButton
+              label={`${s.resetBtn} →`}
               onPress={submitReset}
               disabled={busy}
               busy={busy}
@@ -363,26 +384,13 @@ export default function LoginScreen({ lang, goTo, onLoginSuccess }: ScreenProps)
 }
 
 const makeStyles = (c: Palette) => StyleSheet.create({
-  arabic: {
-    fontFamily: F.arabic,
-    fontSize: 23,
-    color: c.teal700,
-    marginTop: 4,
-    marginBottom: 2,
-  },
-  salam: {
+  welcome: {
     fontFamily: F.sans,
-    fontSize: 27,
+    fontSize: 26,
     fontWeight: '800',
     color: c.ink,
     letterSpacing: -0.5,
-  },
-  welcome: {
-    fontFamily: F.sans,
-    fontSize: 21,
-    fontWeight: '800',
-    color: c.ink,
-    marginTop: 10,
+    textAlign: 'center',
     marginBottom: 4,
   },
   sub: {
@@ -390,32 +398,55 @@ const makeStyles = (c: Palette) => StyleSheet.create({
     fontSize: 14,
     color: c.muted,
     lineHeight: 22,
+    textAlign: 'center',
+    marginBottom: 6,
   },
-  forgotWrap: { alignItems: 'center', marginTop: 16, marginBottom: 4 },
+  forgotWrap: {
+    alignSelf: 'flex-end',
+    minHeight: S.touchSm,
+    justifyContent: 'center',
+    marginTop: 2,
+    marginBottom: 4,
+    paddingHorizontal: 4,
+  },
   forgot: {
     fontFamily: F.sans,
     fontSize: 14,
     fontWeight: '800',
-    color: c.teal700,
-    padding: 10,
+    color: c.goldDeep,
   },
-  noteCard: { backgroundColor: c.peach, borderColor: c.peach, marginBottom: 0 },
+  noteCard: { backgroundColor: c.tint, borderColor: c.tint, marginBottom: 0 },
   noteText: {
     fontFamily: F.sans,
     fontSize: 13,
     lineHeight: 21,
     color: c.peachInk,
   },
-  passwordRow: {
+  inputRow: {
     flexDirection: 'row',
     alignItems: 'center',
+    gap: 10,
     backgroundColor: c.white,
     borderWidth: 1,
     borderColor: c.line,
-    borderRadius: 14,
-    paddingHorizontal: 14,
-    marginBottom: 8,
+    borderRadius: S.radiusSm,
+    paddingLeft: 16,
+    paddingRight: 6,
+    marginBottom: 14,
+    minHeight: 52,
   },
-  passwordInput: { flex: 1, paddingVertical: 12, fontSize: 15, color: c.ink },
-  showToggle: { color: c.teal, fontWeight: '700', fontSize: 14, marginLeft: 8 },
+  input: {
+    flex: 1,
+    fontFamily: F.sans,
+    paddingVertical: 13,
+    fontSize: 15,
+    color: c.ink,
+    minHeight: 52,
+  },
+  eyeBtn: {
+    width: S.touchSm,
+    height: S.touchSm,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
 });

@@ -134,10 +134,10 @@ export default function SalahCalendarScreen({ lang }: ScreenProps) {
                         styles.dot,
                         {
                           backgroundColor: isToday
-                            ? c.white
+                            ? c.onPrimary
                             : status === 'all'
                               ? c.teal500
-                              : c.peachMid,
+                              : c.bronze,
                         },
                       ]}
                     />
@@ -153,7 +153,7 @@ export default function SalahCalendarScreen({ lang }: ScreenProps) {
               <Text style={styles.legendText}>{s.calLegFull}</Text>
             </View>
             <View style={styles.legendRow}>
-              <View style={[styles.dot, { backgroundColor: c.peachMid }]} />
+              <View style={[styles.dot, { backgroundColor: c.bronze }]} />
               <Text style={styles.legendText}>{s.calLegPart}</Text>
             </View>
             <View style={styles.legendRow}>
@@ -187,7 +187,7 @@ const makeStyles = (c: Palette) => StyleSheet.create({
     width: '13.4%',
     flexGrow: 1,
     aspectRatio: 1 / 1.08,
-    borderRadius: 10,
+    borderRadius: 12,
     backgroundColor: c.white,
     borderWidth: 1,
     borderColor: c.line,
@@ -201,20 +201,21 @@ const makeStyles = (c: Palette) => StyleSheet.create({
     flexGrow: 1,
     aspectRatio: 1 / 1.08,
   },
-  cellToday: { backgroundColor: c.teal700, borderColor: c.teal700 },
+  cellToday: { backgroundColor: c.teal700, borderColor: c.bronze, borderWidth: 1.5 },
   cellText: {
     fontFamily: F.sans,
     fontSize: 13,
     fontWeight: '700',
     color: c.ink,
   },
-  cellTextToday: { color: c.white },
+  cellTextToday: { color: c.onPrimary },
   cellEmoji: { fontSize: 13, lineHeight: 15 },
-  dot: { width: 6, height: 6, borderRadius: 3 },
+  dot: { width: 7, height: 7, borderRadius: 4 },
   legendRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
+    minHeight: 32,
     paddingVertical: 3,
   },
   legendText: {

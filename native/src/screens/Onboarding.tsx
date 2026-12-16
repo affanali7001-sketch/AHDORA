@@ -1,5 +1,6 @@
 /**
- * Onboarding (preview §4) — 8 steps, header + tint "Step X of 8" tag +
+ * Onboarding (batch 1, reference images 04–06) — 8 steps, header +
+ * tint "Step X of 8" tag +
  * 12.5%-per-step progress bar. Only the preview's fields are shown;
  * everything the server contract carries but the preview hides keeps
  * its existing defaults (emptyProfileForm / loaded profile) and is
@@ -10,6 +11,9 @@
  * 22:30, 05:00) are samples from the preview — they are NOT prefilled
  * as the user's data. Study target defaults to 2 hours (the preview's
  * selected chip); sleep defaults to 22:30–05:00 (the preview's times).
+ *
+ * Typing/tap only (batch 1 decision): no voice UI, no mic, no speech
+ * library. English + Hinglish only, via stringsFor(lang).
  */
 import { useEffect, useState } from 'react';
 import {
@@ -24,12 +28,11 @@ import {
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { ScreenProps } from '../lib/nav';
 import { stringsFor } from '../lib/strings';
-import { C, F, L, T, makeT, makeL, type Palette} from '../lib/theme';
+import { F, S, makeT, makeL, type Palette } from '../lib/theme';
 import { usePalette } from '../lib/appTheme';
 import { Card, Chip, Field, Input, PillButton, ProgressBar } from '../components/ui';
 import TimePickerField from '../components/TimePickerField';
 import TutorialVideo from '../components/TutorialVideo';
-import VoiceQuestion from '../components/VoiceQuestion';
 import { HOW_TO_USE_VIDEO_URL, SIGNUP_VIDEO_URL } from '../lib/videos';
 import { PRAYER_METHODS } from '../lib/prayerMethods';
 import {
@@ -381,7 +384,6 @@ export default function OnboardingScreen({ lang, user, onOnboardingDone, freshOn
 
       <Text style={styles.stepTitle}>{titles[step][0]}</Text>
       <Text style={styles.stepSub}>{titles[step][1]}</Text>
-      <VoiceQuestion lang={lang} question={titles[step][0]} onConfirmNext={next} />
 
       {step === 0 && (
         <View>
@@ -750,7 +752,7 @@ function OptionRow({
   selected: boolean;
   onPress: () => void;
 }) {
-  const c = usePalette(); const t = makeT(c); const l = makeL(c); const styles = makeStyles(c);
+  const c = usePalette(); const styles = makeStyles(c);
   return (
     <Pressable
       onPress={onPress}
@@ -780,7 +782,7 @@ const makeStyles = (c: Palette) => StyleSheet.create({
   },
   headTitle: {
     fontFamily: F.sans,
-    fontSize: 19,
+    fontSize: 20,
     fontWeight: '800',
     color: c.ink,
     letterSpacing: -0.2,
@@ -788,11 +790,13 @@ const makeStyles = (c: Palette) => StyleSheet.create({
   },
   stepTitle: {
     fontFamily: F.sans,
-    fontSize: 17,
+    fontSize: 22,
     fontWeight: '800',
     color: c.ink,
-    marginTop: 14,
-    marginBottom: 2,
+    letterSpacing: -0.3,
+    lineHeight: 28,
+    marginTop: 18,
+    marginBottom: 4,
   },
   stepSub: {
     fontFamily: F.sans,
@@ -805,10 +809,10 @@ const makeStyles = (c: Palette) => StyleSheet.create({
     fontFamily: F.sans,
     fontSize: 12.5,
     fontWeight: '700',
-    color: c.teal700,
+    color: c.green,
     marginBottom: 6,
     marginLeft: 4,
-    marginTop: 14,
+    marginTop: 16,
   },
   chipRow: { flexDirection: 'row', flexWrap: 'wrap', marginTop: 10, marginBottom: 8 },
   optionRow: {
@@ -818,12 +822,13 @@ const makeStyles = (c: Palette) => StyleSheet.create({
     backgroundColor: c.white,
     borderWidth: 1,
     borderColor: c.line,
-    borderRadius: 16,
-    paddingHorizontal: 14,
+    borderRadius: S.radiusSm,
+    paddingHorizontal: 16,
     paddingVertical: 13,
-    marginBottom: 8,
+    marginBottom: 10,
+    minHeight: 56,
   },
-  optionRowOn: { borderColor: c.teal700, backgroundColor: c.teal100 },
+  optionRowOn: { borderColor: c.goldDeep, borderWidth: 1.5, backgroundColor: c.tint },
   pressed: { transform: [{ scale: 0.97 }] },
   radio: {
     width: 20,
@@ -835,8 +840,8 @@ const makeStyles = (c: Palette) => StyleSheet.create({
     justifyContent: 'center',
     flexShrink: 0,
   },
-  radioOn: { borderColor: c.teal700 },
-  radioDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: c.teal700 },
+  radioOn: { borderColor: c.greenDeep },
+  radioDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: c.greenDeep },
   optionRowText: { fontFamily: F.sans, fontSize: 14, fontWeight: '700', color: c.ink, flex: 1 },
   reviewText: {
     fontFamily: F.sans,
@@ -847,7 +852,7 @@ const makeStyles = (c: Palette) => StyleSheet.create({
   footerRow: { flexDirection: 'row', gap: 10, marginTop: 22 },
   modalWrap: {
     flex: 1,
-    backgroundColor: 'rgba(15, 76, 68, 0.55)',
+    backgroundColor: 'rgba(7, 19, 33, 0.62)',
     alignItems: 'center',
     justifyContent: 'center',
     padding: 20,
@@ -855,7 +860,9 @@ const makeStyles = (c: Palette) => StyleSheet.create({
   modalCard: {
     width: '100%',
     backgroundColor: c.white,
-    borderRadius: 24,
+    borderRadius: S.radius,
+    borderWidth: 1,
+    borderColor: c.line,
     padding: 20,
     maxHeight: '88%',
   },

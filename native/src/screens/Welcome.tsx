@@ -1,17 +1,17 @@
 /**
- * Welcome screen (premium redesign 2026-12-12) — full-height mosque
- * hero image with a dark gradient overlay: Salam greeting, AHDORA
- * title + tagline, page dots, "Get started" primary button and a
- * secondary "Log in" button (both go to the existing login screen,
- * exactly as before). Below the hero, the AHDORA meaning rows and
- * the signup tutorial video are preserved unchanged.
+ * Welcome screen (batch 1, reference images 02/09) — Madinah hero
+ * with the AHDORA wordmark, Salam greeting, gold "Get started" CTA
+ * (→ signup) and an outlined "Log in" secondary (→ login). Below the
+ * hero, the AHDORA meaning rows and the signup tutorial video are
+ * preserved unchanged. No carousel dots: there is no carousel, so no
+ * fake affordance.
  */
 import { ImageBackground, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import type { ScreenProps } from '../lib/nav';
 import { MEANING, stringsFor } from '../lib/strings';
-import { DARK, useAppTheme } from '../lib/appTheme';
-import { C, F, L } from '../lib/theme';
+import { DARK, useAppTheme, usePalette } from '../lib/appTheme';
+import { F, L, S, type Palette } from '../lib/theme';
 import { PrimaryButton, SecondaryButton } from '../components/premium';
 import TutorialVideo from '../components/TutorialVideo';
 import { SIGNUP_VIDEO_URL } from '../lib/videos';
@@ -20,6 +20,8 @@ import WELCOME_MOSQUE_URI from '../assets-embedded/welcome-mosque';
 const WELCOME_HERO = { uri: WELCOME_MOSQUE_URI };
 
 export default function WelcomeScreen({ lang, goTo }: ScreenProps) {
+  const c = usePalette();
+  const styles = makeStyles(c);
   const s = stringsFor(lang);
   const th = useAppTheme();
   return (
@@ -29,15 +31,19 @@ export default function WelcomeScreen({ lang, goTo }: ScreenProps) {
         resizeMode="cover"
         style={styles.hero}
         imageStyle={styles.heroImage}
+        accessibilityIgnoresInvertColors
       >
         <LinearGradient
-          colors={['rgba(7,19,33,0.25)', 'rgba(7,19,33,0.45)', 'rgba(7,19,33,0.92)']}
-          locations={[0, 0.45, 1]}
+          colors={['rgba(7,19,33,0.42)', 'rgba(7,19,33,0.28)', 'rgba(7,19,33,0.94)']}
+          locations={[0, 0.42, 1]}
           style={styles.heroOverlay}
         >
           <View style={styles.heroTop}>
+            <Text style={styles.brand}>AHDORA</Text>
+            <View style={styles.brandRule} />
+            <Text style={styles.eyebrow}>Islamic Lifestyle App</Text>
             {th.splashGreeting ? (
-              <View>
+              <View style={styles.salamBlock}>
                 <Text style={styles.arabic}>{s.salamArabic}</Text>
                 <Text style={styles.salam}>{s.salam}</Text>
               </View>
@@ -45,19 +51,14 @@ export default function WelcomeScreen({ lang, goTo }: ScreenProps) {
           </View>
 
           <View>
-            <Text style={styles.eyebrow}>{s.eyebrow}</Text>
-            <Text style={styles.brand}>AHDORA</Text>
             <Text style={styles.title}>{s.welTitle}</Text>
             <Text style={styles.sub}>{s.welSub}</Text>
+            <Text style={styles.pillars}>Quran · Salah · Focus · Habits</Text>
 
-            <View style={styles.dots} accessibilityElementsHidden>
-              <View style={[styles.dot, styles.dotActive]} />
-              <View style={styles.dot} />
-              <View style={styles.dot} />
+            <View style={styles.ctaBlock}>
+              <PrimaryButton label={s.welBtn} onPress={() => goTo('signup')} block />
+              <SecondaryButton label={s.logIn} onPress={() => goTo('login')} block onImage />
             </View>
-
-            <PrimaryButton label={s.welBtn} onPress={() => goTo('login')} block />
-            <SecondaryButton label={s.logIn} onPress={() => goTo('login')} block />
           </View>
         </LinearGradient>
       </ImageBackground>
@@ -81,11 +82,13 @@ export default function WelcomeScreen({ lang, goTo }: ScreenProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (c: Palette) => StyleSheet.create({
   hero: {
-    borderRadius: 28,
+    borderRadius: S.radiusLg,
+    borderWidth: 1,
+    borderColor: c.goldDeep,
     overflow: 'hidden',
-    minHeight: 560,
+    minHeight: 600,
     marginBottom: 8,
     shadowColor: '#071321',
     shadowOpacity: 0.25,
@@ -93,61 +96,77 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 10 },
     elevation: 6,
   },
-  heroImage: { borderRadius: 28 },
+  heroImage: { borderRadius: S.radiusLg },
   heroOverlay: {
     flex: 1,
     justifyContent: 'space-between',
     paddingHorizontal: 22,
-    paddingTop: 26,
-    paddingBottom: 10,
+    paddingTop: 28,
+    paddingBottom: 12,
   },
-  heroTop: { minHeight: 84 },
-  arabic: {
-    fontFamily: F.arabic,
-    fontSize: 27,
-    color: '#E8C98E',
-    marginBottom: 2,
-  },
-  salam: {
+  heroTop: { alignItems: 'center', minHeight: 150 },
+  brand: {
     fontFamily: F.sans,
-    fontSize: 30,
+    fontSize: 38,
     fontWeight: '800',
     color: '#F5EBDD',
-    letterSpacing: -0.5,
+    letterSpacing: 4,
+  },
+  brandRule: {
+    width: 84,
+    height: 1.5,
+    borderRadius: 1,
+    backgroundColor: '#E8C98E',
+    marginVertical: 8,
   },
   eyebrow: {
     fontFamily: F.sans,
     fontSize: 11,
-    fontWeight: '800',
+    fontWeight: '700',
     letterSpacing: 2.4,
     color: '#E8C98E',
     textTransform: 'uppercase',
   },
-  brand: {
+  salamBlock: { alignItems: 'center', marginTop: 22 },
+  arabic: {
+    fontFamily: F.arabic,
+    fontSize: 26,
+    color: '#E8C98E',
+    marginBottom: 2,
+    textAlign: 'center',
+  },
+  salam: {
     fontFamily: F.sans,
-    fontSize: 44,
+    fontSize: 24,
     fontWeight: '800',
     color: '#F5EBDD',
-    letterSpacing: 3,
-    marginTop: 6,
+    letterSpacing: -0.4,
+    textAlign: 'center',
   },
   title: {
     fontFamily: F.sans,
-    fontSize: 21,
+    fontSize: 26,
     fontWeight: '800',
     color: '#F5EBDD',
-    marginTop: 4,
+    letterSpacing: -0.4,
+    lineHeight: 32,
   },
   sub: {
     fontFamily: F.sans,
-    fontSize: 14,
-    color: '#AAB6C2',
-    lineHeight: 21,
-    marginTop: 5,
+    fontSize: 14.5,
+    color: '#D8DEDA',
+    lineHeight: 22,
+    marginTop: 6,
   },
-  dots: { flexDirection: 'row', gap: 7, marginTop: 18, marginBottom: 18 },
-  dot: { width: 7, height: 7, borderRadius: 4, backgroundColor: 'rgba(245,235,221,0.35)' },
-  dotActive: { width: 22, backgroundColor: '#E8C98E' },
+  pillars: {
+    fontFamily: F.sans,
+    fontSize: 12.5,
+    fontWeight: '700',
+    letterSpacing: 0.6,
+    color: '#E8C98E',
+    marginTop: 12,
+  },
+  ctaBlock: { marginTop: 20 },
   meaning: { marginTop: 18 },
   meaningRow: {
     flexDirection: 'row',
@@ -159,11 +178,11 @@ const styles = StyleSheet.create({
     fontFamily: F.sans,
     fontSize: 19,
     fontWeight: '800',
-    color: C.teal500,
+    color: c.green,
     width: 20,
   },
-  meaningDash: { fontFamily: F.sans, fontSize: 16.5, color: C.muted },
-  meaningWord: { fontFamily: F.sans, fontSize: 16.5, color: C.muted },
+  meaningDash: { fontFamily: F.sans, fontSize: 16.5, color: c.muted },
+  meaningWord: { fontFamily: F.sans, fontSize: 16.5, color: c.muted },
   mutedDark: { color: DARK.muted },
   accentDark: { color: DARK.accent },
 });

@@ -16,7 +16,8 @@ import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-nat
 import { apiFetch } from '../lib/api';
 import type { ScreenProps } from '../lib/nav';
 import { stringsFor } from '../lib/strings';
-import { C, L, T, makeT, makeL, type Palette} from '../lib/theme';
+import { Ionicons } from '@expo/vector-icons';
+import { makeT, makeL, type Palette } from '../lib/theme';
 import { usePalette } from '../lib/appTheme';
 import { Card, Field, Input, PillButton } from '../components/ui';
 import { Avatar } from '../components/premium';
@@ -167,9 +168,12 @@ export default function FriendsScreen({ lang, goTo }: ScreenProps) {
         <Avatar name={person.name} size={44} />
         <View style={{ flex: 1 }}>
           <Text style={styles.name}>{person.name}</Text>
-          <Text style={styles.sub}>
-            ⭐ {typeof person.points === 'number' ? person.points : 0} {s.frPoints}
-          </Text>
+          <View style={styles.pointsRow}>
+            <Ionicons name="star" size={13} color={c.bronze} />
+            <Text style={styles.sub}>
+              {typeof person.points === 'number' ? person.points : 0} {s.frPoints}
+            </Text>
+          </View>
           <Text style={styles.sub}>{s.frPrivacy}</Text>
         </View>
         <View style={styles.discoverBtns}>
@@ -223,7 +227,15 @@ export default function FriendsScreen({ lang, goTo }: ScreenProps) {
               user asked (2026-11-22) that requests be visible at once
               (see / accept / reject), not buried under Discover. */}
           <Card>
-            <Text style={t.cardTitle}>{pendingCount > 0 ? `${s.frPending} (${pendingCount})` : s.frPending}</Text>
+            <View style={styles.cardHead}>
+              <View style={styles.cardIcon}>
+                <Ionicons name="mail-unread-outline" size={18} color={c.teal700} />
+              </View>
+              <Text style={t.cardTitle}>{pendingCount > 0 ? `${s.frPending} (${pendingCount})` : s.frPending}</Text>
+              {pendingCount > 0 ? (
+                <Text style={styles.countBadge}>{pendingCount}</Text>
+              ) : null}
+            </View>
             {incoming.length === 0 && invites.length === 0 ? (
               <Text style={[t.cardBody, { marginTop: 6 }]}>{s.frNoPending}</Text>
             ) : (
@@ -286,7 +298,12 @@ export default function FriendsScreen({ lang, goTo }: ScreenProps) {
 
           {/* Discover — after Pending */}
           <Card>
-            <Text style={t.cardTitle}>{s.frDiscover}</Text>
+            <View style={styles.cardHead}>
+              <View style={styles.cardIcon}>
+                <Ionicons name="people-outline" size={18} color={c.teal700} />
+              </View>
+              <Text style={t.cardTitle}>{s.frDiscover}</Text>
+            </View>
             {shownDiscover.length === 0 ? (
               <Text style={[t.cardBody, { marginTop: 6 }]}>{s.frNoDiscover}</Text>
             ) : (
@@ -308,9 +325,12 @@ export default function FriendsScreen({ lang, goTo }: ScreenProps) {
                     <Avatar name={r.other.name} size={44} />
                     <View style={{ flex: 1 }}>
                       <Text style={styles.name}>{r.other.name}</Text>
-                      <Text style={styles.sub}>
-                        ⭐ {typeof r.other.points === 'number' ? r.other.points : 0} {s.frPoints}
-                      </Text>
+                      <View style={styles.pointsRow}>
+                        <Ionicons name="star" size={13} color={c.bronze} />
+                        <Text style={styles.sub}>
+                          {typeof r.other.points === 'number' ? r.other.points : 0} {s.frPoints}
+                        </Text>
+                      </View>
                     </View>
                     <Text style={styles.sentTag}>{s.frSent}</Text>
                   </View>
@@ -321,7 +341,13 @@ export default function FriendsScreen({ lang, goTo }: ScreenProps) {
 
           {/* My friends */}
           <Card>
-            <Text style={t.cardTitle}>{s.frMine}</Text>
+            <View style={styles.cardHead}>
+              <View style={styles.cardIcon}>
+                <Ionicons name="heart-outline" size={18} color={c.teal700} />
+              </View>
+              <Text style={[t.cardTitle, { flex: 1 }]}>{s.frMine}</Text>
+              {friends.length > 0 ? <Text style={styles.countBadge}>{friends.length}</Text> : null}
+            </View>
             {friends.length === 0 ? (
               <Text style={[t.cardBody, { marginTop: 6 }]}>{s.frNoFriends}</Text>
             ) : (
@@ -332,11 +358,16 @@ export default function FriendsScreen({ lang, goTo }: ScreenProps) {
                     <Avatar name={f.name} size={44} />
                     <View style={{ flex: 1 }}>
                       <Text style={styles.name}>{f.name}</Text>
-                      <Text style={styles.sub}>
-                        {shared
-                          ? `🔥 ${shared.friend.completedDays} din streak · ${shared.challengeTitle}`
-                          : s.frNoShared}
-                      </Text>
+                      {shared ? (
+                        <View style={styles.pointsRow}>
+                          <Ionicons name="flame" size={13} color={c.bronze} />
+                          <Text style={styles.sub}>
+                            {shared.friend.completedDays} din streak · {shared.challengeTitle}
+                          </Text>
+                        </View>
+                      ) : (
+                        <Text style={styles.sub}>{s.frNoShared}</Text>
+                      )}
                     </View>
                     <PillButton label={s.frChallenge} small variant="ghost" onPress={() => challenge(f)} />
                   </View>
@@ -352,11 +383,33 @@ export default function FriendsScreen({ lang, goTo }: ScreenProps) {
 
 const makeStyles = (c: Palette) => StyleSheet.create({
   note: { fontFamily: 'PlusJakartaSans', fontSize: 13, color: c.muted, marginTop: 6 },
+  cardHead: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  cardIcon: {
+    width: 36,
+    height: 36,
+    borderRadius: 12,
+    backgroundColor: c.teal100,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  countBadge: {
+    fontFamily: 'PlusJakartaSans',
+    fontSize: 12,
+    fontWeight: '800',
+    color: c.onPrimary,
+    backgroundColor: c.teal700,
+    borderRadius: 999,
+    paddingHorizontal: 9,
+    paddingVertical: 3,
+    overflow: 'hidden',
+  },
+  pointsRow: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 2 },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
     paddingVertical: 12,
+    minHeight: 60,
     borderBottomWidth: 1,
     borderBottomColor: c.line,
   },

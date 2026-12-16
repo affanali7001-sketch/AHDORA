@@ -15,7 +15,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { ScreenProps } from '../lib/nav';
 import { stringsFor } from '../lib/strings';
-import { C, L, T, makeT, makeL, type Palette} from '../lib/theme';
+import { F, makeT, makeL, type Palette } from '../lib/theme';
+import { Ionicons } from '@expo/vector-icons';
 import { usePalette } from '../lib/appTheme';
 import { Card, Field, Input, PillButton } from '../components/ui';
 import {
@@ -142,7 +143,7 @@ export default function SearchScreen({ lang, goTo }: ScreenProps) {
       {error ? <Text style={t.error}>{error}</Text> : null}
 
       {hasQuery && peopleLoading ? (
-        <ActivityIndicator color={c.teal700} style={{ marginVertical: 16 }} />
+        <ActivityIndicator color={c.teal500} style={{ marginVertical: 16 }} />
       ) : null}
 
       {hasQuery && people && people.length > 0 ? (
@@ -159,9 +160,12 @@ export default function SearchScreen({ lang, goTo }: ScreenProps) {
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text style={styles.name}>{person.name}</Text>
-                  <Text style={styles.sub}>
-                    ⭐ {typeof person.points === 'number' ? person.points : 0} {s.frPoints}
-                  </Text>
+                  <View style={styles.pointsRow}>
+                    <Ionicons name="star-outline" size={13} color={c.bronze} />
+                    <Text style={styles.sub}>
+                      {typeof person.points === 'number' ? person.points : 0} {s.frPoints}
+                    </Text>
+                  </View>
                 </View>
                 <View style={styles.rowBtns}>
                   <PillButton
@@ -237,7 +241,7 @@ export default function SearchScreen({ lang, goTo }: ScreenProps) {
 }
 
 const makeStyles = (c: Palette) => StyleSheet.create({
-  hint: { fontFamily: 'PlusJakartaSans', fontSize: 13, color: c.muted, marginTop: 6, lineHeight: 18 },
+  hint: { fontFamily: F.sans, fontSize: 13, color: c.muted, marginTop: 6, lineHeight: 18 },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -255,10 +259,11 @@ const makeStyles = (c: Palette) => StyleSheet.create({
     justifyContent: 'center',
   },
   avatarPeach: { backgroundColor: c.peachMid },
-  avatarText: { fontFamily: 'PlusJakartaSans', fontSize: 17, fontWeight: '800', color: c.white },
-  avatarTextPeach: { color: c.white },
-  name: { fontFamily: 'PlusJakartaSans', fontSize: 14.5, fontWeight: '700', color: c.ink },
-  sub: { fontFamily: 'PlusJakartaSans', fontSize: 12.5, color: c.muted, marginTop: 2 },
+  avatarText: { fontFamily: F.sans, fontSize: 17, fontWeight: '800', color: c.onPrimary },
+  avatarTextPeach: { color: c.onPrimary },
+  name: { fontFamily: F.sans, fontSize: 14.5, fontWeight: '700', color: c.ink },
+  sub: { fontFamily: F.sans, fontSize: 12.5, color: c.muted },
+  pointsRow: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 2 },
   rowBtns: { flexDirection: 'column', gap: 6, alignItems: 'flex-end' },
   surahBadge: {
     width: 40,
@@ -268,5 +273,5 @@ const makeStyles = (c: Palette) => StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  surahBadgeText: { fontFamily: 'PlusJakartaSans', fontSize: 15, fontWeight: '800', color: c.teal900 },
+  surahBadgeText: { fontFamily: F.sans, fontSize: 15, fontWeight: '800', color: c.peachInk },
 });

@@ -10,10 +10,11 @@ import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { ScreenProps } from '../lib/nav';
 import { stringsFor } from '../lib/strings';
-import { C, L, T, makeT, makeL, type Palette} from '../lib/theme';
+import { Ionicons } from '@expo/vector-icons';
+import { makeT, makeL, type Palette } from '../lib/theme';
 import { usePalette } from '../lib/appTheme';
 import { Card, Chip, Input, PillButton } from '../components/ui';
-import { HeroImageCard } from '../components/premium';
+import { Avatar, HeroImageCard, SectionHeader } from '../components/premium';
 import STUDY_HERO_URI from '../assets-embedded/study-hero';
 import {
   createSubject,
@@ -198,9 +199,6 @@ export default function StudyScreen({ lang, goTo }: ScreenProps) {
 
   return (
     <ScrollView contentContainerStyle={l.scroll} showsVerticalScrollIndicator={false}>
-      <Text style={t.title}>{s.studyTitle}</Text>
-      <Text style={[t.sub, { marginBottom: 14 }]}>{s.studySub}</Text>
-
       <HeroImageCard
         image={{ uri: STUDY_HERO_URI }}
         title={s.studyTitle}
@@ -221,6 +219,7 @@ export default function StudyScreen({ lang, goTo }: ScreenProps) {
 
           {/* Subject chips — tap to select; tap the selected one
               again and the remove option appears below. */}
+          <SectionHeader title={lang === 'hi' ? 'Mere subjects' : 'My subjects'} style={{ marginTop: 6 }} />
           <View style={styles.chips}>
             {subjects.map((sub) => (
               <Chip
@@ -302,6 +301,11 @@ export default function StudyScreen({ lang, goTo }: ScreenProps) {
                 if (task.durationMinutes) metaParts.push(`${task.durationMinutes} min`);
                 return (
                   <View key={task.id} style={styles.taskRow}>
+                    <Ionicons
+                      name={done ? 'checkmark-circle' : 'ellipse-outline'}
+                      size={22}
+                      color={done ? c.teal500 : c.muted}
+                    />
                     <View style={{ flex: 1 }}>
                       <Text style={[styles.taskTitle, done && styles.taskDone]}>{task.title}</Text>
                       <Text style={styles.taskMeta}>{metaParts.join(' · ')}</Text>
@@ -322,11 +326,17 @@ export default function StudyScreen({ lang, goTo }: ScreenProps) {
           {/* Real stats */}
           <View style={styles.statGrid}>
             <View style={styles.stat}>
+              <View style={styles.statIcon}>
+                <Ionicons name="timer-outline" size={19} color={c.teal700} />
+              </View>
               <Text style={styles.statValue}>{stats ? `${stats.todayFocusMinutes} min` : '—'}</Text>
               <Text style={styles.statLabel}>{s.studyTodayMin}</Text>
             </View>
             <View style={styles.stat}>
-              <Text style={styles.statValue}>🔥 {stats ? stats.streak : '—'}</Text>
+              <View style={styles.statIcon}>
+                <Ionicons name="flame-outline" size={19} color={c.bronze} />
+              </View>
+              <Text style={styles.statValue}>{stats ? stats.streak : '—'}</Text>
               <Text style={styles.statLabel}>{s.studyStreak}</Text>
             </View>
           </View>
@@ -359,14 +369,15 @@ export default function StudyScreen({ lang, goTo }: ScreenProps) {
                 const reqSent = reqSentIds.has(f.id);
                 return (
                 <View key={f.id} style={styles.friendRow}>
-                  <View style={styles.friendAvatar}>
-                    <Text style={styles.friendAvatarText}>{f.initial}</Text>
-                  </View>
+                  <Avatar name={f.name} size={44} />
                   <View style={{ flex: 1 }}>
                     <Text style={styles.friendName}>{f.name}</Text>
-                    <Text style={styles.taskMeta}>
-                      ⭐ {typeof f.points === 'number' ? f.points : 0} {s.frPoints}
-                    </Text>
+                    <View style={styles.pointsRow}>
+                      <Ionicons name="star" size={13} color={c.bronze} />
+                      <Text style={styles.taskMeta}>
+                        {typeof f.points === 'number' ? f.points : 0} {s.frPoints}
+                      </Text>
+                    </View>
                   </View>
                   <View style={styles.userBtns}>
                     {!isFriend ? (
@@ -410,7 +421,7 @@ export default function StudyScreen({ lang, goTo }: ScreenProps) {
 }
 
 const makeStyles = (c: Palette) => StyleSheet.create({
-  chips: { flexDirection: 'row', flexWrap: 'wrap', marginTop: 14 },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', marginTop: 2 },
   removeRow: {
     marginTop: 10,
     backgroundColor: c.white,
@@ -442,15 +453,16 @@ const makeStyles = (c: Palette) => StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: c.line,
   },
-  friendAvatar: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    backgroundColor: c.teal700,
+  pointsRow: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 2 },
+  statIcon: {
+    width: 36,
+    height: 36,
+    borderRadius: 12,
+    backgroundColor: c.teal100,
     alignItems: 'center',
     justifyContent: 'center',
+    marginBottom: 10,
   },
-  friendAvatarText: { fontFamily: 'PlusJakartaSans', fontSize: 15, fontWeight: '800', color: c.white },
   friendName: { fontFamily: 'PlusJakartaSans', fontSize: 14.5, fontWeight: '700', color: c.ink },
   userBtns: { flexDirection: 'column', gap: 6, alignItems: 'flex-end' },
   statGrid: { flexDirection: 'row', gap: 10, marginBottom: 14 },
@@ -459,8 +471,13 @@ const makeStyles = (c: Palette) => StyleSheet.create({
     backgroundColor: c.white,
     borderWidth: 1,
     borderColor: c.line,
-    borderRadius: 18,
-    padding: 14,
+    borderRadius: 22,
+    padding: 16,
+    shadowColor: '#071321',
+    shadowOpacity: 0.08,
+    shadowRadius: 14,
+    shadowOffset: { width: 0, height: 6 },
+    elevation: 3,
   },
   statValue: { fontFamily: 'PlusJakartaSans', fontSize: 23, fontWeight: '800', color: c.ink },
   statLabel: { fontFamily: 'PlusJakartaSans', fontSize: 12.5, color: c.muted, fontWeight: '600', marginTop: 2 },

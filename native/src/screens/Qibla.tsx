@@ -428,9 +428,17 @@ export default function QiblaScreen({ lang, user }: ScreenProps) {
                 cx={DIAL_C}
                 cy={DIAL_C}
                 r={DIAL_R + 10}
-                fill={c.white}
+                fill={c.tint}
+                stroke={c.bronze}
+                strokeWidth={3}
+              />
+              <Circle
+                cx={DIAL_C}
+                cy={DIAL_C}
+                r={DIAL_R + 2}
+                fill="none"
                 stroke={c.line}
-                strokeWidth={1.5}
+                strokeWidth={1}
               />
               <G
                 rotation={heading !== null ? dialRotationDeg(heading) : 0}
@@ -461,7 +469,7 @@ export default function QiblaScreen({ lang, user }: ScreenProps) {
                       y={DIAL_C - (DIAL_R - 32) * Math.cos(rad) + 6}
                       fontSize={18}
                       fontWeight="800"
-                      fill={label === 'N' ? c.red : c.teal900}
+                      fill={label === 'N' ? c.bronze : c.ink}
                       textAnchor="middle"
                     >
                       {label}
@@ -474,27 +482,27 @@ export default function QiblaScreen({ lang, user }: ScreenProps) {
                   y1={DIAL_C}
                   x2={DIAL_C + (DIAL_R - 4) * Math.sin((info.bearing * Math.PI) / 180)}
                   y2={DIAL_C - (DIAL_R - 4) * Math.cos((info.bearing * Math.PI) / 180)}
-                  stroke={c.peachMid}
+                  stroke={c.bronze}
                   strokeWidth={3}
                 />
                 <Circle
                   cx={DIAL_C + (DIAL_R - 14) * Math.sin((info.bearing * Math.PI) / 180)}
                   cy={DIAL_C - (DIAL_R - 14) * Math.cos((info.bearing * Math.PI) / 180)}
                   r={11}
-                  fill={c.peachMid}
+                  fill={c.bronze}
                 />
                 <SvgText
                   x={DIAL_C + (DIAL_R - 14) * Math.sin((info.bearing * Math.PI) / 180)}
                   y={DIAL_C - (DIAL_R - 14) * Math.cos((info.bearing * Math.PI) / 180) + 4}
                   fontSize={11}
                   fontWeight="800"
-                  fill={c.peachText}
+                  fill={c.onPrimary}
                   textAnchor="middle"
                 >
                   Q
                 </SvgText>
               </G>
-              <Circle cx={DIAL_C} cy={DIAL_C} r={4} fill={c.teal900} />
+              <Circle cx={DIAL_C} cy={DIAL_C} r={4} fill={c.bronze} />
             </Svg>
             <View style={styles.dialCentre} pointerEvents="none">
               <Text style={styles.bearingBig}>
@@ -614,7 +622,7 @@ const makeStyles = (c: Palette) => StyleSheet.create({
   },
   topMarker: {
     fontSize: 16,
-    color: c.teal900,
+    color: c.bronze,
     marginBottom: 0,
   },
   topLabel: {
@@ -635,7 +643,7 @@ const makeStyles = (c: Palette) => StyleSheet.create({
     fontFamily: F.sans,
     fontSize: 34,
     fontWeight: '800',
-    color: c.teal900,
+    color: c.ink,
     lineHeight: 38,
   },
   bearingPoint: {
@@ -648,7 +656,7 @@ const makeStyles = (c: Palette) => StyleSheet.create({
     fontFamily: F.sans,
     fontSize: 12,
     fontWeight: '700',
-    color: c.peachInk,
+    color: c.bronze,
     marginTop: 2,
   },
   turnBanner: {
@@ -662,8 +670,8 @@ const makeStyles = (c: Palette) => StyleSheet.create({
     alignItems: 'center',
   },
   turnBannerOn: {
-    backgroundColor: c.peach,
-    borderColor: c.peachMid,
+    backgroundColor: c.teal700,
+    borderColor: c.bronze,
   },
   turnText: {
     fontFamily: F.sans,
@@ -672,11 +680,12 @@ const makeStyles = (c: Palette) => StyleSheet.create({
     color: c.ink,
     textAlign: 'center',
   },
-  turnTextOn: { color: c.peachText },
+  turnTextOn: { color: c.onPrimary },
   statRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    minHeight: 48,
     paddingVertical: 10,
     borderBottomWidth: 1,
     borderBottomColor: c.line,

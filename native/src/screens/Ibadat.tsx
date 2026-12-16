@@ -12,14 +12,14 @@ import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { ScreenProps } from '../lib/nav';
-import { DARK, useAppTheme } from '../lib/appTheme';
-import { C, F, L, T } from '../lib/theme';
+import { usePalette } from '../lib/appTheme';
+import { F, makeT, makeL, type Palette } from '../lib/theme';
 import { PillButton } from '../components/ui';
 
 type Entry = { id: string; text: string; at: number };
 
 export default function IbadatScreen({ goTo, user }: ScreenProps) {
-  const th = useAppTheme();
+  const c = usePalette(); const t = makeT(c); const l = makeL(c); const styles = makeStyles(c);
   const uid = user?.id ?? 'anon';
   const [entries, setEntries] = useState<Entry[]>([]);
   const [draft, setDraft] = useState('');
@@ -54,20 +54,16 @@ export default function IbadatScreen({ goTo, user }: ScreenProps) {
     void save([{ id: `${Date.now()}`, text, at: Date.now() }, ...entries]);
   }
 
-  const darkCard = th.dark && { backgroundColor: DARK.card, borderColor: DARK.border };
-  const darkText = th.dark && { color: DARK.text };
-  const darkMuted = th.dark && { color: DARK.muted };
-
   return (
-    <ScrollView contentContainerStyle={L.scroll} showsVerticalScrollIndicator={false}>
-      <Text style={[T.title, darkText]}>Ibadat Activity</Text>
-      <Text style={[T.sub, darkMuted]}>
+    <ScrollView contentContainerStyle={l.scroll} showsVerticalScrollIndicator={false}>
+      <Text style={t.title}>Ibadat Activity</Text>
+      <Text style={t.sub}>
         Ye tumhari apni recorded ibadat, goals aur reflections hain — private, sirf tumhare liye.
         Yahan koi sawab score nahi hai; Allah ka ajr koi number nahi hota.
       </Text>
 
-      <View style={[styles.card, darkCard]}>
-        <Text style={[styles.cardTitle, darkText]}>Aaj ki activity record karo</Text>
+      <View style={styles.card}>
+        <Text style={styles.cardTitle}>Aaj ki activity record karo</Text>
         <View style={styles.links}>
           {([['prayer', 'Namaz'], ['quran', 'Quran'], ['tasbeeh', 'Tasbeeh'], ['fasting', 'Roza']] as const).map(([id, label]) => (
             <Pressable key={id} onPress={() => goTo(id)} accessibilityRole="button" style={styles.chip}>
@@ -79,24 +75,24 @@ export default function IbadatScreen({ goTo, user }: ScreenProps) {
           value={draft}
           onChangeText={setDraft}
           placeholder="Apna goal ya reflection likho…"
-          placeholderTextColor={C.muted}
+          placeholderTextColor={c.muted}
           multiline
-          style={[styles.input, th.dark && { backgroundColor: DARK.bg, color: DARK.text, borderColor: DARK.border }]}
+          style={styles.input}
         />
         <PillButton label="Save karo" onPress={add} disabled={!draft.trim()} />
       </View>
 
-      <Text style={[T.eyebrow, { marginTop: 22 }]}>Tumhari history</Text>
+      <Text style={[t.eyebrow, { marginTop: 22 }]}>Tumhari history</Text>
       {!loaded ? (
-        <Text style={[T.sub, darkMuted]}>Load ho raha hai…</Text>
+        <Text style={t.sub}>Load ho raha hai…</Text>
       ) : entries.length === 0 ? (
-        <Text style={[T.sub, darkMuted]}>Abhi kuch record nahi hai. Pehla goal ya reflection upar likho.</Text>
+        <Text style={t.sub}>Abhi kuch record nahi hai. Pehla goal ya reflection upar likho.</Text>
       ) : (
         entries.map((e) => (
-          <View key={e.id} style={[styles.card, darkCard]}>
-            <Text style={[styles.entryText, darkText]}>{e.text}</Text>
+          <View key={e.id} style={styles.card}>
+            <Text style={styles.entryText}>{e.text}</Text>
             <View style={styles.entryFoot}>
-              <Text style={[styles.entryDate, darkMuted]}>{new Date(e.at).toLocaleDateString()}</Text>
+              <Text style={styles.entryDate}>{new Date(e.at).toLocaleDateString()}</Text>
               <Pressable onPress={() => void save(entries.filter((x) => x.id !== e.id))} accessibilityRole="button" accessibilityLabel="Delete entry" hitSlop={12} style={{ minHeight: 44, justifyContent: 'center' }}>
                 <Text style={styles.delete}>Delete</Text>
               </Pressable>
@@ -108,15 +104,15 @@ export default function IbadatScreen({ goTo, user }: ScreenProps) {
   );
 }
 
-const styles = StyleSheet.create({
-  card: { backgroundColor: C.white, borderRadius: 16, borderWidth: 1, borderColor: C.line, padding: 16, marginTop: 12 },
-  cardTitle: { fontFamily: F.sans, fontSize: 15.5, fontWeight: '800', color: C.ink },
+const makeStyles = (c: Palette) => StyleSheet.create({
+  card: { backgroundColor: c.white, borderRadius: 20, borderWidth: 1, borderColor: c.line, padding: 16, marginTop: 12 },
+  cardTitle: { fontFamily: F.sans, fontSize: 15.5, fontWeight: '800', color: c.ink },
   links: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginVertical: 12 },
-  chip: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 14, borderRadius: 12, backgroundColor: C.tint },
-  chipText: { fontFamily: F.sans, fontSize: 14, fontWeight: '700', color: C.teal700 },
-  input: { fontFamily: F.sans, backgroundColor: C.white, borderWidth: 1, borderColor: C.line, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12, fontSize: 15, color: C.ink, minHeight: 64, marginBottom: 12 },
-  entryText: { fontFamily: F.sans, fontSize: 15, color: C.ink, lineHeight: 21 },
+  chip: { minHeight: 48, justifyContent: 'center', paddingHorizontal: 14, borderRadius: 999, borderWidth: 1, borderColor: c.bronze, backgroundColor: c.tint },
+  chipText: { fontFamily: F.sans, fontSize: 14, fontWeight: '700', color: c.teal700 },
+  input: { fontFamily: F.sans, backgroundColor: c.ice, borderWidth: 1, borderColor: c.line, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12, fontSize: 15, color: c.ink, minHeight: 64, marginBottom: 12 },
+  entryText: { fontFamily: F.sans, fontSize: 15, color: c.ink, lineHeight: 21 },
   entryFoot: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 8 },
-  entryDate: { fontFamily: F.sans, fontSize: 12.5, color: C.muted },
-  delete: { fontFamily: F.sans, fontSize: 12.5, fontWeight: '700', color: C.red },
+  entryDate: { fontFamily: F.sans, fontSize: 12.5, color: c.muted },
+  delete: { fontFamily: F.sans, fontSize: 12.5, fontWeight: '700', color: c.red },
 });

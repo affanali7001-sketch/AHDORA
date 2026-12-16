@@ -26,7 +26,8 @@ import {
   View,
 } from 'react-native';
 import { VideoView, useVideoPlayer, type VideoPlayerStatus } from 'expo-video';
-import { C, F, makeT, makeL, type Palette} from '../lib/theme';
+import { Ionicons } from '@expo/vector-icons';
+import { F, type Palette } from '../lib/theme';
 import { usePalette } from '../lib/appTheme';
 import { PillButton } from './ui';
 
@@ -39,7 +40,7 @@ export default function TutorialVideo({
   title: string;
   note?: string;
 }) {
-  const c = usePalette(); const t = makeT(c); const l = makeL(c); const styles = makeStyles(c);
+  const c = usePalette(); const styles = makeStyles(c);
   const player = useVideoPlayer(url, (p) => {
     p.loop = false;
   });
@@ -96,7 +97,7 @@ export default function TutorialVideo({
               </View>
             ) : status === 'loading' ? (
               <View style={styles.loadingBox}>
-                <ActivityIndicator color={c.white} size="large" />
+                <ActivityIndicator color={c.onPrimary} size="large" />
                 <Text style={styles.loadingText}>Video load ho raha hai…</Text>
               </View>
             ) : (
@@ -106,7 +107,7 @@ export default function TutorialVideo({
                 accessibilityRole="button"
                 accessibilityLabel="Play video"
               >
-                <Text style={styles.playIcon}>▶</Text>
+                <Ionicons name="play" size={30} color={c.onPrimary} style={{ marginLeft: 4 }} />
               </Pressable>
             )}
           </View>
@@ -132,7 +133,9 @@ const makeStyles = (c: Palette) => StyleSheet.create({
     aspectRatio: 9 / 16,
     maxHeight: 520,
     backgroundColor: c.teal950,
-    borderRadius: 20,
+    borderRadius: 22,
+    borderWidth: 1,
+    borderColor: c.line,
     overflow: 'hidden',
   },
   video: {
@@ -152,16 +155,11 @@ const makeStyles = (c: Palette) => StyleSheet.create({
     width: 72,
     height: 72,
     borderRadius: 36,
-    backgroundColor: 'rgba(31,94,73,0.85)',
+    backgroundColor: 'rgba(15,118,110,0.88)',
     borderWidth: 2,
-    borderColor: c.white,
+    borderColor: c.gold,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  playIcon: {
-    fontSize: 28,
-    color: c.white,
-    marginLeft: 4,
   },
   loadingBox: {
     alignItems: 'center',
@@ -172,7 +170,7 @@ const makeStyles = (c: Palette) => StyleSheet.create({
     fontFamily: F.sans,
     fontSize: 13.5,
     fontWeight: '700',
-    color: c.white,
+    color: c.onPrimary,
     textAlign: 'center',
   },
   errorBox: {
@@ -184,7 +182,7 @@ const makeStyles = (c: Palette) => StyleSheet.create({
     fontFamily: F.sans,
     fontSize: 13.5,
     fontWeight: '700',
-    color: c.white,
+    color: c.onPrimary,
     textAlign: 'center',
     lineHeight: 20,
   },

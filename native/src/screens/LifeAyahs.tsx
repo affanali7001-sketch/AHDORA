@@ -1,7 +1,7 @@
 /**
  * Life Ayahs — a SEPARATE section from the Quran Book.
  *
- * ONLY the four previously verified curated ayahs, in the preview's
+ * ONLY the four curated ayahs, in the preview's
  * order (Ar-Ra'd → Al-Baqarah → Taha → Al-Mu'minun). Arabic,
  * Hinglish meaning and English are copied exactly from the curated
  * set already in this file (web app QuranDuas.tsx); Al-Baqarah
@@ -24,7 +24,7 @@ import { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { ScreenProps } from '../lib/nav';
 import { stringsFor } from '../lib/strings';
-import { C, F, L, T, makeT, makeL, type Palette} from '../lib/theme';
+import { F, makeT, makeL, type Palette } from '../lib/theme';
 import { usePalette } from '../lib/appTheme';
 import { Card, PillButton, Switch } from '../components/ui';
 import { everyAyahUrl } from '../lib/apiWorship';
@@ -238,7 +238,7 @@ export default function LifeAyahsScreen({ lang }: ScreenProps) {
         <Text style={t.error}>{audio.error}</Text>
       ) : null}
 
-      {CURATED_AYAHS.map((ayah) => {
+      {CURATED_AYAHS.map((ayah, index) => {
         const theme = lang === 'hi' ? ayah.themeHi : ayah.themeEn;
         // A card counts as playing only while THIS screen's tap is
         // the active global audio — the hasAudio gate keeps a
@@ -251,7 +251,10 @@ export default function LifeAyahsScreen({ lang }: ScreenProps) {
           playingRef === ayah.reference && playingMode === 'tarjuma' && audio.hasAudio;
         const playing = playingTilawat || playingTarjuma;
         return (
-          <Card key={ayah.reference}>
+          <Card
+            key={ayah.reference}
+            style={index === 0 ? styles.featuredCard : undefined}
+          >
             <View style={styles.headRow}>
               <Text style={styles.theme}>{theme}</Text>
               <View style={styles.metaTag}>
@@ -329,12 +332,14 @@ const makeStyles = (c: Palette) => StyleSheet.create({
     fontWeight: '800',
     color: c.peachInk,
   },
+  featuredCard: { borderColor: c.bronze, borderWidth: 1.5 },
   arabic: {
     fontFamily: F.arabic,
     fontSize: 22,
     lineHeight: 44,
-    color: c.teal900,
+    color: c.bronze,
     textAlign: 'right',
+    writingDirection: 'rtl',
     marginTop: 12,
     marginBottom: 6,
   },
@@ -342,7 +347,7 @@ const makeStyles = (c: Palette) => StyleSheet.create({
     fontFamily: F.sans,
     fontSize: 14,
     lineHeight: 22,
-    color: c.teal700,
+    color: c.ink,
   },
   english: {
     fontFamily: F.sans,
@@ -373,10 +378,10 @@ const makeStyles = (c: Palette) => StyleSheet.create({
     alignItems: 'center',
     gap: 12,
     backgroundColor: c.white,
-    borderRadius: 20,
+    borderRadius: 22,
     borderWidth: 1,
     borderColor: c.line,
-    padding: 14,
+    padding: 16,
     marginTop: 12,
     marginBottom: 4,
   },

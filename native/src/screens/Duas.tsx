@@ -1,5 +1,5 @@
 /**
- * Duas — verified duas from the live API (GET /api/duas, 132 duas).
+ * Duas — duas from the live API (GET /api/duas, 132 duas).
  * Rendered in the approved preview's (§13) card format: theme title
  * + reference tag, Arabic, Hinglish meaning and transliteration,
  * all always visible — no toggle, no count line, no "When:" line,
@@ -28,7 +28,7 @@ import {
 } from 'react-native';
 import type { ScreenProps } from '../lib/nav';
 import { stringsFor } from '../lib/strings';
-import { C, F, L, T, makeT, makeL, type Palette} from '../lib/theme';
+import { F, makeT, makeL, type Palette } from '../lib/theme';
 import { usePalette } from '../lib/appTheme';
 import { EmptyState } from '../components/ui';
 import { fetchDuas, type Dua } from '../lib/apiWorship';
@@ -233,7 +233,7 @@ const makeStyles = (c: Palette) => StyleSheet.create({
     paddingVertical: 12,
     marginTop: 12,
   },
-  retryText: { fontFamily: F.sans, color: c.white, fontSize: 15, fontWeight: '800' },
+  retryText: { fontFamily: F.sans, color: c.onPrimary, fontSize: 15, fontWeight: '800' },
   search: {
     backgroundColor: c.white,
     borderRadius: 999,
@@ -254,22 +254,24 @@ const makeStyles = (c: Palette) => StyleSheet.create({
     borderWidth: 1,
     borderColor: c.line,
     paddingHorizontal: 14,
-    paddingVertical: 8,
+    paddingVertical: 9,
+    minHeight: 38,
+    justifyContent: 'center',
   },
   chipActive: { backgroundColor: c.teal700, borderColor: c.teal700 },
   chipText: {
     fontFamily: F.sans,
     fontSize: 13.5,
     fontWeight: '700',
-    color: c.teal700,
+    color: c.peachInk,
   },
-  chipTextActive: { color: c.white },
+  chipTextActive: { color: c.onPrimary },
   card: {
     backgroundColor: c.white,
-    borderRadius: 20,
+    borderRadius: 22,
     borderWidth: 1,
     borderColor: c.line,
-    padding: 16,
+    padding: 18,
     marginTop: 12,
   },
   headRow: {
@@ -296,14 +298,15 @@ const makeStyles = (c: Palette) => StyleSheet.create({
     fontFamily: F.sans,
     fontSize: 11,
     fontWeight: '800',
-    color: c.teal900,
+    color: c.peachInk,
   },
   arabic: {
     fontFamily: F.arabic,
     fontSize: 21,
     lineHeight: 42,
-    color: c.teal900,
+    color: c.bronze,
     textAlign: 'right',
+    writingDirection: 'rtl',
     marginTop: 12,
     marginBottom: 6,
   },
@@ -319,13 +322,13 @@ const makeStyles = (c: Palette) => StyleSheet.create({
     fontFamily: F.sans,
     fontSize: 14,
     lineHeight: 22,
-    color: c.teal700,
+    color: c.ink,
   },
   quranRef: {
     fontFamily: F.sans,
     fontSize: 14,
     fontWeight: '700',
-    color: c.teal700,
+    color: c.peachInk,
     marginTop: 12,
     marginBottom: 6,
   },
