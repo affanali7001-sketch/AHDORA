@@ -16,6 +16,7 @@
  * /api/auth/export, shared as a file) and account deletion (DELETE
  * /api/auth/account with password confirmation, then logout).
  */
+import { deviceSession } from '../lib/deviceSessionNative';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, AppState, Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
 import { apiFetch, changePassword } from '../lib/api';
@@ -385,7 +386,9 @@ export default function ProfileScreen({ lang, goTo, user, onLogout }: ScreenProp
         const data = (await response.json().catch(() => ({}))) as { error?: unknown };
         throw new Error(typeof data.error === 'string' ? data.error : s.errorGeneric);
       }
+      const deletedId = user?.id;
       await onLogout();
+      if (deletedId) await deviceSession.forget(deletedId);
     } catch (e) {
       setError(e instanceof Error ? e.message : s.errorGeneric);
     } finally {

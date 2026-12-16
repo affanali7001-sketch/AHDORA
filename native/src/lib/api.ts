@@ -483,8 +483,15 @@ export async function changePassword(
   }
 }
 
+let sessionGen = 0;
+/** Changes on every logout, so late responses of the old session can be dropped. */
+export function sessionGeneration(): number {
+  return sessionGen;
+}
+
 /** Real logout against the live API. Best effort — local state is cleared regardless. */
 export async function logout(): Promise<void> {
+  sessionGen += 1;
   try {
     await apiFetch('/api/auth/logout', { method: 'POST' });
   } catch {

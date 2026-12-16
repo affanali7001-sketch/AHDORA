@@ -37,6 +37,7 @@ import {
 import { Amiri_400Regular, Amiri_700Bold } from '@expo-google-fonts/amiri';
 import { logout, restoreSession, setOnUnauthorized, type AuthUser } from './src/lib/api';
 import { loadProfileWithCompletion } from './src/lib/apiCore';
+import { deviceSession } from './src/lib/deviceSessionNative';
 import { refreshPrayerNotifications, refreshSleepWarningsFromStorage } from './src/lib/prayerNotifications';
 import { syncScheduleFromServer, syncStudyBlockFromServer } from './src/lib/appBlock';
 import { DARK, initAppTheme, useAppTheme } from './src/lib/appTheme';
@@ -165,11 +166,14 @@ export default function App() {
   // instead of leaving every screen on "Authentication required".
   useEffect(() => {
     setOnUnauthorized(() => {
-      void logout().finally(() => {
-        setUser(null);
-        setHistory([]);
-        setScreen('welcome');
-      });
+      void logout()
+        .then(() => deviceSession.expire())
+        .catch(() => undefined)
+        .finally(() => {
+          setUser(null);
+          setHistory([]);
+          setScreen('welcome');
+        });
     });
     let cancelled = false;
     restoreSession()
@@ -177,23 +181,6 @@ export default function App() {
         if (cancelled) return;
         if (u) {
           void handleLoginSuccess(u);
-          // Re-schedule today + tomorrow's prayer alerts on every
-          // app open (fire-and-forget; it no-ops when alerts are off
-          // or permission is not granted, and never blocks login).
-          void refreshPrayerNotifications();
-          // Re-schedule sleep warnings too (same fire-and-forget;
-          // no-ops when no sleep time is set or permission missing).
-          void refreshSleepWarningsFromStorage();
-          // Push today's + tomorrow's prayer times and the sleep
-          // window into the native blocker, so prayer/sleep
-          // blocking works even if the user never opens App Block
-          // (before this, the service only learned the schedule
-          // when those screens were opened).
-          void syncScheduleFromServer();
-          // Mirror the active Focus session into the native blocker
-          // (study blocking) — covers the app being reopened
-          // mid-session and sessions that ended while closed.
-          void syncStudyBlockFromServer();
         }
         setRestoringSession(false);
       })
@@ -239,9 +226,24 @@ export default function App() {
     setScreen(last);
   }
 
+  async function syncDeviceForUser() {
+    // Re-schedule prayer alerts and sleep warnings (both no-op when off
+    // or without permission), and never block login.
+    void refreshPrayerNotifications();
+    void refreshSleepWarningsFromStorage();
+    // Push prayer times, the sleep window and the active Focus session
+    // into the native blocker. One after the other: both read-modify-write
+    // the same native config.
+    await syncScheduleFromServer();
+    await syncStudyBlockFromServer();
+  }
+
   async function handleLoginSuccess(u: AuthUser) {
-    setUser(u);
     setCheckingOnboarding(true);
+    // Before any screen loads: hand device-wide private settings to this user.
+    await deviceSession.begin(u.id).catch(() => undefined);
+    setUser(u);
+    void syncDeviceForUser().catch(() => undefined);
     try {
       const status = await loadProfileWithCompletion(u.name);
       if (!status.onboardingCompleted && !status.onboardingSkipped) {
@@ -260,6 +262,7 @@ export default function App() {
 
   async function handleLogout() {
     await logout();
+    await deviceSession.end().catch(() => undefined);
     setUser(null);
     setHistory([]);
     setScreen('welcome');

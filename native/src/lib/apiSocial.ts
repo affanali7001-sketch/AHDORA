@@ -8,6 +8,7 @@
  * here invents an endpoint. Every function throws an Error carrying
  * the server's message (or the network message) on failure.
  */
+import { sessionGeneration } from './api';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { apiFetch, serverErrorMessage } from './api';
 
@@ -508,6 +509,7 @@ export async function getProfile(): Promise<{
   profile: ProfileData | null;
   onboarding: { status: string; step: number; completed: boolean; skipped: boolean };
 }> {
+  const generation = sessionGeneration();
   const result = await call<{
     profile: ProfileData | null;
     onboarding: { status: string; step: number; completed: boolean; skipped: boolean };
@@ -517,7 +519,8 @@ export async function getProfile(): Promise<{
   // "Request failed" on Run #48), the Profile and Sleep screens
   // show this saved copy with a "refresh failed" note instead of
   // a blank error screen. A cache write never breaks the call.
-  void cacheProfile(result).catch(() => undefined);
+  // Not cached if the user logged out while this request was in flight.
+  if (generation === sessionGeneration()) void cacheProfile(result).catch(() => undefined);
   return result;
 }
 
