@@ -88,6 +88,19 @@ function ensureLauncherQueries(manifest) {
       category: [{ $: { 'android:name': 'android.intent.category.LAUNCHER' } }],
     });
   }
+  // The home app, so the service can recognise this phone's launcher
+  // and never block it.
+  const hasHome = intents.some((entry) =>
+    ((entry && entry.category) || []).some(
+      (c) => c && c.$ && c.$['android:name'] === 'android.intent.category.HOME'
+    )
+  );
+  if (!hasHome) {
+    intents.push({
+      action: [{ $: { 'android:name': 'android.intent.action.MAIN' } }],
+      category: [{ $: { 'android:name': 'android.intent.category.HOME' } }],
+    });
+  }
   first.intent = intents;
   manifest.queries = queries;
 }
@@ -165,6 +178,10 @@ function withAhdoraBlockFiles(config) {
       fs.copyFileSync(
         path.join(srcDir, 'AhdoraBlockService.kt'),
         path.join(javaDir, 'AhdoraBlockService.kt')
+      );
+      fs.copyFileSync(
+        path.join(srcDir, 'BlockPolicy.kt'),
+        path.join(javaDir, 'BlockPolicy.kt')
       );
       fs.copyFileSync(
         path.join(srcDir, 'ahdora_block_service_config.xml'),

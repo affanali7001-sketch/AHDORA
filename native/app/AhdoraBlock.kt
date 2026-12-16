@@ -36,19 +36,9 @@ import expo.modules.kotlin.modules.ModuleDefinition
 import org.json.JSONArray
 import org.json.JSONObject
 
-/** Packages the blocker must never touch — mirrored in AhdoraBlockService. */
-private val NEVER_BLOCKABLE = setOf(
-  "com.android.systemui",
-  "com.android.settings",
-  "com.android.dialer",
-  "com.google.android.dialer",
-  "com.samsung.android.dialer",
-  "com.google.android.apps.dialer",
-  "com.android.phone",
-  "com.android.server.telecom",
-  "com.android.emergency",
-  "com.google.android.apps.safetyhub"
-)
+/** Packages the blocker never touches — hidden from the app picker. */
+private val NEVER_BLOCKABLE =
+  com.ahdora.app.block.BlockPolicy.ESSENTIAL + com.ahdora.app.block.BlockPolicy.TRANSIENT
 
 class AhdoraBlock : Module() {
   override fun definition() = ModuleDefinition {

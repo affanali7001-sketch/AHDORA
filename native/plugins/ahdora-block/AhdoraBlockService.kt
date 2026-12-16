@@ -2,7 +2,13 @@ package com.ahdora.app.block
 
 import android.accessibilityservice.AccessibilityService
 import android.content.Context
+import android.content.Intent
 import android.content.SharedPreferences
+import android.media.AudioManager
+import android.net.Uri
+import android.provider.Settings
+import android.provider.Telephony
+import android.telecom.TelecomManager
 import android.graphics.Color
 import android.graphics.Typeface
 import android.os.Build
@@ -41,8 +47,9 @@ import java.util.Locale
  *
  * Precedence when windows overlap: prayer, then study, then sleep.
  *
- * Never blocked (calls / emergency / the app itself / Settings):
- * the dialer, emergency, System UI, Settings, and AHDORA itself.
+ * Never blocked: see BlockPolicy.ESSENTIAL plus this phone's default dialer,
+ * SMS app and launcher. Nothing is blocked while a phone call is ringing or
+ * active. Keyboard and System UI windows never change the block state.
  *
  * Requires the user to enable this service in
  * Settings > Accessibility > AHDORA App Block, plus Usage Access and
@@ -73,20 +80,6 @@ class AhdoraBlockService : AccessibilityService() {
     const val PKG_AHDORA = "com.ahdora.app"
     const val PKG_YOUTUBE = "com.google.android.youtube"
 
-    private val ALWAYS_ALLOWED = setOf(
-      PKG_AHDORA,
-      "com.android.systemui",
-      "com.android.settings",
-      "com.android.dialer",
-      "com.google.android.dialer",
-      "com.samsung.android.dialer",
-      "com.google.android.apps.dialer",
-      "com.android.phone",
-      "com.android.server.telecom",
-      "com.android.emergency",
-      "com.google.android.apps.safetyhub"
-    )
-
     private const val DEFAULT_GRACE_MIN = 30
   }
 
@@ -112,6 +105,8 @@ class AhdoraBlockService : AccessibilityService() {
   /** Last foreground package seen, for the periodic re-check below. */
   private var lastPkg: String? = null
   private val handler = Handler(Looper.getMainLooper())
+  /** AudioManager.OnModeChangedListener on Android 12+, else null. */
+  private var callModeListener: Any? = null
   /**
    * Re-evaluate the block the moment the schedule changes. Every
    * schedule save (Sleep screen, App Block screen, Onboarding,
@@ -164,12 +159,67 @@ class AhdoraBlockService : AccessibilityService() {
     windowManager = getSystemService(WINDOW_SERVICE) as WindowManager
     prefs().registerOnSharedPreferenceChangeListener(configListener)
     handler.postDelayed(recheckRunnable, 30_000L)
+    // Lift the block the moment a call starts ringing, and put it back
+    // when the call ends, without waiting for the 30s re-check.
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+      try {
+        val listener = AudioManager.OnModeChangedListener {
+          handler.post {
+            try {
+              lastPkg?.let { evaluate(it) }
+            } catch (_: Exception) {
+            }
+          }
+        }
+        (getSystemService(AUDIO_SERVICE) as AudioManager)
+          .addOnModeChangedListener(mainExecutor, listener)
+        callModeListener = listener
+      } catch (_: Exception) {
+        // The 30s re-check still covers calls.
+      }
+    }
+  }
+
+  private fun keyboardPackage(): String? = try {
+    Settings.Secure.getString(contentResolver, Settings.Secure.DEFAULT_INPUT_METHOD)
+      ?.substringBefore('/')
+      ?.takeIf { it.isNotEmpty() }
+  } catch (_: Exception) {
+    null
+  }
+
+  private fun deviceDefaults(): Set<String> {
+    val out = mutableSetOf<String>()
+    try {
+      (getSystemService(TELECOM_SERVICE) as? TelecomManager)?.defaultDialerPackage?.let { out.add(it) }
+    } catch (_: Exception) {
+    }
+    try {
+      Telephony.Sms.getDefaultSmsPackage(this)?.let { out.add(it) }
+    } catch (_: Exception) {
+    }
+    try {
+      val home = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
+      packageManager.resolveActivity(home, 0)?.activityInfo?.packageName?.let { out.add(it) }
+    } catch (_: Exception) {
+    }
+    return out
+  }
+
+  private fun isCallActive(): Boolean = try {
+    val mode = (getSystemService(AUDIO_SERVICE) as AudioManager).mode
+    mode == AudioManager.MODE_RINGTONE || mode == AudioManager.MODE_IN_CALL
+  } catch (_: Exception) {
+    false
   }
 
   override fun onAccessibilityEvent(event: AccessibilityEvent?) {
     if (event == null) return
     if (event.eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return
     val pkg = event.packageName?.toString() ?: return
+    // A keyboard or System UI window opening is not the user leaving the
+    // app underneath: keep both the overlay and lastPkg as they are.
+    if (BlockPolicy.classify(pkg, keyboardPackage(), deviceDefaults()) == BlockPolicy.Action.IGNORE) return
     lastPkg = pkg
     // Our own package: when the overlay is showing, an event from
     // com.ahdora.app within a few seconds of the overlay appearing
@@ -195,6 +245,14 @@ class AhdoraBlockService : AccessibilityService() {
 
   override fun onDestroy() {
     handler.removeCallbacks(recheckRunnable)
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+      (callModeListener as? AudioManager.OnModeChangedListener)?.let {
+        try {
+          (getSystemService(AUDIO_SERVICE) as AudioManager).removeOnModeChangedListener(it)
+        } catch (_: Exception) {
+        }
+      }
+    }
     try {
       prefs().unregisterOnSharedPreferenceChangeListener(configListener)
     } catch (_: Exception) {
@@ -267,9 +325,17 @@ class AhdoraBlockService : AccessibilityService() {
       removeOverlay()
       return
     }
-    if (ALWAYS_ALLOWED.contains(pkg)) {
+    if (isCallActive()) {
       removeOverlay()
       return
+    }
+    when (BlockPolicy.classify(pkg, keyboardPackage(), deviceDefaults())) {
+      BlockPolicy.Action.IGNORE -> return
+      BlockPolicy.Action.ALLOW -> {
+        removeOverlay()
+        return
+      }
+      BlockPolicy.Action.CHECK -> Unit
     }
     val now = Calendar.getInstance()
     // Prayer lock: blocks ALL apps.
@@ -490,6 +556,32 @@ class AhdoraBlockService : AccessibilityService() {
       }
       root.addView(hint)
     }
+    // Always one tap away from the dialer, whatever is being blocked.
+    val emergency = Button(ctx).apply {
+      text = "Call / Emergency"
+      setTextColor(Color.WHITE)
+      setBackgroundColor(Color.parseColor("#7A2E2A"))
+      setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
+      setPadding(32, 20, 32, 20)
+      setOnClickListener {
+        try {
+          startActivity(
+            Intent(Intent.ACTION_DIAL, Uri.parse("tel:"))
+              .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+          )
+          removeOverlay()
+        } catch (_: Exception) {
+          // No dialer on this device.
+        }
+      }
+    }
+    root.addView(
+      emergency,
+      LinearLayout.LayoutParams(
+        LinearLayout.LayoutParams.WRAP_CONTENT,
+        LinearLayout.LayoutParams.WRAP_CONTENT
+      ).apply { topMargin = 40 }
+    )
     val params = WindowManager.LayoutParams(
       WindowManager.LayoutParams.MATCH_PARENT,
       WindowManager.LayoutParams.MATCH_PARENT,
