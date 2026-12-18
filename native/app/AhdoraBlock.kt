@@ -37,8 +37,47 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 /** Packages the blocker never touches — hidden from the app picker. */
-private val NEVER_BLOCKABLE =
-  com.ahdora.app.block.BlockPolicy.ESSENTIAL + com.ahdora.app.block.BlockPolicy.TRANSIENT
+// Copy of BlockPolicy.ESSENTIAL + TRANSIENT (plugins/ahdora-block/BlockPolicy.kt):
+// this inline module cannot import the app module. tests/blockPolicySync.test.mjs
+// fails if the two lists drift apart.
+private val NEVER_BLOCKABLE: Set<String> = setOf(
+  "android",
+  "com.ahdora.app",
+  "com.android.cellbroadcastreceiver",
+  "com.android.deskclock",
+  "com.android.dialer",
+  "com.android.emergency",
+  "com.android.incallui",
+  "com.android.intentresolver",
+  "com.android.messaging",
+  "com.android.mms",
+  "com.android.packageinstaller",
+  "com.android.permissioncontroller",
+  "com.android.phone",
+  "com.android.server.telecom",
+  "com.android.settings",
+  "com.android.stk",
+  "com.android.systemui",
+  "com.coloros.alarmclock",
+  "com.google.android.apps.dialer",
+  "com.google.android.apps.maps",
+  "com.google.android.apps.mapslite",
+  "com.google.android.apps.messaging",
+  "com.google.android.apps.safetyhub",
+  "com.google.android.cellbroadcastreceiver",
+  "com.google.android.deskclock",
+  "com.google.android.dialer",
+  "com.google.android.packageinstaller",
+  "com.google.android.permissioncontroller",
+  "com.oneplus.deskclock",
+  "com.oneplus.mms",
+  "com.oplus.alarmclock",
+  "com.oplus.dialer",
+  "com.samsung.android.dialer",
+  "com.samsung.android.incallui",
+  "com.samsung.android.messaging",
+  "com.sec.android.app.clockpackage"
+)
 
 class AhdoraBlock : Module() {
   override fun definition() = ModuleDefinition {
