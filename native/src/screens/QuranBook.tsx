@@ -79,6 +79,7 @@ import {
   URDU_AUDIO,
   URDU_TEXT_NAME,
   fetchMushafPage,
+  prefetchQuranPages,
   fetchQuranDailyLog,
   fetchQuranHistory,
   fetchSurahFirstPage,
@@ -704,6 +705,7 @@ export default function QuranBookScreen({
       setMushaf(data);
       setPage(n);
       lastPageRef.current = n;
+      prefetchQuranPages(n);
       sessionOpenedRef.current = true;
       // Tarjuma (always visible): Urdu + transliteration + the
       // picked translation (per-surah cache). Each edition failing

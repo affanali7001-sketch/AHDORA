@@ -35,7 +35,9 @@
  * Nothing here invents Quranic text, translation or audio.
  */
 
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { stripLeadingBasmala } from './basmala';
+import { createPageCache } from './pageCache';
 import { apiFetch } from './api';
 
 const ALQURAN_BASE = 'https://api.alquran.cloud/v1';
@@ -137,11 +139,66 @@ async function fetchAlQuran<T>(path: string): Promise<T> {
   return payload.data as T;
 }
 
+type RawMushafPage = { number: number; ayahs: MushafAyah[] };
+
+function isRawMushafPage(v: unknown): v is RawMushafPage {
+  if (!v || typeof v !== 'object') return false;
+  const o = v as { number?: unknown; ayahs?: unknown };
+  return (
+    typeof o.number === 'number' &&
+    Array.isArray(o.ayahs) &&
+    o.ayahs.length > 0 &&
+    o.ayahs.every((a) => {
+      const x = a as Partial<MushafAyah>;
+      return (
+        typeof x.text === 'string' &&
+        x.text.length > 0 &&
+        Number.isInteger(x.number) &&
+        Number.isInteger(x.numberInSurah) &&
+        !!x.surah &&
+        typeof x.surah.number === 'number'
+      );
+    })
+  );
+}
+
+function isUrduPage(v: unknown): v is UrduAyah[] {
+  return (
+    Array.isArray(v) &&
+    v.length > 0 &&
+    v.every((a) => typeof (a as UrduAyah)?.text === 'string' && Number.isInteger((a as UrduAyah)?.number))
+  );
+}
+
+const TOTAL_MUSHAF_PAGES = 604;
+
+const mushafCache = createPageCache<RawMushafPage>({
+  namespace: 'ahdora:quran:page:v1',
+  storage: AsyncStorage,
+  totalPages: TOTAL_MUSHAF_PAGES,
+  isValid: isRawMushafPage,
+  fetchPage: (page) => fetchAlQuran<RawMushafPage>(`/page/${page}`),
+});
+
+const urduCache = createPageCache<UrduAyah[]>({
+  namespace: `ahdora:quran:page:${URDU_TEXT_EDITION}:v1`,
+  storage: AsyncStorage,
+  totalPages: TOTAL_MUSHAF_PAGES,
+  isValid: isUrduPage,
+  fetchPage: async (page) =>
+    (await fetchAlQuran<{ ayahs: UrduAyah[] }>(`/page/${page}/${URDU_TEXT_EDITION}`)).ayahs,
+});
+
+/** Fetch the pages around this one ahead of time (text, then tarjuma). */
+export function prefetchQuranPages(page: number): void {
+  const around = [page + 1, page - 1, page + 2];
+  mushafCache.prefetch(around);
+  urduCache.prefetch(around);
+}
+
 /** One mushaf page (1–604) in Uthmani Arabic. */
 export async function fetchMushafPage(page: number): Promise<MushafPage> {
-  const data = await fetchAlQuran<{ number: number; ayahs: MushafAyah[] }>(
-    `/page/${page}`,
-  );
+  const data = await mushafCache.get(page);
   return {
     number: data.number,
     // Ayah 1 arrives with the Bismillah prefixed; the readers draw it
@@ -155,10 +212,7 @@ export async function fetchMushafPage(page: number): Promise<MushafPage> {
 
 /** Same mushaf page in Urdu translation text (Junagarhi). */
 export async function fetchUrduPage(page: number): Promise<UrduAyah[]> {
-  const data = await fetchAlQuran<{ ayahs: UrduAyah[] }>(
-    `/page/${page}/${URDU_TEXT_EDITION}`,
-  );
-  return data.ayahs;
+  return urduCache.get(page);
 }
 
 /** All 114 surahs with metadata (for the index / jump). */
