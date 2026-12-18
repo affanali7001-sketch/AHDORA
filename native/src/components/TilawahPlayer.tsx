@@ -463,13 +463,13 @@ export default function TilawahPlayer({
         </Pressable>
         <Pressable
           onPress={onPlayPause}
-          style={styles.playBtn}
+          style={({ pressed }) => [styles.playBtn, pressed && styles.playPressed]}
           accessibilityRole="button"
           accessibilityLabel={audio.playing ? 'Pause' : 'Play'}
           hitSlop={6}
         >
           {audio.busy && audioActive ? (
-            <ActivityIndicator color={c.onPrimary} size="large" />
+            <ActivityIndicator color="#0D211A" size="large" />
           ) : (
             <Text style={styles.playGlyph}>{audio.playing ? '❚❚' : '▶'}</Text>
           )}
@@ -779,9 +779,9 @@ export default function TilawahPlayer({
 
 const makeStyles = memoByPalette((c: Palette) => StyleSheet.create({
   card: {
-    borderRadius: 16,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
+    borderRadius: 26,
+    paddingHorizontal: 18,
+    paddingVertical: 16,
     marginTop: 12,
     shadowColor: c.teal950,
     shadowOpacity: 0.3,
@@ -839,12 +839,12 @@ const makeStyles = memoByPalette((c: Palette) => StyleSheet.create({
   /* 4 — ayah seek bar (draggable, thumb) + time. */
   scrubTouch: { height: 24, justifyContent: 'center', marginTop: 4 },
   scrubTrack: {
-    height: 4,
-    borderRadius: 2,
+    height: 6,
+    borderRadius: 3,
     backgroundColor: 'rgba(255,255,255,0.22)',
     overflow: 'hidden',
   },
-  scrubFill: { height: 4, borderRadius: 2, backgroundColor: c.skyBlue },
+  scrubFill: { height: 6, borderRadius: 3, backgroundColor: c.gold },
   scrubThumb: {
     position: 'absolute',
     width: 10,
@@ -869,24 +869,30 @@ const makeStyles = memoByPalette((c: Palette) => StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 16,
-    marginTop: 10,
-    marginBottom: 2,
+    gap: 14,
+    marginTop: 14,
+    marginBottom: 4,
   },
-  transportBtn: { padding: 8, minWidth: 40, alignItems: 'center' },
+  transportBtn: { padding: 10, minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
   /* The surah step: a chevron at the transport's ends, quiet by size. */
   surahStepGlyph: { fontSize: 24, color: c.onPrimary, lineHeight: 28 },
-  ayahStepGlyph: { fontSize: 19, color: c.onPrimary, textAlign: 'center' },
+  ayahStepGlyph: { fontSize: 22, color: c.onPrimary, textAlign: 'center' },
   glyphDim: { color: 'rgba(255,255,255,0.35)' },
+  playPressed: { transform: [{ scale: 0.94 }] },
   playBtn: {
-    width: 56,
-    height: 56,
-    borderRadius: 28,
-    backgroundColor: c.skyBlue,
+    width: 72,
+    height: 72,
+    borderRadius: 36,
+    backgroundColor: c.gold,
+    shadowColor: c.gold,
+    shadowOpacity: 0.45,
+    shadowRadius: 16,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 6,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  playGlyph: { fontSize: 20, color: c.onPrimary, textAlign: 'center' },
+  playGlyph: { fontSize: 24, color: '#0D211A', textAlign: 'center' },
   /* Mode row — Tilawat / Tarjuma / Auto-play, on the card. */
   modeRow: {
     flexDirection: 'row',
