@@ -1,9 +1,9 @@
 /**
  * Design system for the AHDORA native app.
  * Premium redesign palette (latest order 2026-12-12, supersedes the
- * PDF/Mihrab tokens): dark bg #071321, secondary #101C2A, card
- * #162536, emerald #0F766E / #16877D, gold #E8C98E, text #F5EBDD,
- * secondary text #AAB6C2, muted #718096, border #293849. Light:
+ * PDF/Mihrab tokens): dark bg #07140F, secondary #0D211A, card
+ * #12302A, emerald #0F766E / #16877D, gold #E8C98E, text #F4EBD9,
+ * secondary text #A9BDB3, muted #74887E, border #24473D. Light:
  * warm ivory bg, white/ivory cards, emerald actions, gold accent.
  * Quran page #FBF7EC in BOTH modes. Token names are unchanged so
  * every screen inherits the new palette; dark values live in
@@ -18,12 +18,12 @@ export const C = {
   cream: '#FAF6EE', // warm ivory app background
   tint: '#E6F0EC', // pale emerald tint — selected tabs, soft cards
   bronze: '#B98A3E', // readable gold accent on ivory (decorative gold: TOKENS)
-  navy: '#101C2A', // dark secondary — player card / dark surfaces
+  navy: '#0D211A', // dark secondary — player card / dark surfaces
   skyBlue: '#16877D', // bright emerald accent
   mushafBg: '#FBF7EC', // Quran page — same in both modes
   mushafInk: '#20313A',
   gold: '#E8C98E', // gold accent (decorative / on dark)
-  onPrimary: '#F5EBDD', // text on emerald surfaces
+  onPrimary: '#F4EBD9', // text on emerald surfaces
   surfaceAlt: '#F3ECDD', // secondary ivory surface
   // Legacy token names — same values as above, so every screen that
   // already uses them picks up the new palette with no edits.
@@ -43,7 +43,7 @@ export const C = {
   amber: '#B97A12',
   line: '#E7DFCF', // warm ivory border
   switchOff: '#9CA2AE',
-  navInactive: '#AAB6C2', // secondary text on dark nav/header
+  navInactive: '#A9BDB3', // secondary text on dark nav/header
   peachText: '#0B5F58', // dark text on tint surfaces
   missedBg: '#FADFD9',
   missedBorder: '#F0B7AA',
@@ -57,8 +57,8 @@ export const C = {
 } as const;
 
 export const TOKENS = {
-  light: { background: '#FAF6EE', surface: '#FFFDF7', surfaceAlt: '#F3ECDD', text: '#1C2B33', secondary: '#5F7183', muted: '#718096', primary: '#0F766E', primaryBright: '#16877D', gold: '#E8C98E', divider: '#E7DFCF', quranPage: '#FBF7EC' },
-  dark: { background: '#071321', surface: '#162536', surfaceAlt: '#101C2A', text: '#F5EBDD', secondary: '#AAB6C2', muted: '#718096', primary: '#0F766E', primaryBright: '#16877D', gold: '#E8C98E', divider: '#293849', quranPage: '#FBF7EC' },
+  light: { background: '#FAF6EE', surface: '#FFFDF7', surfaceAlt: '#F3ECDD', text: '#1C2B33', secondary: '#5F7183', muted: '#74887E', primary: '#0F766E', primaryBright: '#16877D', gold: '#E8C98E', divider: '#E7DFCF', quranPage: '#FBF7EC' },
+  dark: { background: '#07140F', surface: '#12302A', surfaceAlt: '#0D211A', text: '#F4EBD9', secondary: '#A9BDB3', muted: '#74887E', primary: '#0F766E', primaryBright: '#16877D', gold: '#E8C98E', divider: '#24473D', quranPage: '#FBF7EC' },
 } as const;
 
 export const S = {

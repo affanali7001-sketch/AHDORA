@@ -8,17 +8,21 @@
  * reward. It is also separate from the Rewards/Points system, which
  * is untouched.
  */
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { ScreenProps } from '../lib/nav';
-import { DARK, useAppTheme } from '../lib/appTheme';
-import { C, F, L, T } from '../lib/theme';
+import { DARK, useAppTheme, usePalette } from '../lib/appTheme';
+import { C, F, L, T, type Palette, makeT, makeL } from '../lib/theme';
 import { PillButton } from '../components/ui';
 
 type Entry = { id: string; text: string; at: number };
 
 export default function IbadatScreen({ goTo, user }: ScreenProps) {
+  const C = usePalette();
+  const styles = useMemo(() => makeStyles(C), [C]);
+  const T = useMemo(() => makeT(C), [C]);
+  const L = useMemo(() => makeL(C), [C]);
   const th = useAppTheme();
   const uid = user?.id ?? 'anon';
   const [entries, setEntries] = useState<Entry[]>([]);
@@ -108,7 +112,7 @@ export default function IbadatScreen({ goTo, user }: ScreenProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (C: Palette) => StyleSheet.create({
   card: { backgroundColor: C.white, borderRadius: 16, borderWidth: 1, borderColor: C.line, padding: 16, marginTop: 12 },
   cardTitle: { fontFamily: F.sans, fontSize: 15.5, fontWeight: '800', color: C.ink },
   links: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginVertical: 12 },

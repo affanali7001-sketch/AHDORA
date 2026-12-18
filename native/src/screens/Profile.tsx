@@ -17,7 +17,7 @@
  * /api/auth/account with password confirmation, then logout).
  */
 import { deviceSession } from '../lib/deviceSessionNative';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, useMemo } from 'react';
 import { ActivityIndicator, AppState, Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
 import { apiFetch, changePassword } from '../lib/api';
 import { isDeviceAdminAvailable, checkAdminSetup, openAppInfoSettings, openDeviceAdminSecuritySettings, requestDeviceAdminActivation } from '../lib/deviceAdmin';
@@ -31,9 +31,8 @@ import {
   setSplashGreetingPref,
   setThemePref,
   useAppTheme,
-  type ThemePref,
-} from '../lib/appTheme';
-import { C, L, T } from '../lib/theme';
+  type ThemePref, usePalette } from '../lib/appTheme';
+import { C, L, T, type Palette, makeT, makeL } from '../lib/theme';
 import { Card, Input, PillButton, SegmentedControl, Switch } from '../components/ui';
 import { Avatar } from '../components/premium';
 import TutorialVideo from '../components/TutorialVideo';
@@ -88,6 +87,10 @@ function eduDetail(profile: ProfileData | null): string {
 }
 
 export default function ProfileScreen({ lang, goTo, user, onLogout }: ScreenProps) {
+  const C = usePalette();
+  const styles = useMemo(() => makeStyles(C), [C]);
+  const T = useMemo(() => makeT(C), [C]);
+  const L = useMemo(() => makeL(C), [C]);
   const s = stringsFor(lang);
   const ms = STRINGS[lang];
   const th = useAppTheme();
@@ -735,7 +738,7 @@ export default function ProfileScreen({ lang, goTo, user, onLogout }: ScreenProp
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (C: Palette) => StyleSheet.create({
   identity: { flexDirection: 'row', alignItems: 'center', gap: 14, marginBottom: 4 },
   row: {
     flexDirection: 'row',

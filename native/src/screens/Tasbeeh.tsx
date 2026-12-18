@@ -564,7 +564,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 9,
   },
-  continueBtnText: { fontFamily: F.sans, fontSize: 13.5, fontWeight: '800', color: '#F5EBDD' },
+  continueBtnText: { fontFamily: F.sans, fontSize: 13.5, fontWeight: '800', color: '#F4EBD9' },
   completeResetBtn: {
     borderWidth: 1,
     borderColor: '#555555',

@@ -354,7 +354,7 @@ export default function TilawahPlayer({
         ? s.tilawahRepeatSurah
         : s.tilawahRepeatOff;
 
-  // The player card stays dark navy (#101C2A) in both themes.
+  // The player card stays dark navy (#0D211A) in both themes.
   const cardBg = c.navy;
 
   return (

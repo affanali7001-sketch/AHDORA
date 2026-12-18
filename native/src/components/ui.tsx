@@ -390,7 +390,7 @@ const makeStyles = (c: Palette) => StyleSheet.create({
     borderColor: c.line,
     padding: 20,
     marginBottom: S.gap,
-    shadowColor: '#071321',
+    shadowColor: '#07140F',
     shadowOpacity: 0.08,
     shadowRadius: 14,
     shadowOffset: { width: 0, height: 6 },

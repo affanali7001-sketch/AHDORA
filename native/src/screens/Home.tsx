@@ -7,13 +7,13 @@
  * values. All data is live; where there is no data yet, an honest
  * empty state is shown — never a fake number.
  */
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, useMemo } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { ScreenId, ScreenProps } from '../lib/nav';
 import { stringsFor, type AppLanguage } from '../lib/strings';
 import { loadMinimal, saveMinimal } from '../lib/minimal';
-import { DARK, useAppTheme } from '../lib/appTheme';
-import { C, F, L, T } from '../lib/theme';
+import { DARK, useAppTheme, usePalette } from '../lib/appTheme';
+import { C, F, L, T, type Palette, makeT, makeL } from '../lib/theme';
 import { Card, Chip, EmptyState, PillButton, TealHead, Tile, TileGrid } from '../components/ui';
 import { HeroImageCard } from '../components/premium';
 import REFLECTION_HERO_URI from '../assets-embedded/reflection-hero';
@@ -86,6 +86,10 @@ const STRINGS: Record<
 };
 
 export default function HomeScreen({ lang, user, goTo }: ScreenProps) {
+  const C = usePalette();
+  const styles = useMemo(() => makeStyles(C), [C]);
+  const T = useMemo(() => makeT(C), [C]);
+  const L = useMemo(() => makeL(C), [C]);
   const s = stringsFor(lang);
   const ms = STRINGS[lang];
   const th = useAppTheme();
@@ -390,7 +394,7 @@ export default function HomeScreen({ lang, user, goTo }: ScreenProps) {
         onAction={() => goTo('lifeAyahs')}
         height={250}
       >
-        <Text style={[styles.arabic, { color: '#F5EBDD', fontSize: 21, lineHeight: 34, marginTop: 8 }]}>
+        <Text style={[styles.arabic, { color: '#F4EBD9', fontSize: 21, lineHeight: 34, marginTop: 8 }]}>
           {verse.arabic}
         </Text>
       </HeroImageCard>
@@ -442,7 +446,7 @@ export default function HomeScreen({ lang, user, goTo }: ScreenProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (C: Palette) => StyleSheet.create({
   topBar: {
     flexDirection: 'row',
     alignItems: 'center',

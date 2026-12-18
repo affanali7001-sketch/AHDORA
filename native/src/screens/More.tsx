@@ -3,10 +3,11 @@
  * stays reachable here, grouped Home / Quran / Salah / Focus / More.
  * Nothing is deleted, renamed or hidden.
  */
+import { useMemo } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { NAV_GROUPS, type ScreenId, type ScreenProps } from '../lib/nav';
-import { DARK, useAppTheme } from '../lib/appTheme';
-import { C, F, L, T } from '../lib/theme';
+import { DARK, useAppTheme, usePalette } from '../lib/appTheme';
+import { C, F, L, T, type Palette, makeT, makeL } from '../lib/theme';
 
 const LABELS: Partial<Record<ScreenId, string>> = {
   home: 'Home', dashboard: 'Dashboard', search: 'Search', notifications: 'Notifications',
@@ -21,6 +22,10 @@ const LABELS: Partial<Record<ScreenId, string>> = {
 };
 
 export default function MoreScreen({ goTo }: ScreenProps) {
+  const C = usePalette();
+  const styles = useMemo(() => makeStyles(C), [C]);
+  const T = useMemo(() => makeT(C), [C]);
+  const L = useMemo(() => makeL(C), [C]);
   const th = useAppTheme();
   return (
     <ScrollView contentContainerStyle={L.scroll} showsVerticalScrollIndicator={false}>
@@ -50,7 +55,7 @@ export default function MoreScreen({ goTo }: ScreenProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (C: Palette) => StyleSheet.create({
   card: { backgroundColor: C.white, borderRadius: 16, borderWidth: 1, borderColor: C.line, marginTop: 8, overflow: 'hidden' },
   row: { minHeight: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16 },
   rowBorder: { borderTopWidth: 1, borderTopColor: C.line },

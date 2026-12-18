@@ -26,22 +26,22 @@ import { C, type Palette } from './theme';
 export type ThemePref = 'light' | 'system' | 'dark';
 export type ResolvedTheme = 'light' | 'dark';
 
-/** Dark palette — premium redesign (2026-12-12): bg #071321,
- * secondary #101C2A, card #162536, emerald #0F766E/#16877D, gold
- * #E8C98E, text #F5EBDD, secondary #AAB6C2, muted #718096,
- * border #293849, Quran page #FBF7EC. */
+/** Dark palette — premium redesign (2026-12-12): bg #07140F,
+ * secondary #0D211A, card #12302A, emerald #0F766E/#16877D, gold
+ * #E8C98E, text #F4EBD9, secondary #A9BDB3, muted #74887E,
+ * border #24473D, Quran page #FBF7EC. */
 export const DARK = {
-  bg: '#071321',
-  secondary: '#101C2A',
-  card: '#162536',
-  border: '#293849',
-  text: '#F5EBDD',
-  muted: '#AAB6C2',
-  mutedSoft: '#718096',
+  bg: '#07140F',
+  secondary: '#0D211A',
+  card: '#12302A',
+  border: '#24473D',
+  text: '#F4EBD9',
+  muted: '#A9BDB3',
+  mutedSoft: '#74887E',
   accent: '#16877D',
   primary: '#0F766E',
-  chip: '#101C2A',
-  peachBg: '#162536',
+  chip: '#0D211A',
+  peachBg: '#12302A',
   peachText: '#E8C98E',
   gold: '#E8C98E',
   quranPage: '#FBF7EC',
@@ -211,17 +211,17 @@ export function setHomeGreetingPref(uid: string, on: boolean): void {
 /** Semantic palette: same keys as light C, premium dark tokens in dark.
  * Quran mushaf page stays #FBF7EC with dark ink in both themes. */
 export const DARK_PALETTE: Palette = {
-  green: '#16877D', greenDeep: '#0F766E', cream: '#071321', tint: '#101C2A',
-  bronze: '#E8C98E', navy: '#101C2A', skyBlue: '#16877D',
+  green: '#16877D', greenDeep: '#0F766E', cream: '#07140F', tint: '#0D211A',
+  bronze: '#E8C98E', navy: '#0D211A', skyBlue: '#16877D',
   mushafBg: '#FBF7EC', mushafInk: '#20313A',
-  gold: '#E8C98E', onPrimary: '#F5EBDD', surfaceAlt: '#101C2A',
-  ice: '#071321', white: '#162536', ink: '#F5EBDD', muted: '#AAB6C2',
+  gold: '#E8C98E', onPrimary: '#F4EBD9', surfaceAlt: '#0D211A',
+  ice: '#07140F', white: '#12302A', ink: '#F4EBD9', muted: '#A9BDB3',
   teal950: '#0F766E', teal900: '#0F766E', teal700: '#16877D', teal500: '#16877D',
-  teal100: '#101C2A', peach: '#101C2A', peachMid: '#16877D', peachInk: '#E8C98E',
-  red: '#FF9D8A', amber: '#E8C98E', line: '#293849',
-  switchOff: '#718096', navInactive: '#AAB6C2', peachText: '#E8C98E',
+  teal100: '#0D211A', peach: '#0D211A', peachMid: '#16877D', peachInk: '#E8C98E',
+  red: '#FF9D8A', amber: '#E8C98E', line: '#24473D',
+  switchOff: '#74887E', navInactive: '#A9BDB3', peachText: '#E8C98E',
   missedBg: '#3A2320', missedBorder: '#7A4038', qazaBg: '#3A2F1A', qazaBorder: '#7A5F2E',
-  teal: '#16877D', teal2: '#16877D', peach2: '#101C2A', peachDeep: '#E8C98E',
+  teal: '#16877D', teal2: '#16877D', peach2: '#0D211A', peachDeep: '#E8C98E',
 };
 
 export function paletteFor(dark: boolean): Palette {

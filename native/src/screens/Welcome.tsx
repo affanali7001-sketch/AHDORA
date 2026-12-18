@@ -6,12 +6,13 @@
  * exactly as before). Below the hero, the AHDORA meaning rows and
  * the signup tutorial video are preserved unchanged.
  */
+import { useMemo } from 'react';
 import { ImageBackground, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import type { ScreenProps } from '../lib/nav';
 import { MEANING, stringsFor } from '../lib/strings';
-import { DARK, useAppTheme } from '../lib/appTheme';
-import { C, F, L } from '../lib/theme';
+import { DARK, useAppTheme, usePalette } from '../lib/appTheme';
+import { C, F, L, type Palette, makeL } from '../lib/theme';
 import { PrimaryButton, SecondaryButton } from '../components/premium';
 import TutorialVideo from '../components/TutorialVideo';
 import { SIGNUP_VIDEO_URL } from '../lib/videos';
@@ -20,6 +21,9 @@ import WELCOME_MOSQUE_URI from '../assets-embedded/welcome-mosque';
 const WELCOME_HERO = { uri: WELCOME_MOSQUE_URI };
 
 export default function WelcomeScreen({ lang, goTo }: ScreenProps) {
+  const C = usePalette();
+  const styles = useMemo(() => makeStyles(C), [C]);
+  const L = useMemo(() => makeL(C), [C]);
   const s = stringsFor(lang);
   const th = useAppTheme();
   return (
@@ -81,13 +85,13 @@ export default function WelcomeScreen({ lang, goTo }: ScreenProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (C: Palette) => StyleSheet.create({
   hero: {
     borderRadius: 28,
     overflow: 'hidden',
     minHeight: 560,
     marginBottom: 8,
-    shadowColor: '#071321',
+    shadowColor: '#07140F',
     shadowOpacity: 0.25,
     shadowRadius: 18,
     shadowOffset: { width: 0, height: 10 },
@@ -112,7 +116,7 @@ const styles = StyleSheet.create({
     fontFamily: F.sans,
     fontSize: 30,
     fontWeight: '800',
-    color: '#F5EBDD',
+    color: '#F4EBD9',
     letterSpacing: -0.5,
   },
   eyebrow: {
@@ -127,7 +131,7 @@ const styles = StyleSheet.create({
     fontFamily: F.sans,
     fontSize: 44,
     fontWeight: '800',
-    color: '#F5EBDD',
+    color: '#F4EBD9',
     letterSpacing: 3,
     marginTop: 6,
   },
@@ -135,13 +139,13 @@ const styles = StyleSheet.create({
     fontFamily: F.sans,
     fontSize: 21,
     fontWeight: '800',
-    color: '#F5EBDD',
+    color: '#F4EBD9',
     marginTop: 4,
   },
   sub: {
     fontFamily: F.sans,
     fontSize: 14,
-    color: '#AAB6C2',
+    color: '#A9BDB3',
     lineHeight: 21,
     marginTop: 5,
   },

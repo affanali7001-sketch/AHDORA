@@ -316,7 +316,7 @@ export default function App() {
         {checkingOnboarding || restoringSession ? (
         <View style={styles.center}>
           <ActivityIndicator size="large" color={C.teal700} />
-          <Text style={styles.loadingText}>{s.loading}</Text>
+          <Text style={[styles.loadingText, th.dark && { color: DARK.muted }]}>{s.loading}</Text>
         </View>
       ) : (
         <View style={styles.body}>
@@ -467,9 +467,9 @@ const styles = StyleSheet.create({
     // pill look (rounded, side margins, shadow) is unchanged.
     flexDirection: 'row',
     gap: 2,
-    backgroundColor: '#101C2A',
+    backgroundColor: '#0D211A',
     borderWidth: 1,
-    borderColor: '#293849',
+    borderColor: '#24473D',
     borderRadius: 999,
     padding: 6,
     marginHorizontal: 16,

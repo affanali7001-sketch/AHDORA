@@ -154,7 +154,7 @@ export default function DashboardScreen({ lang, user, goTo }: ScreenProps) {
             onAction={() => goTo('lifeAyahs')}
             height={230}
           >
-            <Text style={{ fontFamily: F.arabic, color: '#F5EBDD', fontSize: 20, lineHeight: 32, marginTop: 8 }}>
+            <Text style={{ fontFamily: F.arabic, color: '#F4EBD9', fontSize: 20, lineHeight: 32, marginTop: 8 }}>
               {verse.arabic}
             </Text>
           </HeroImageCard>

@@ -13,8 +13,8 @@ import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from
 import * as Clipboard from 'expo-clipboard';
 import type { ScreenProps } from '../lib/nav';
 import type { AppLanguage } from '../lib/strings';
-import { C, F, L, T } from '../lib/theme';
-import { DARK, useAppTheme } from '../lib/appTheme';
+import { C, F, L, T, type Palette, makeT, makeL } from '../lib/theme';
+import { DARK, useAppTheme, usePalette } from '../lib/appTheme';
 import { Card, Chip, EmptyState, PillButton } from '../components/ui';
 import {
   MOODS,
@@ -138,6 +138,10 @@ function remedyCopyText(r: MoodRemedy): string {
 }
 
 export default function MoodRemedyScreen({ lang, user }: ScreenProps) {
+  const C = usePalette();
+  const styles = useMemo(() => makeStyles(C), [C]);
+  const T = useMemo(() => makeT(C), [C]);
+  const L = useMemo(() => makeL(C), [C]);
   const s = STRINGS[lang];
   const th = useAppTheme();
   const uid = user?.id ?? 'anon';
@@ -404,7 +408,7 @@ export default function MoodRemedyScreen({ lang, user }: ScreenProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (C: Palette) => StyleSheet.create({
   scroll: { flex: 1, backgroundColor: C.ice },
   sectionTitle: { marginTop: 22, marginBottom: 10 },
   todayCard: { marginTop: 16 },

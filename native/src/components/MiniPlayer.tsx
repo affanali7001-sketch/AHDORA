@@ -167,6 +167,6 @@ const makeStyles = (c: Palette) => StyleSheet.create({
     textAlign: 'center',
   },
   playBtnText: {
-    color: '#071321',
+    color: '#07140F',
   },
 });
