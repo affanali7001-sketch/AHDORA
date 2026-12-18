@@ -78,6 +78,7 @@ import {
   setQuranRepeatMode,
   setQuranSleepTimer,
   startQuranPage,
+  setQuranInterleave,
   stopQuranAudio,
   subscribeQuranAudio,
   toggleQuranAudio,
@@ -531,6 +532,12 @@ export default function TilawahPlayer({
           variant={audio.autoPlay ? 'primary' : 'ghost'}
           onPress={() => setQuranAutoPlay(!audio.autoPlay)}
         />
+        <PillButton
+          label={s.interleaveLabel}
+          small
+          variant={audio.interleave ? 'primary' : 'ghost'}
+          onPress={() => setQuranInterleave(!audio.interleave)}
+        />
       </View>
 
       {/* 7 — one quiet row of pills: speed, sleep, repeat, reciter
@@ -727,6 +734,13 @@ export default function TilawahPlayer({
               <Text style={styles.switchNote}>{s.autoPlayNote}</Text>
             </View>
             <Switch value={audio.autoPlay} onValueChange={setQuranAutoPlay} />
+          </View>
+          <View style={styles.switchRow}>
+            <View style={styles.switchText}>
+              <Text style={styles.switchTitle}>{s.interleaveLabel}</Text>
+              <Text style={styles.switchNote}>{s.interleaveNote}</Text>
+            </View>
+            <Switch value={audio.interleave} onValueChange={setQuranInterleave} />
           </View>
           {showTranslationToggle ? (
             <View style={styles.switchRow}>

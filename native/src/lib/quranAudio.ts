@@ -98,6 +98,9 @@ import {
 
 export type QuranAudioMode = 'tilawat' | 'urdu' | null;
 
+/** Which voice an interleaved queue item plays. */
+type ItemVoice = 'tilawat' | 'urdu';
+
 export type QuranAudioState = {
   mode: QuranAudioMode;
   playing: boolean;
@@ -108,6 +111,10 @@ export type QuranAudioState = {
   duration: number;
   page: number;
   autoPlay: boolean;
+  /** Ayah-by-ayah mode: each ayah's tilawat, then its Urdu tarjuma, then the next ayah. */
+  interleave: boolean;
+  /** Voice of the item playing now (matters in interleave mode). */
+  voice: ItemVoice | null;
   title: string;
   hasAudio: boolean;
   /** Human label for the active sleep timer, or null. */
@@ -313,7 +320,7 @@ const JUZ_END_PAGES = [
   341, 361, 381, 401, 421, 441, 461, 481, 502, 521, 541, 561, 581, 604,
 ];
 
-type AudioItem = { uri: string; fallbackUri?: string; globalAyah: number };
+type AudioItem = { uri: string; fallbackUri?: string; globalAyah: number; voice?: ItemVoice };
 
 /* ------------------------- module state ------------------------- */
 let player: AudioPlayer | null = null;
@@ -324,6 +331,9 @@ let page = 1;
 let mushaf: MushafPage | null = null;
 let title = '';
 let autoPlay = true;
+/** Ayah-by-ayah tarjuma (persisted). Off until the user turns it on. */
+let interleave = false;
+const INTERLEAVE_STORAGE_KEY = 'ahdora:quran:interleave';
 /** Tilawat reciter in use (persisted; Alafasy until the user picks one). */
 let reciterId = DEFAULT_QURAN_RECITER_ID;
 const RATE_STORAGE_KEY = 'ahdora:quran:rate';
@@ -422,6 +432,8 @@ function snapshot(): QuranAudioState {
     duration,
     page,
     autoPlay,
+    interleave,
+    voice: queue[queueIndex]?.voice ?? (mode === 'urdu' ? 'urdu' : mode === 'tilawat' ? 'tilawat' : null),
     title,
     hasAudio,
     sleepTimer: sleepTimerLabel(),
@@ -532,10 +544,12 @@ export function getQuranRepeatMode(): QuranRepeatMode {
  */
 export async function loadQuranPlaybackPrefs(): Promise<void> {
   try {
-    const [savedRate, savedRepeat] = await Promise.all([
+    const [savedRate, savedRepeat, savedInterleave] = await Promise.all([
       AsyncStorage.getItem(RATE_STORAGE_KEY),
       AsyncStorage.getItem(REPEAT_STORAGE_KEY),
+      AsyncStorage.getItem(INTERLEAVE_STORAGE_KEY),
     ]);
+    interleave = savedInterleave === 'true';
     const rate = Number.parseFloat(savedRate ?? '');
     if (QURAN_PLAYBACK_RATES.some((r) => r === rate)) playbackRate = rate;
     if (savedRepeat === 'ayah' || savedRepeat === 'surah' || savedRepeat === 'off') {
@@ -543,6 +557,29 @@ export async function loadQuranPlaybackPrefs(): Promise<void> {
     }
   } catch {
     /* Keep the defaults — playback must never break on storage. */
+  }
+  emit(true);
+}
+
+/**
+ * Ayah-by-ayah tarjuma on/off. Persisted. While a tilawat page is
+ * playing, the queue is rebuilt and playback continues from the ayah
+ * that is playing now, so the switch takes effect at once.
+ */
+export function setQuranInterleave(on: boolean): void {
+  if (interleave === on) return;
+  interleave = on;
+  void AsyncStorage.setItem(INTERLEAVE_STORAGE_KEY, on ? 'true' : 'false').catch(() => undefined);
+  if (mode === 'tilawat' && mushaf && !lifeAyah && queue.length > 0 && isPlaying) {
+    const current = playingAyah;
+    queue = buildQueue(mushaf, 'tilawat');
+    const idx = Math.max(0, queue.findIndex((i) => i.globalAyah === current));
+    queueIndex = idx;
+    const gen = ++generation;
+    busy = true;
+    emit(true);
+    void playAt(idx, gen);
+    return;
   }
   emit(true);
 }
@@ -634,14 +671,23 @@ function buildQueue(m: MushafPage, md: 'tilawat' | 'urdu'): AudioItem[] {
   // host, so fallbackUri stays undefined and playAt retries the
   // same EveryAyah URL once instead of silently playing Alafasy.
   const reciter = reciterFor(reciterId);
-  return m.ayahs.map((a) => ({
-    uri: reciterAyahUrl(reciter, a.surah.number, a.numberInSurah),
-    fallbackUri:
-      reciter.id === DEFAULT_QURAN_RECITER_ID
-        ? tilawatFallbackUrl(a.number)
-        : undefined,
-    globalAyah: a.number,
-  }));
+  const items: AudioItem[] = [];
+  for (const a of m.ayahs) {
+    items.push({
+      uri: reciterAyahUrl(reciter, a.surah.number, a.numberInSurah),
+      fallbackUri:
+        reciter.id === DEFAULT_QURAN_RECITER_ID
+          ? tilawatFallbackUrl(a.number)
+          : undefined,
+      globalAyah: a.number,
+      voice: 'tilawat',
+    });
+    // Ayah-by-ayah: this ayah's tarjuma right after its tilawat.
+    if (interleave) {
+      items.push({ uri: urduAudioUrl(a.number), globalAyah: a.number, voice: 'urdu' });
+    }
+  }
+  return items;
 }
 
 function pageTitle(md: 'tilawat' | 'urdu', pg: number, m: MushafPage | null): string {
@@ -681,7 +727,9 @@ function lockScreenMeta(): { title: string; artist: string } {
   const artist =
     mode === 'urdu'
       ? 'Shamshad Ali Khan · Tarjuma'
-      : reciterFor(reciterId).name;
+      : interleave && !lifeAyah
+        ? `${reciterFor(reciterId).name} + Tarjuma`
+        : reciterFor(reciterId).name;
   return { title: title || 'Quran audio', artist };
 }
 
@@ -951,7 +999,7 @@ async function onQueueFinished(gen: number): Promise<void> {
     stopInternal();
     return;
   }
-  if (finishedMode === 'tilawat' && finishedMushaf) {
+  if (finishedMode === 'tilawat' && finishedMushaf && !interleave) {
     // Auto tarjuma for the same page.
     mode = 'urdu';
     title = pageTitle('urdu', finishedPage, finishedMushaf);
@@ -962,8 +1010,8 @@ async function onQueueFinished(gen: number): Promise<void> {
     await playAt(0, gen);
     return;
   }
-  if (finishedMode === 'urdu' && finishedMushaf) {
-    // Mark the page read (furthest ayah of each surah on the page),
+  if ((finishedMode === 'urdu' || interleave) && finishedMushaf) {
+    // (Interleaved pages already played every tarjuma.) Mark the page read (furthest ayah of each surah on the page),
     // then auto-advance to the next page.
     try {
       const furthest = new Map<number, number>();

@@ -594,11 +594,11 @@ export default function ParaBookScreen({ lang }: ScreenProps) {
   // tarjuma audio with the text hidden.
   useEffect(() => {
     if (view !== 'reader' || !juz) return;
-    if (audio.mode !== 'urdu' || !audio.playing) return;
+    if (!(audio.mode === 'urdu' || (audio.interleave && audio.voice === 'urdu')) || !audio.playing) return;
     const j = JUZ[juz - 1];
     if (audio.page !== j.startPage + indexRef.current) return;
     if (!showTranslation) setShowTranslation(true);
-  }, [audio.mode, audio.playing, audio.page, view, juz, showTranslation]);
+  }, [audio.mode, audio.interleave, audio.voice, audio.playing, audio.page, view, juz, showTranslation]);
 
   // Scroll the playing ayah into view while following. A manual
   // scroll of the page pauses follow, so this never fights the

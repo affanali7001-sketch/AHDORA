@@ -813,14 +813,14 @@ export default function QuranBookScreen({
   useEffect(() => {
     if (
       view === 'reader' &&
-      audio.mode === 'urdu' &&
+      (audio.mode === 'urdu' || (audio.interleave && audio.voice === 'urdu')) &&
       audio.playing &&
       audio.page === page &&
       !showTranslation
     ) {
       setShowTranslation(true);
     }
-  }, [audio.mode, audio.playing, audio.page, view, page, showTranslation]);
+  }, [audio.mode, audio.interleave, audio.voice, audio.playing, audio.page, view, page, showTranslation]);
 
   /* Scroll the playing ayah into view while following. A manual
      scroll pauses follow (onScrollBeginDrag on the reader), so
