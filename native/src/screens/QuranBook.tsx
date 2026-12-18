@@ -29,8 +29,11 @@
  * Urdu tarjuma, tilawat → tarjuma → next-page chain intact.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { playPageFlip, loadFlipSoundPref } from '../lib/pageFlipSound';
 import {
   ActivityIndicator,
+  Animated,
+  Easing,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -478,6 +481,12 @@ export default function QuranBookScreen({
   const [audio, setAudio] = useState<QuranAudioState>(() => getQuranAudioState());
   useEffect(() => subscribeQuranAudio(setAudio), []);
   const audioRef = useRef(audio);
+  // Page-turn animation: 0 = page edge-on, 1 = flat. dir 1 = forward.
+  const flipAnim = useRef(new Animated.Value(1)).current;
+  const [flipDir, setFlipDir] = useState<1 | -1>(1);
+  useEffect(() => {
+    void loadFlipSoundPref();
+  }, []);
   useEffect(() => {
     audioRef.current = audio;
   }, [audio]);
@@ -702,9 +711,22 @@ export default function QuranBookScreen({
     try {
       const data = await fetchMushafPage(n);
       if (!mountedRef.current) return;
+      const previousPage = lastPageRef.current;
       setMushaf(data);
       setPage(n);
       lastPageRef.current = n;
+      if (sessionOpenedRef.current && previousPage !== n) {
+        // Page turn: swing in from the hinge edge, with the paper sound.
+        setFlipDir(n > previousPage ? 1 : -1);
+        flipAnim.setValue(0);
+        Animated.timing(flipAnim, {
+          toValue: 1,
+          duration: 320,
+          easing: Easing.out(Easing.cubic),
+          useNativeDriver: true,
+        }).start();
+        playPageFlip(audioRef.current.playing);
+      }
       prefetchQuranPages(n);
       sessionOpenedRef.current = true;
       // Tarjuma (always visible): Urdu + transliteration + the
@@ -1374,7 +1396,25 @@ export default function QuranBookScreen({
             </>
           )}
 
-          <View style={[styles.mushaf, nightOn && styles.mushafDark]}>
+          <Animated.View
+            style={[
+              styles.mushaf,
+              nightOn && styles.mushafDark,
+              {
+                opacity: flipAnim.interpolate({ inputRange: [0, 1], outputRange: [0.35, 1] }),
+                transformOrigin: flipDir === 1 ? 'left center' : 'right center',
+                transform: [
+                  { perspective: 1200 },
+                  {
+                    rotateY: flipAnim.interpolate({
+                      inputRange: [0, 1],
+                      outputRange: [flipDir === 1 ? '-75deg' : '75deg', '0deg'],
+                    }),
+                  },
+                ],
+              },
+            ]}
+          >
             <View style={[styles.mushafInner, nightOn && styles.mushafInnerDark]}>
               <View style={styles.stripe} />
               <Text style={[styles.pageNo, nightOn && { color: MUSHAF_MUTED }]}>
@@ -1473,7 +1513,7 @@ export default function QuranBookScreen({
                 </Text>
               </View>
             </View>
-          </View>
+          </Animated.View>
 
           {/* Prev/Next + page jump directly below the page
               (user request 2026-11-22) — not at the bottom. */}
