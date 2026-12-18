@@ -1,6 +1,27 @@
 /** Bilingual strings (English / Hinglish) for the native Phase 1 screens. */
 
+import { ARABIC, HINDI, URDU, type LangCode } from './stringsExtra';
+
+/** Base language every screen's own dictionary is keyed by: en = English, hi = Hinglish. */
 export type AppLanguage = 'en' | 'hi';
+
+/**
+ * What the user picked on the language screen. Urdu and Hindi run on the
+ * Hinglish base ('hi'), Arabic on the English base ('en'); the shared
+ * strings below are replaced by their translations.
+ */
+export type UiLanguage = AppLanguage | LangCode;
+
+export function baseLanguage(ui: UiLanguage): AppLanguage {
+  return ui === 'en' || ui === 'ar' ? 'en' : 'hi';
+}
+export const RTL_LANGUAGES: UiLanguage[] = ['ur', 'ar'];
+
+let extended: LangCode | null = null;
+/** Set by the app shell whenever the picked language changes. */
+export function setUiLanguage(ui: UiLanguage): void {
+  extended = ui === 'ur' || ui === 'hd' || ui === 'ar' ? ui : null;
+}
 
 export const MEANING: { letter: string; word: string }[] = [
   { letter: 'A', word: 'Ambition' },
@@ -22,6 +43,7 @@ const en = {
   logIn: 'Log in',
   createAccount: 'Create account',
   back: 'Back',
+  continueLabel: 'Continue',
   loginTitle: 'Log in',
   loginSub: 'Enter your account to continue.',
   email: 'Email address',
@@ -941,6 +963,7 @@ const hi: typeof en = {
   languageLabel: 'Language / Bhasha',
   logIn: 'Log in',
   createAccount: 'Create account',
+  continueLabel: 'Aage badho',
   back: 'Wapas',
   loginTitle: 'Log in',
   loginSub: 'Continue karne ke liye apna account dalo.',
@@ -1851,6 +1874,25 @@ const hi: typeof en = {
   lockNote: 'Calls aur emergency hamesha khule rahenge.',
 };
 
+const merged = new Map<LangCode, typeof en>();
+
 export function stringsFor(lang: AppLanguage): typeof en {
+  if (extended && baseLanguage(extended) === lang) {
+    let hit = merged.get(extended);
+    if (!hit) {
+      const over = extended === 'ur' ? URDU : extended === 'hd' ? HINDI : ARABIC;
+      hit = { ...(lang === 'en' ? en : hi), ...over } as typeof en;
+      merged.set(extended, hit);
+    }
+    return hit;
+  }
   return lang === 'hi' ? hi : en;
+}
+
+/** Strings for a language choice, independent of the one currently active. */
+export function stringsForUi(ui: UiLanguage): typeof en {
+  if (ui === 'en') return en;
+  if (ui === 'hi') return hi;
+  const over = ui === 'ur' ? URDU : ui === 'hd' ? HINDI : ARABIC;
+  return { ...(ui === 'ar' ? en : hi), ...over } as typeof en;
 }

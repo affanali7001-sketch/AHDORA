@@ -13,7 +13,7 @@
  * remains only as a default fallback. Worker A owns Welcome, Login,
  * Onboarding, Home, Dashboard, Prayer and SalahCalendar.
  */
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   BackHandler,
@@ -42,7 +42,8 @@ import { refreshPrayerNotifications, refreshSleepWarningsFromStorage } from './s
 import { syncScheduleFromServer, syncStudyBlockFromServer } from './src/lib/appBlock';
 import { DARK, initAppTheme, useAppTheme } from './src/lib/appTheme';
 import { PILL_NAV, type ScreenId, type ScreenProps } from './src/lib/nav';
-import { stringsFor, type AppLanguage } from './src/lib/strings';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { baseLanguage, setUiLanguage, stringsFor, type UiLanguage } from './src/lib/strings';
 import { C, F, S } from './src/lib/theme';
 import MiniPlayer from './src/components/MiniPlayer';
 import NowPlayingScreen from './src/screens/NowPlaying';
@@ -111,7 +112,11 @@ export default function App() {
   // opened from a tile (or from another screen) gets a working back
   // button. The five pill-nav screens are top-level and show no back bar.
   const [history, setHistory] = useState<ScreenId[]>([]);
-  const [lang, setLang] = useState<AppLanguage>('hi');
+  const [uiLang, setUiLang] = useState<UiLanguage>('hi');
+  const lang = baseLanguage(uiLang);
+  // Strings read the picked language synchronously during render.
+  setUiLanguage(uiLang);
+  const savedLangRef = useRef(false);
   const [user, setUser] = useState<AuthUser | null>(null);
   const [checkingOnboarding, setCheckingOnboarding] = useState(false);
   // True while the saved session is being validated on startup
@@ -195,6 +200,20 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // Remember the chosen language: restore it on launch and skip the
+  // language screen once a choice exists.
+  useEffect(() => {
+    void AsyncStorage.getItem('ahdora:uiLang')
+      .then((saved) => {
+        if (saved === 'en' || saved === 'hi' || saved === 'ur' || saved === 'hd' || saved === 'ar') {
+          savedLangRef.current = true;
+          setUiLang(saved);
+          setScreen((cur) => (cur === 'language' ? 'welcome' : cur));
+        }
+      })
+      .catch(() => undefined);
+  }, []);
+
   // Android hardware back button: go back through the history stack
   // instead of exiting the app. When there is no history, the system
   // handles the press (exits).
@@ -224,6 +243,11 @@ export default function App() {
     const last = history[history.length - 1];
     setHistory(history.slice(0, -1));
     setScreen(last);
+  }
+
+  function pickUiLang(next: UiLanguage) {
+    setUiLang(next);
+    void AsyncStorage.setItem('ahdora:uiLang', next).catch(() => undefined);
   }
 
   async function syncDeviceForUser() {
@@ -274,7 +298,9 @@ export default function App() {
     goBack,
     canGoBack: history.length > 0,
     user,
-    onLang: setLang,
+    onLang: (l) => pickUiLang(l),
+    uiLang,
+    onUiLang: pickUiLang,
     onLoginSuccess: handleLoginSuccess,
     onLogout: handleLogout,
     onOnboardingDone: () => setScreen('dashboard'),

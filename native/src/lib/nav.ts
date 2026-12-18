@@ -8,7 +8,7 @@
  * component named <Name>Screen accepting ScreenProps. App.tsx passes
  * all props to every screen; screens ignore what they don't need.
  */
-import type { AppLanguage } from './strings';
+import type { AppLanguage, UiLanguage } from './strings';
 import type { AuthUser } from './api';
 
 export type ScreenId =
@@ -60,6 +60,9 @@ export type ScreenProps = {
   canGoBack: boolean;
   user: AuthUser | null;
   onLang: (l: AppLanguage) => void;
+  /** Language picked on the language screen (en, hi, ur, hd, ar). */
+  uiLang: UiLanguage;
+  onUiLang: (l: UiLanguage) => void;
   onLoginSuccess: (u: AuthUser) => void;
   onLogout: () => Promise<void>;
   onOnboardingDone: () => void;
