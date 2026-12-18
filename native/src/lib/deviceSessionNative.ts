@@ -19,6 +19,7 @@ export const deviceSession = createDeviceSession({
       study_block_enabled: c.study_block_enabled,
       blocked_packages: c.blocked_packages,
       youtube_allowed: c.youtube_allowed,
+      short_video_mode: c.short_video_mode,
       prayer_grace_min: c.prayer_grace_min,
     };
   },

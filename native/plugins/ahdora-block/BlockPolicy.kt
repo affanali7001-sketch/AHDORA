@@ -76,3 +76,37 @@ object BlockPolicy {
     else -> Action.CHECK
   }
 }
+
+/**
+ * Short-video (Reels / Shorts) detection from view ids only.
+ * No on-screen text is ever read. The ids below are the ones these apps
+ * used at the time of writing; the apps can rename them in an update, in
+ * which case detection stops until this list is refreshed.
+ */
+object ShortVideoPolicy {
+  const val YOUTUBE = "com.google.android.youtube"
+  const val INSTAGRAM = "com.instagram.android"
+
+  val PACKAGES: Set<String> = setOf(YOUTUBE, INSTAGRAM)
+
+  private val YOUTUBE_IDS = setOf("reel_recycler", "reel_player_page_container")
+  private const val INSTAGRAM_PREFIX = "clips_viewer"
+
+  /** [viewId] is the full resource name, e.g. "com.instagram.android:id/clips_viewer_view_pager". */
+  fun isShortVideoView(pkg: String, viewId: String?): Boolean {
+    if (viewId == null) return false
+    val name = viewId.substringAfter(":id/", "")
+    return when (pkg) {
+      YOUTUBE -> name in YOUTUBE_IDS
+      INSTAGRAM -> name.startsWith(INSTAGRAM_PREFIX)
+      else -> false
+    }
+  }
+
+  /** mode is "off", "focus" (only while a study or sleep block runs) or "always". */
+  fun active(mode: String?, blockWindowOpen: Boolean): Boolean = when (mode) {
+    "always" -> true
+    "focus" -> blockWindowOpen
+    else -> false
+  }
+}

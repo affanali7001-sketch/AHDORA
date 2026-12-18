@@ -200,7 +200,7 @@ function withAhdoraBlockStrings(config) {
     if (!already) {
       strings.push({
         $: { name },
-        _: 'AHDORA App Block — blocks apps at namaz and sleep time.',
+        _: 'AHDORA App Block — blocks apps at namaz and sleep time, and (only if you turn it on) the Reels / Shorts screens of YouTube and Instagram. It checks which screen is open by its internal name; it never reads or stores what is shown on screen.',
       });
     }
     config.modResults.resources.string = strings;

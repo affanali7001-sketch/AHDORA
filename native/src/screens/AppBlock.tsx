@@ -33,7 +33,7 @@ import type { ScreenProps } from '../lib/nav';
 import { stringsFor } from '../lib/strings';
 import { C, L, T, makeT, makeL, type Palette, memoByPalette } from '../lib/theme';
 import { usePalette } from '../lib/appTheme';
-import { Card, EmptyState, PillButton, SectionTitle, Switch } from '../components/ui';
+import { Card, EmptyState, PillButton, SectionTitle, SegmentedControl, Switch } from '../components/ui';
 import {
   confirmPrayer,
   DEFAULT_APP_BLOCK_CONFIG,
@@ -477,6 +477,24 @@ export default function AppBlockScreen({ lang, goTo }: ScreenProps) {
                 }}
               />
             </View>
+          </Card>
+
+          <SectionTitle title={s.abShortTitle} />
+          <Card>
+            <Text style={t.cardBody}>{s.abShortSub}</Text>
+            <SegmentedControl
+              options={[
+                { label: s.abShortOff, value: 'off' },
+                { label: s.abShortFocus, value: 'focus' },
+                { label: s.abShortAlways, value: 'always' },
+              ]}
+              value={config.short_video_mode}
+              onChange={(v) => {
+                setSavedMsg(null);
+                setConfig((c) => ({ ...c, short_video_mode: v }));
+              }}
+            />
+            <Text style={styles.miniLabel}>{s.abShortPrivacy}</Text>
           </Card>
 
           <SectionTitle title={s.abStudyTitle} />

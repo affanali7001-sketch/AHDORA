@@ -17,6 +17,8 @@ import { requireNativeModule } from 'expo';
 import { fetchPrayerTimes, PRAYER_NAMES, tomorrowKey, type PrayerName } from './apiCore';
 import { getProfile, pomodoroActive } from './apiSocial';
 
+export type ShortVideoMode = 'off' | 'focus' | 'always';
+
 export type AppBlockConfig = {
   blocking_enabled: boolean;
   prayer_block_enabled: boolean;
@@ -30,6 +32,8 @@ export type AppBlockConfig = {
   study_end: string | null;
   blocked_packages: string[];
   youtube_allowed: boolean;
+  /** Reels / Shorts of YouTube and Instagram: off, only during study/sleep blocks, or always. */
+  short_video_mode: ShortVideoMode;
   prayer_times: string[];
   prayer_names: string[];
   /** Date (yyyy-MM-dd) the prayer_times above belong to. */
@@ -65,6 +69,7 @@ export const DEFAULT_APP_BLOCK_CONFIG: AppBlockConfig = {
   study_end: null,
   blocked_packages: [],
   youtube_allowed: false,
+  short_video_mode: 'off',
   prayer_times: [],
   prayer_names: [],
   prayer_date: null,
@@ -221,6 +226,8 @@ export async function loadAppBlockConfig(): Promise<AppBlockConfig | null> {
       study_end: typeof o.study_end === 'string' ? o.study_end : null,
       blocked_packages: asStringArray(o.blocked_packages),
       youtube_allowed: o.youtube_allowed === true,
+      short_video_mode:
+        o.short_video_mode === 'focus' || o.short_video_mode === 'always' ? o.short_video_mode : 'off',
       prayer_times: asStringArray(o.prayer_times),
       prayer_names: asStringArray(o.prayer_names),
       prayer_date: typeof o.prayer_date === 'string' ? o.prayer_date : null,

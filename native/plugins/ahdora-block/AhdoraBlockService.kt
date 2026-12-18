@@ -19,6 +19,7 @@ import android.view.Gravity
 import android.view.View
 import android.view.WindowManager
 import android.view.accessibility.AccessibilityEvent
+import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -67,6 +68,7 @@ class AhdoraBlockService : AccessibilityService() {
     const val KEY_STUDY_END = "study_end"
     const val KEY_BLOCKED_PACKAGES = "blocked_packages"
     const val KEY_YOUTUBE_ALLOWED = "youtube_allowed"
+    const val KEY_SHORT_VIDEO_MODE = "short_video_mode"
     const val KEY_PRAYER_TIMES = "prayer_times"
     const val KEY_PRAYER_NAMES = "prayer_names"
     const val KEY_PRAYER_DATE = "prayer_date"
@@ -215,8 +217,14 @@ class AhdoraBlockService : AccessibilityService() {
 
   override fun onAccessibilityEvent(event: AccessibilityEvent?) {
     if (event == null) return
-    if (event.eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return
     val pkg = event.packageName?.toString() ?: return
+    if (event.eventType == AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED) {
+      // Content events are only used for the Reels / Shorts check.
+      if (pkg in ShortVideoPolicy.PACKAGES) checkShortVideo(pkg)
+      return
+    }
+    if (event.eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return
+    if (pkg in ShortVideoPolicy.PACKAGES) checkShortVideo(pkg)
     // A keyboard or System UI window opening is not the user leaving the
     // app underneath: keep both the overlay and lastPkg as they are.
     if (BlockPolicy.classify(pkg, keyboardPackage(), deviceDefaults()) == BlockPolicy.Action.IGNORE) return
@@ -237,6 +245,61 @@ class AhdoraBlockService : AccessibilityService() {
     } catch (_: Exception) {
       // Never crash the service on a bad event; blocking just skips this time.
     }
+  }
+
+  private var lastShortCheck = 0L
+  private var lastShortBack = 0L
+
+  /**
+   * If the Reels / Shorts screen of YouTube or Instagram is open and the
+   * user turned this on, press Back once (leaving the short-video feed,
+   * the rest of the app stays usable). Looks at view ids only, a bounded
+   * number of nodes, at most every 600 ms.
+   */
+  private fun checkShortVideo(pkg: String) {
+    val nowMs = android.os.SystemClock.uptimeMillis()
+    if (nowMs - lastShortCheck < 600L) return
+    lastShortCheck = nowMs
+    try {
+      val cfg = readConfig() ?: return
+      val mode = configString(cfg, KEY_SHORT_VIDEO_MODE)
+      if (mode == null || mode == "off") return
+      val now = Calendar.getInstance()
+      val windowOpen = isStudyWindow(cfg, now) ||
+        (isSleepWindow(cfg, now) && configBool(cfg, KEY_SLEEP_BLOCK_ENABLED, false))
+      if (!ShortVideoPolicy.active(mode, windowOpen)) return
+      if (isCallActive()) return
+      val root = rootInActiveWindow ?: return
+      try {
+        if (root.packageName?.toString() != pkg) return
+        if (!containsShortVideo(root, pkg)) return
+      } finally {
+        if (Build.VERSION.SDK_INT < 33) {
+          @Suppress("DEPRECATION") root.recycle()
+        }
+      }
+      if (nowMs - lastShortBack < 1500L) return
+      lastShortBack = nowMs
+      performGlobalAction(GLOBAL_ACTION_BACK)
+    } catch (_: Exception) {
+      // Never crash the service on a bad event.
+    }
+  }
+
+  private fun containsShortVideo(root: AccessibilityNodeInfo, pkg: String): Boolean {
+    val queue = ArrayDeque<AccessibilityNodeInfo>()
+    queue.add(root)
+    var visited = 0
+    while (queue.isNotEmpty() && visited < 400) {
+      val node = queue.removeFirst()
+      visited++
+      if (ShortVideoPolicy.isShortVideoView(pkg, node.viewIdResourceName)) return true
+      for (i in 0 until node.childCount) {
+        val child = node.getChild(i) ?: continue
+        queue.add(child)
+      }
+    }
+    return false
   }
 
   override fun onInterrupt() {
