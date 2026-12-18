@@ -22,7 +22,7 @@ import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { ScreenProps } from '../lib/nav';
 import { stringsFor } from '../lib/strings';
-import { C, F, L, S, T, makeT, makeL, type Palette} from '../lib/theme';
+import { C, F, L, S, T, makeT, makeL, type Palette, memoByPalette } from '../lib/theme';
 import { usePalette } from '../lib/appTheme';
 import { Chip } from '../components/ui';
 import TasbihBead from '../components/TasbihBead';
@@ -223,7 +223,7 @@ export default function TasbihDesignScreen({ lang, user }: ScreenProps) {
   );
 }
 
-const makeStyles = (c: Palette) => StyleSheet.create({
+const makeStyles = memoByPalette((c: Palette) => StyleSheet.create({
   scroll: { flex: 1, backgroundColor: c.ice },
   section: { marginTop: 22, marginBottom: 10 },
   previewCard: {
@@ -323,4 +323,4 @@ const makeStyles = (c: Palette) => StyleSheet.create({
   shapeLabel: { fontFamily: F.sans, fontSize: 11, fontWeight: '700', color: c.muted, marginTop: 6 },
   shapeLabelOn: { color: c.teal900 },
   chipRow: { flexDirection: 'row', flexWrap: 'wrap', marginBottom: 8 },
-});
+}));

@@ -38,7 +38,7 @@ import {
 } from 'react-native';
 import type { ScreenProps } from '../lib/nav';
 import { stringsFor, type AppLanguage } from '../lib/strings';
-import { C, F, L, S, T, makeT, makeL, type Palette} from '../lib/theme';
+import { C, F, L, S, T, makeT, makeL, type Palette, memoByPalette } from '../lib/theme';
 import { getAppTheme, paletteFor, usePalette } from '../lib/appTheme';
 import { PillButton } from '../components/ui';
 import TilawahPlayer from '../components/TilawahPlayer';
@@ -1069,7 +1069,7 @@ function renderBookPage(
   );
 }
 
-const makeStyles = (c: Palette) => StyleSheet.create({
+const makeStyles = memoByPalette((c: Palette) => StyleSheet.create({
   scroll: { flex: 1, backgroundColor: c.ice },
   loader: { marginVertical: 40 },
   infoMsg: { fontFamily: F.sans, fontSize: 13, color: c.teal500, textAlign: 'center', marginTop: 10 },
@@ -1376,4 +1376,4 @@ const makeStyles = (c: Palette) => StyleSheet.create({
     textAlign: 'center',
     marginTop: 10,
   },
-});
+}));

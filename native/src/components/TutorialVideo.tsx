@@ -26,7 +26,7 @@ import {
   View,
 } from 'react-native';
 import { VideoView, useVideoPlayer, type VideoPlayerStatus } from 'expo-video';
-import { C, F, makeT, makeL, type Palette} from '../lib/theme';
+import { C, F, makeT, makeL, type Palette, memoByPalette } from '../lib/theme';
 import { usePalette } from '../lib/appTheme';
 import { PillButton } from './ui';
 
@@ -117,7 +117,7 @@ export default function TutorialVideo({
   );
 }
 
-const makeStyles = (c: Palette) => StyleSheet.create({
+const makeStyles = memoByPalette((c: Palette) => StyleSheet.create({
   wrap: { marginTop: 20 },
   title: {
     fontFamily: F.sans,
@@ -201,4 +201,4 @@ const makeStyles = (c: Palette) => StyleSheet.create({
     marginTop: 8,
     lineHeight: 20,
   },
-});
+}));

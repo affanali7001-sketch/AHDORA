@@ -12,7 +12,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import type { ScreenProps } from '../lib/nav';
 import { MEANING, stringsFor } from '../lib/strings';
 import { DARK, useAppTheme, usePalette } from '../lib/appTheme';
-import { C, F, L, type Palette, makeL } from '../lib/theme';
+import { C, F, L, type Palette, makeL, memoByPalette } from '../lib/theme';
 import { PrimaryButton, SecondaryButton } from '../components/premium';
 import TutorialVideo from '../components/TutorialVideo';
 import { SIGNUP_VIDEO_URL } from '../lib/videos';
@@ -85,7 +85,7 @@ export default function WelcomeScreen({ lang, goTo }: ScreenProps) {
   );
 }
 
-const makeStyles = (C: Palette) => StyleSheet.create({
+const makeStyles = memoByPalette((C: Palette) => StyleSheet.create({
   hero: {
     borderRadius: 28,
     overflow: 'hidden',
@@ -170,4 +170,4 @@ const makeStyles = (C: Palette) => StyleSheet.create({
   meaningWord: { fontFamily: F.sans, fontSize: 16.5, color: C.muted },
   mutedDark: { color: DARK.muted },
   accentDark: { color: DARK.accent },
-});
+}));

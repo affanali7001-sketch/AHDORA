@@ -22,7 +22,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { ScreenProps } from '../lib/nav';
 import { stringsFor } from '../lib/strings';
-import { C, F, L, T, makeT, makeL, type Palette} from '../lib/theme';
+import { C, F, L, T, makeT, makeL, type Palette, memoByPalette } from '../lib/theme';
 import { usePalette } from '../lib/appTheme';
 import { Card, Chip, EmptyState, PillButton } from '../components/ui';
 import {
@@ -389,7 +389,7 @@ export default function HijriScreen({ lang }: ScreenProps) {
   );
 }
 
-const makeStyles = (c: Palette) => StyleSheet.create({
+const makeStyles = memoByPalette((c: Palette) => StyleSheet.create({
   hero: {
     backgroundColor: c.teal900,
     borderRadius: 20,
@@ -535,4 +535,4 @@ const makeStyles = (c: Palette) => StyleSheet.create({
     fontWeight: '800',
     color: c.peachInk,
   },
-});
+}));

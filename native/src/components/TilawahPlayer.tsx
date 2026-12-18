@@ -59,7 +59,7 @@ import {
   View,
 } from 'react-native';
 import { stringsFor, type AppLanguage } from '../lib/strings';
-import { C, F, S, makeT, makeL, type Palette} from '../lib/theme';
+import { C, F, S, makeT, makeL, type Palette, memoByPalette } from '../lib/theme';
 import { usePalette } from '../lib/appTheme';
 import { Chip, Input, PillButton, Switch } from './ui';
 import {
@@ -777,7 +777,7 @@ export default function TilawahPlayer({
   );
 }
 
-const makeStyles = (c: Palette) => StyleSheet.create({
+const makeStyles = memoByPalette((c: Palette) => StyleSheet.create({
   card: {
     borderRadius: 16,
     paddingHorizontal: 14,
@@ -1000,4 +1000,4 @@ const makeStyles = (c: Palette) => StyleSheet.create({
     marginTop: 12,
     justifyContent: 'center',
   },
-});
+}));

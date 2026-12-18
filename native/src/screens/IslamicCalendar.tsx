@@ -41,7 +41,7 @@ import {
 } from 'react-native';
 import type { ScreenProps } from '../lib/nav';
 import { stringsFor } from '../lib/strings';
-import { C, F, L, T, makeT, makeL, type Palette} from '../lib/theme';
+import { C, F, L, T, makeT, makeL, type Palette, memoByPalette } from '../lib/theme';
 import { usePalette } from '../lib/appTheme';
 import { Card, Chip, EmptyState, Input, PillButton } from '../components/ui';
 import {
@@ -747,7 +747,7 @@ export default function IslamicCalendarScreen({ lang }: ScreenProps) {
   );
 }
 
-const makeStyles = (c: Palette) => StyleSheet.create({
+const makeStyles = memoByPalette((c: Palette) => StyleSheet.create({
   /* ---- Ask a question ---- */
   askRow: { flexDirection: 'row', gap: 8, marginTop: 12, alignItems: 'center' },
   askInput: { flex: 1 },
@@ -986,4 +986,4 @@ const makeStyles = (c: Palette) => StyleSheet.create({
   monthBtnEn: { fontFamily: F.sans, fontSize: 11.5, fontWeight: '700', color: c.muted, marginTop: 1 },
   monthBtnSelText: { color: c.white },
   modalBtns: { flexDirection: 'row', gap: 10, marginTop: 16 },
-});
+}));

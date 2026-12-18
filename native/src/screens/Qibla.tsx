@@ -30,7 +30,7 @@ import * as Location from 'expo-location';
 import { Magnetometer } from 'expo-sensors';
 import type { ScreenProps } from '../lib/nav';
 import type { AppLanguage } from '../lib/strings';
-import { C, F, L, S, T, makeT, makeL, type Palette} from '../lib/theme';
+import { C, F, L, S, T, makeT, makeL, type Palette, memoByPalette } from '../lib/theme';
 import { usePalette } from '../lib/appTheme';
 import { Card, Field, Input, PillButton } from '../components/ui';
 import { loadProfileWithCompletion } from '../lib/apiCore';
@@ -594,7 +594,7 @@ export default function QiblaScreen({ lang, user }: ScreenProps) {
   );
 }
 
-const makeStyles = (c: Palette) => StyleSheet.create({
+const makeStyles = memoByPalette((c: Palette) => StyleSheet.create({
   cityLine: {
     fontFamily: F.sans,
     fontSize: 13,
@@ -694,4 +694,4 @@ const makeStyles = (c: Palette) => StyleSheet.create({
     fontWeight: '800',
     color: c.ink,
   },
-});
+}));

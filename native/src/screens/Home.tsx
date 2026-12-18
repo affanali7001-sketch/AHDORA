@@ -13,7 +13,7 @@ import type { ScreenId, ScreenProps } from '../lib/nav';
 import { stringsFor, type AppLanguage } from '../lib/strings';
 import { loadMinimal, saveMinimal } from '../lib/minimal';
 import { DARK, useAppTheme, usePalette } from '../lib/appTheme';
-import { C, F, L, T, type Palette, makeT, makeL } from '../lib/theme';
+import { C, F, L, T, type Palette, makeT, makeL, memoByPalette } from '../lib/theme';
 import { Card, Chip, EmptyState, PillButton, TealHead, Tile, TileGrid } from '../components/ui';
 import { HeroImageCard } from '../components/premium';
 import REFLECTION_HERO_URI from '../assets-embedded/reflection-hero';
@@ -446,7 +446,7 @@ export default function HomeScreen({ lang, user, goTo }: ScreenProps) {
   );
 }
 
-const makeStyles = (C: Palette) => StyleSheet.create({
+const makeStyles = memoByPalette((C: Palette) => StyleSheet.create({
   topBar: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -565,4 +565,4 @@ const makeStyles = (C: Palette) => StyleSheet.create({
     fontWeight: '800',
     color: C.teal900,
   },
-});
+}));

@@ -38,7 +38,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { ScreenProps } from '../lib/nav';
 import { stringsFor } from '../lib/strings';
-import { C, F, L, T, makeT, makeL, type Palette} from '../lib/theme';
+import { C, F, L, T, makeT, makeL, type Palette, memoByPalette } from '../lib/theme';
 import { usePalette } from '../lib/appTheme';
 import { Card, EmptyState, PillButton, StatusPill, Switch, type PrayerStatus } from '../components/ui';
 import { HeroImageCard } from '../components/premium';
@@ -565,7 +565,7 @@ export default function PrayerScreen({ lang, user, goTo }: ScreenProps) {
   );
 }
 
-const makeStyles = (c: Palette) => StyleSheet.create({
+const makeStyles = memoByPalette((c: Palette) => StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -673,4 +673,4 @@ const makeStyles = (c: Palette) => StyleSheet.create({
     color: c.ink,
   },
   voiceNameSelected: { color: c.teal700, fontWeight: '800' },
-});
+}));

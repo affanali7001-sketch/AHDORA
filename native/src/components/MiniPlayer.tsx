@@ -10,7 +10,7 @@
  */
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { C, F, makeT, makeL, type Palette} from '../lib/theme';
+import { C, F, makeT, makeL, type Palette, memoByPalette } from '../lib/theme';
 import { usePalette } from '../lib/appTheme';
 import {
   getQuranAudioState,
@@ -103,7 +103,7 @@ export default function MiniPlayer({ onOpenReader }: { onOpenReader: () => void 
   );
 }
 
-const makeStyles = (c: Palette) => StyleSheet.create({
+const makeStyles = memoByPalette((c: Palette) => StyleSheet.create({
   wrap: {
     // In-flow above the pill nav (App.tsx column) — never overlaps it.
     backgroundColor: c.navy,
@@ -169,4 +169,4 @@ const makeStyles = (c: Palette) => StyleSheet.create({
   playBtnText: {
     color: '#07140F',
   },
-});
+}));

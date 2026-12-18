@@ -35,7 +35,7 @@ import {
   skipNotificationsAfterAuth,
 } from '../lib/notificationPrompt';
 import { stringsFor } from '../lib/strings';
-import { C, L, T, makeT, makeL, type Palette} from '../lib/theme';
+import { C, L, T, makeT, makeL, type Palette, memoByPalette } from '../lib/theme';
 import { usePalette } from '../lib/appTheme';
 import { Card, PillButton } from '../components/ui';
 
@@ -303,7 +303,7 @@ export default function SignupScreen({ lang, goTo, onLoginSuccess }: ScreenProps
   );
 }
 
-const makeStyles = (c: Palette) => StyleSheet.create({
+const makeStyles = memoByPalette((c: Palette) => StyleSheet.create({
   back: { fontSize: 15, fontWeight: '700', color: c.teal, marginBottom: 20 },
   salamArabic: {
     fontSize: 26,
@@ -362,4 +362,4 @@ const makeStyles = (c: Palette) => StyleSheet.create({
     textAlign: 'center',
     marginTop: 20,
   },
-});
+}));

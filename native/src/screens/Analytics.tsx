@@ -33,7 +33,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { apiFetch } from '../lib/api';
 import type { ScreenProps } from '../lib/nav';
 import { stringsFor } from '../lib/strings';
-import { C, L, T, makeT, makeL, type Palette} from '../lib/theme';
+import { C, L, T, makeT, makeL, type Palette, memoByPalette } from '../lib/theme';
 import { usePalette } from '../lib/appTheme';
 import { Card, Chip, EmptyState, PillButton } from '../components/ui';
 import {
@@ -360,7 +360,7 @@ export default function AnalyticsScreen({ lang, user }: ScreenProps) {
   );
 }
 
-const makeStyles = (c: Palette) => StyleSheet.create({
+const makeStyles = memoByPalette((c: Palette) => StyleSheet.create({
   chips: { flexDirection: 'row', flexWrap: 'wrap', marginTop: 14 },
   chart: { flexDirection: 'row', alignItems: 'flex-end', gap: 6, marginTop: 14, height: 150 },
   barCol: { flex: 1, alignItems: 'center', height: '100%', justifyContent: 'flex-end' },
@@ -381,4 +381,4 @@ const makeStyles = (c: Palette) => StyleSheet.create({
   statValue: { fontFamily: 'PlusJakartaSans', fontSize: 23, fontWeight: '800', color: c.ink },
   statLabel: { fontFamily: 'PlusJakartaSans', fontSize: 12.5, color: c.muted, fontWeight: '600', marginTop: 2 },
   note: { fontFamily: 'PlusJakartaSans', fontSize: 13, color: c.muted, lineHeight: 18, marginBottom: 12 },
-});
+}));

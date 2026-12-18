@@ -5,9 +5,10 @@
  * Pill buttons, chips, 52x32 switch, green-head gradient, 3-col tile
  * grid, segmented control, status pills, progress bar, fields.
  */
-import type { ReactNode } from 'react';
+import { useRef, type ReactNode } from 'react';
 import {
   ActivityIndicator,
+  Animated,
   Pressable,
   StyleSheet,
   Text,
@@ -16,7 +17,8 @@ import {
   type TextInputProps,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { C, F, S, makeT, makeL, type Palette} from '../lib/theme';
+import * as Haptics from 'expo-haptics';
+import { C, F, S, makeT, makeL, type Palette, memoByPalette } from '../lib/theme';
 import { DARK, useAppTheme, usePalette} from '../lib/appTheme';
 
 export function Card({
@@ -53,6 +55,17 @@ export function SectionTitle({
 
 export type PillButtonVariant = 'primary' | 'peach' | 'ghost' | 'soft' | 'dark';
 
+const LAYOUT_KEY = /^(flex|margin|width|minWidth|maxWidth|alignSelf|position|top|left|right|bottom)/;
+
+/** Split a button style: layout goes on the outer wrapper, looks stay on the button. */
+function splitButtonStyle(style: object | undefined): { outer: object; inner: object } {
+  const flat = (StyleSheet.flatten(style as never) ?? {}) as Record<string, unknown>;
+  const outer: Record<string, unknown> = {};
+  const inner: Record<string, unknown> = {};
+  for (const k of Object.keys(flat)) (LAYOUT_KEY.test(k) ? outer : inner)[k] = flat[k];
+  return { outer, inner };
+}
+
 export function PillButton({
   label,
   onPress,
@@ -74,6 +87,9 @@ export function PillButton({
 }) {
   const c = usePalette(); const t = makeT(c); const l = makeL(c); const styles = makeStyles(c);
   const { animations } = useAppTheme();
+  const { dark } = useAppTheme();
+  const scale = useRef(new Animated.Value(1)).current;
+  const goldFace = dark && (variant === 'primary' || variant === 'peach');
   const btnStyle =
     variant === 'primary'
       ? styles.btnPrimary
@@ -84,33 +100,57 @@ export function PillButton({
           : variant === 'soft'
             ? styles.btnSoft
             : styles.btnDark; // 'dark' kept only because Home.tsx uses it; preview has no dark button.
-  const textStyle =
-    variant === 'primary' || variant === 'dark'
+  const textStyle = goldFace
+    ? styles.btnTextOnGold
+    : variant === 'primary' || variant === 'dark'
       ? styles.btnTextLight
       : variant === 'peach'
         ? styles.btnTextPeach
         : styles.btnTextGhost;
+  const to = (v: number) => () => {
+    if (!animations) return;
+    Animated.spring(scale, { toValue: v, speed: 40, bounciness: 4, useNativeDriver: true }).start();
+  };
+  const off = disabled || busy;
+  const { outer, inner } = splitButtonStyle(style);
   return (
-    <Pressable
-      onPress={onPress}
-      disabled={disabled || busy}
-      style={({ pressed }) => [
-        styles.btn,
-        small && styles.btnSmall,
-        block && styles.btnBlock,
-        btnStyle,
-        (disabled || busy) && styles.btnDisabled,
-        pressed && animations && styles.btnPressed,
-        style,
-      ]}
-      accessibilityRole="button"
-    >
-      {busy ? (
-        <ActivityIndicator color={variant === 'ghost' || variant === 'soft' ? c.teal700 : c.white} />
-      ) : (
-        <Text style={[textStyle, small && styles.btnTextSmall]}>{label}</Text>
-      )}
-    </Pressable>
+    <Animated.View style={[styles.btnWrap, block && styles.btnBlock, outer, { transform: [{ scale }] }]}>
+      <Pressable
+        onPress={() => {
+          if (off) return;
+          void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => undefined);
+          onPress();
+        }}
+        onPressIn={to(0.96)}
+        onPressOut={to(1)}
+        disabled={off}
+        hitSlop={6}
+        style={[
+          styles.btn,
+          small && styles.btnSmall,
+          block && styles.btnBlock,
+          goldFace ? styles.btnGoldClip : btnStyle,
+          off && styles.btnDisabled,
+          inner,
+        ]}
+        accessibilityRole="button"
+        accessibilityState={{ disabled: off, busy }}
+      >
+        {goldFace ? (
+          <LinearGradient
+            colors={['#F2DDB0', '#E8C98E', '#C9A25A']}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={StyleSheet.absoluteFill}
+          />
+        ) : null}
+        {busy ? (
+          <ActivityIndicator color={goldFace ? '#0D211A' : variant === 'ghost' || variant === 'soft' ? c.teal700 : c.white} />
+        ) : (
+          <Text style={[textStyle, small && styles.btnTextSmall]}>{label}</Text>
+        )}
+      </Pressable>
+    </Animated.View>
   );
 }
 
@@ -382,7 +422,7 @@ export function EmptyState({ title, body, dark = false }: { title: string; body?
   );
 }
 
-const makeStyles = (c: Palette) => StyleSheet.create({
+const makeStyles = memoByPalette((c: Palette) => StyleSheet.create({
   card: {
     backgroundColor: c.white,
     borderRadius: 22,
@@ -407,7 +447,7 @@ const makeStyles = (c: Palette) => StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: 22,
     paddingVertical: 13,
-    marginBottom: 12,
+    marginBottom: 0,
   },
   btnSmall: { minHeight: 44, paddingHorizontal: 16, paddingVertical: 8 },
   btnBlock: { width: '100%' },
@@ -417,6 +457,9 @@ const makeStyles = (c: Palette) => StyleSheet.create({
   btnSoft: { backgroundColor: c.white, borderWidth: 1, borderColor: c.line },
   btnDark: { backgroundColor: c.teal900 },
   btnDisabled: { opacity: 0.55 },
+  btnWrap: { marginBottom: 12 },
+  btnGoldClip: { overflow: 'hidden' },
+  btnTextOnGold: { fontFamily: F.sans, color: '#0D211A', fontSize: 15, fontWeight: '800' },
   btnPressed: { transform: [{ scale: 0.96 }] },
   btnTextLight: { fontFamily: F.sans, color: c.onPrimary, fontSize: 15, fontWeight: '800' },
   btnTextPeach: { fontFamily: F.sans, color: c.onPrimary, fontSize: 15, fontWeight: '800' },
@@ -571,4 +614,4 @@ const makeStyles = (c: Palette) => StyleSheet.create({
   emptyTitleDark: { color: DARK.text },
   emptyBody: { fontFamily: F.sans, fontSize: 13, color: c.muted, marginTop: 4, lineHeight: 18 },
   emptyBodyDark: { color: DARK.muted },
-});
+}));

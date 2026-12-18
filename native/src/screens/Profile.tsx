@@ -32,7 +32,7 @@ import {
   setThemePref,
   useAppTheme,
   type ThemePref, usePalette } from '../lib/appTheme';
-import { C, L, T, type Palette, makeT, makeL } from '../lib/theme';
+import { C, L, T, type Palette, makeT, makeL, memoByPalette } from '../lib/theme';
 import { Card, Input, PillButton, SegmentedControl, Switch } from '../components/ui';
 import { Avatar } from '../components/premium';
 import TutorialVideo from '../components/TutorialVideo';
@@ -738,7 +738,7 @@ export default function ProfileScreen({ lang, goTo, user, onLogout }: ScreenProp
   );
 }
 
-const makeStyles = (C: Palette) => StyleSheet.create({
+const makeStyles = memoByPalette((C: Palette) => StyleSheet.create({
   identity: { flexDirection: 'row', alignItems: 'center', gap: 14, marginBottom: 4 },
   row: {
     flexDirection: 'row',
@@ -794,4 +794,4 @@ const makeStyles = (C: Palette) => StyleSheet.create({
   deleteNote: { fontFamily: 'PlusJakartaSans', fontSize: 12.5, color: C.muted, textAlign: 'center', marginTop: 12, lineHeight: 18 },
   deleteBtn: { marginTop: 0, borderColor: C.red, backgroundColor: '#FDF0ED' },
   deleteBtnText: { fontFamily: 'PlusJakartaSans', fontSize: 15, fontWeight: '800', color: C.red },
-});
+}));

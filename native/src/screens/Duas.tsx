@@ -28,7 +28,7 @@ import {
 } from 'react-native';
 import type { ScreenProps } from '../lib/nav';
 import { stringsFor } from '../lib/strings';
-import { C, F, L, T, makeT, makeL, type Palette} from '../lib/theme';
+import { C, F, L, T, makeT, makeL, type Palette, memoByPalette } from '../lib/theme';
 import { usePalette } from '../lib/appTheme';
 import { EmptyState } from '../components/ui';
 import { fetchDuas, type Dua } from '../lib/apiWorship';
@@ -214,7 +214,7 @@ export default function DuasScreen({ lang }: ScreenProps) {
   );
 }
 
-const makeStyles = (c: Palette) => StyleSheet.create({
+const makeStyles = memoByPalette((c: Palette) => StyleSheet.create({
   scroll: { flex: 1, backgroundColor: c.ice },
   loader: { marginVertical: 40 },
   errorCard: {
@@ -329,4 +329,4 @@ const makeStyles = (c: Palette) => StyleSheet.create({
     marginTop: 12,
     marginBottom: 6,
   },
-});
+}));

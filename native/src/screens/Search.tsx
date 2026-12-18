@@ -15,7 +15,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { ScreenProps } from '../lib/nav';
 import { stringsFor } from '../lib/strings';
-import { C, L, T, makeT, makeL, type Palette} from '../lib/theme';
+import { C, L, T, makeT, makeL, type Palette, memoByPalette } from '../lib/theme';
 import { usePalette } from '../lib/appTheme';
 import { Card, Field, Input, PillButton } from '../components/ui';
 import {
@@ -236,7 +236,7 @@ export default function SearchScreen({ lang, goTo }: ScreenProps) {
   );
 }
 
-const makeStyles = (c: Palette) => StyleSheet.create({
+const makeStyles = memoByPalette((c: Palette) => StyleSheet.create({
   hint: { fontFamily: 'PlusJakartaSans', fontSize: 13, color: c.muted, marginTop: 6, lineHeight: 18 },
   row: {
     flexDirection: 'row',
@@ -269,4 +269,4 @@ const makeStyles = (c: Palette) => StyleSheet.create({
     justifyContent: 'center',
   },
   surahBadgeText: { fontFamily: 'PlusJakartaSans', fontSize: 15, fontWeight: '800', color: c.teal900 },
-});
+}));

@@ -21,7 +21,7 @@ import { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { ScreenProps } from '../lib/nav';
 import type { AppLanguage } from '../lib/strings';
-import { C, F, L, T, makeT, makeL, type Palette} from '../lib/theme';
+import { C, F, L, T, makeT, makeL, type Palette, memoByPalette } from '../lib/theme';
 import { usePalette } from '../lib/appTheme';
 import { Card, Chip, Field, Input, PillButton, ProgressBar } from '../components/ui';
 import { setQuranPageTarget } from '../lib/navTarget';
@@ -395,7 +395,7 @@ export default function KhatmahScreen({ lang, user, goTo }: ScreenProps) {
   );
 }
 
-const makeStyles = (c: Palette) => StyleSheet.create({
+const makeStyles = memoByPalette((c: Palette) => StyleSheet.create({
   scroll: { flex: 1, backgroundColor: c.ice },
   chipRow: { flexDirection: 'row', flexWrap: 'wrap' },
   hint: {
@@ -465,4 +465,4 @@ const makeStyles = (c: Palette) => StyleSheet.create({
     gap: 10,
     marginTop: 14,
   },
-});
+}));

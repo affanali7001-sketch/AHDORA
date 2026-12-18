@@ -16,7 +16,7 @@ import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-nat
 import { apiFetch } from '../lib/api';
 import type { ScreenProps } from '../lib/nav';
 import { stringsFor } from '../lib/strings';
-import { C, L, T, makeT, makeL, type Palette} from '../lib/theme';
+import { C, L, T, makeT, makeL, type Palette, memoByPalette } from '../lib/theme';
 import { usePalette } from '../lib/appTheme';
 import { Card, Field, Input, PillButton } from '../components/ui';
 import { Avatar } from '../components/premium';
@@ -350,7 +350,7 @@ export default function FriendsScreen({ lang, goTo }: ScreenProps) {
   );
 }
 
-const makeStyles = (c: Palette) => StyleSheet.create({
+const makeStyles = memoByPalette((c: Palette) => StyleSheet.create({
   note: { fontFamily: 'PlusJakartaSans', fontSize: 13, color: c.muted, marginTop: 6 },
   row: {
     flexDirection: 'row',
@@ -375,4 +375,4 @@ const makeStyles = (c: Palette) => StyleSheet.create({
     paddingVertical: 5,
     overflow: 'hidden',
   },
-});
+}));

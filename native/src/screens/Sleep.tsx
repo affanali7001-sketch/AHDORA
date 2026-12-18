@@ -26,7 +26,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { ActivityIndicator, AppState, ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { ScreenProps } from '../lib/nav';
 import { stringsFor } from '../lib/strings';
-import { C, L, T, makeT, makeL, type Palette} from '../lib/theme';
+import { C, L, T, makeT, makeL, type Palette, memoByPalette } from '../lib/theme';
 import { usePalette } from '../lib/appTheme';
 import { Card, PillButton, Switch, TealHead } from '../components/ui';
 import { getProfile, loadCachedProfile } from '../lib/apiSocial';
@@ -411,7 +411,7 @@ export default function SleepScreen({ lang, goTo }: ScreenProps) {
   );
 }
 
-const makeStyles = (c: Palette) => StyleSheet.create({
+const makeStyles = memoByPalette((c: Palette) => StyleSheet.create({
   headLabel: { fontFamily: 'PlusJakartaSans', fontSize: 12.5, fontWeight: '700', color: c.navInactive },
   headTime: { fontFamily: 'PlusJakartaSans', fontSize: 26, fontWeight: '800', color: c.white, marginTop: 4 },
   headSub: { fontFamily: 'PlusJakartaSans', fontSize: 13, color: c.navInactive, marginTop: 4, lineHeight: 19 },
@@ -429,4 +429,4 @@ const makeStyles = (c: Palette) => StyleSheet.create({
   switchSub: { fontFamily: 'PlusJakartaSans', fontSize: 12.5, color: c.muted, lineHeight: 18, marginTop: 2 },
   warnLine: { fontFamily: 'PlusJakartaSans', fontSize: 14.5, fontWeight: '700', color: c.ink, lineHeight: 21 },
   testMsg: { fontFamily: 'PlusJakartaSans', fontSize: 13, fontWeight: '700', color: c.teal700, marginTop: 10 },
-});
+}));

@@ -90,7 +90,24 @@ export const F = {
 /** Shared text styles (preview typography: H1 26/800, H2 19/800, sub 14/1.55). */
 export type Palette = { [K in keyof typeof C]: string };
 
-export const makeT = (c: Palette) => StyleSheet.create({
+/**
+ * Cache a style factory per palette object. The two palettes (light C and
+ * the dark one) are module constants, so each screen builds its styles
+ * once per theme instead of on every render.
+ */
+export function memoByPalette<T>(build: (c: Palette) => T): (c: Palette) => T {
+  const cache = new WeakMap<object, T>();
+  return (c) => {
+    let hit = cache.get(c);
+    if (hit === undefined) {
+      hit = build(c);
+      cache.set(c, hit);
+    }
+    return hit;
+  };
+}
+
+export const makeT = memoByPalette((c: Palette) => StyleSheet.create({
   eyebrow: {
     fontFamily: F.sans,
     fontSize: 11,
@@ -156,10 +173,10 @@ export const makeT = (c: Palette) => StyleSheet.create({
     marginTop: 10,
     lineHeight: 18,
   },
-});
+}));
 
 /** Shared container / surface styles (preview .screen / .card / .field input). */
-export const makeL = (c: Palette) => StyleSheet.create({
+export const makeL = memoByPalette((c: Palette) => StyleSheet.create({
   safe: { flex: 1, backgroundColor: c.ice },
   scroll: {
     paddingHorizontal: S.pad,
@@ -191,7 +208,7 @@ export const makeL = (c: Palette) => StyleSheet.create({
     marginBottom: 4,
   },
   row: { flexDirection: 'row', alignItems: 'center' },
-});
+}));
 
 export const T = makeT(C);
 export const L = makeL(C);

@@ -16,7 +16,7 @@ import { ActivityIndicator, Pressable, ScrollView, Share, StyleSheet, Text, View
 import { apiFetch } from '../lib/api';
 import type { ScreenProps } from '../lib/nav';
 import { stringsFor, type AppLanguage } from '../lib/strings';
-import { C, L, T, makeT, makeL, type Palette} from '../lib/theme';
+import { C, L, T, makeT, makeL, type Palette, memoByPalette } from '../lib/theme';
 import { usePalette } from '../lib/appTheme';
 import { Card, Chip, EmptyState, Input, PillButton, TealHead } from '../components/ui';
 import { HeroImageCard } from '../components/premium';
@@ -780,7 +780,7 @@ export default function ChallengesScreen({ lang }: ScreenProps) {
   );
 }
 
-const makeStyles = (c: Palette) => StyleSheet.create({
+const makeStyles = memoByPalette((c: Palette) => StyleSheet.create({
   notice: {
     fontFamily: 'PlusJakartaSans',
     fontSize: 13,
@@ -859,4 +859,4 @@ const makeStyles = (c: Palette) => StyleSheet.create({
   chips: { flexDirection: 'row', flexWrap: 'wrap', marginTop: 2 },
   addRow: { flexDirection: 'row', gap: 8, alignItems: 'center', marginTop: 8, marginBottom: 8 },
   footnote: { fontFamily: 'PlusJakartaSans', fontSize: 12.5, color: c.muted, lineHeight: 18, marginTop: 10, textAlign: 'center' },
-});
+}));

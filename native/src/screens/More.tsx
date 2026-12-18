@@ -7,7 +7,7 @@ import { useMemo } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { NAV_GROUPS, type ScreenId, type ScreenProps } from '../lib/nav';
 import { DARK, useAppTheme, usePalette } from '../lib/appTheme';
-import { C, F, L, T, type Palette, makeT, makeL } from '../lib/theme';
+import { C, F, L, T, type Palette, makeT, makeL, memoByPalette } from '../lib/theme';
 
 const LABELS: Partial<Record<ScreenId, string>> = {
   home: 'Home', dashboard: 'Dashboard', search: 'Search', notifications: 'Notifications',
@@ -55,10 +55,10 @@ export default function MoreScreen({ goTo }: ScreenProps) {
   );
 }
 
-const makeStyles = (C: Palette) => StyleSheet.create({
+const makeStyles = memoByPalette((C: Palette) => StyleSheet.create({
   card: { backgroundColor: C.white, borderRadius: 16, borderWidth: 1, borderColor: C.line, marginTop: 8, overflow: 'hidden' },
   row: { minHeight: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16 },
   rowBorder: { borderTopWidth: 1, borderTopColor: C.line },
   rowLabel: { fontFamily: F.sans, fontSize: 15, fontWeight: '700', color: C.ink },
   chevron: { fontSize: 20, color: C.muted },
-});
+}));

@@ -17,7 +17,7 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import DateTimePicker, { type DateTimePickerEvent } from '@react-native-community/datetimepicker';
 import { formatTime12h } from '../lib/apiCore';
-import { C, makeT, makeL, type Palette} from '../lib/theme';
+import { C, makeT, makeL, type Palette, memoByPalette } from '../lib/theme';
 import { usePalette } from '../lib/appTheme';
 
 type Props = {
@@ -89,7 +89,7 @@ export default function TimePickerField({ value, onChange, placeholder, editable
   );
 }
 
-const makeStyles = (c: Palette) => StyleSheet.create({
+const makeStyles = memoByPalette((c: Palette) => StyleSheet.create({
   field: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -105,4 +105,4 @@ const makeStyles = (c: Palette) => StyleSheet.create({
   text: { fontSize: 15, color: c.ink },
   placeholder: { color: c.muted },
   clock: { fontSize: 16, marginLeft: 8 },
-});
+}));

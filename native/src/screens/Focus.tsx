@@ -17,7 +17,7 @@ import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-nat
 import { apiFetch } from '../lib/api';
 import type { ScreenProps } from '../lib/nav';
 import { stringsFor } from '../lib/strings';
-import { C, L, T, makeT, makeL, type Palette} from '../lib/theme';
+import { C, L, T, makeT, makeL, type Palette, memoByPalette } from '../lib/theme';
 import { usePalette } from '../lib/appTheme';
 import { Card, Chip, PillButton } from '../components/ui';
 import { HeroImageCard } from '../components/premium';
@@ -312,7 +312,7 @@ export default function FocusScreen({ lang }: ScreenProps) {
   );
 }
 
-const makeStyles = (c: Palette) => StyleSheet.create({
+const makeStyles = memoByPalette((c: Palette) => StyleSheet.create({
   timerWrap: { alignItems: 'center', marginTop: 20 },
   timer: {
     fontFamily: 'PlusJakartaSans',
@@ -343,4 +343,4 @@ const makeStyles = (c: Palette) => StyleSheet.create({
   },
   statValue: { fontFamily: 'PlusJakartaSans', fontSize: 23, fontWeight: '800', color: c.ink },
   statLabel: { fontFamily: 'PlusJakartaSans', fontSize: 12.5, color: c.muted, fontWeight: '600', marginTop: 2 },
-});
+}));

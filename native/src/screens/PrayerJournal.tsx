@@ -15,7 +15,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import type { ScreenProps } from '../lib/nav';
 import { stringsFor } from '../lib/strings';
-import { C, F, L, T, makeT, makeL, type Palette} from '../lib/theme';
+import { C, F, L, T, makeT, makeL, type Palette, memoByPalette } from '../lib/theme';
 import { usePalette } from '../lib/appTheme';
 import { Card, EmptyState, PillButton } from '../components/ui';
 import { PRAYER_NAMES, todayKey, type PrayerName } from '../lib/apiCore';
@@ -179,7 +179,7 @@ export default function PrayerJournalScreen({ lang, user }: ScreenProps) {
   );
 }
 
-const makeStyles = (c: Palette) => StyleSheet.create({
+const makeStyles = memoByPalette((c: Palette) => StyleSheet.create({
   row: {
     paddingVertical: 10,
     gap: 8,
@@ -231,4 +231,4 @@ const makeStyles = (c: Palette) => StyleSheet.create({
     lineHeight: 19,
     marginTop: 2,
   },
-});
+}));

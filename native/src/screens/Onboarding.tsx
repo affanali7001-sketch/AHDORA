@@ -24,7 +24,7 @@ import {
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { ScreenProps } from '../lib/nav';
 import { stringsFor } from '../lib/strings';
-import { C, F, L, T, makeT, makeL, type Palette} from '../lib/theme';
+import { C, F, L, T, makeT, makeL, type Palette, memoByPalette } from '../lib/theme';
 import { usePalette } from '../lib/appTheme';
 import { Card, Chip, Field, Input, PillButton, ProgressBar } from '../components/ui';
 import TimePickerField from '../components/TimePickerField';
@@ -770,7 +770,7 @@ function OptionRow({
   );
 }
 
-const makeStyles = (c: Palette) => StyleSheet.create({
+const makeStyles = memoByPalette((c: Palette) => StyleSheet.create({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: c.ice },
   headRow: {
     flexDirection: 'row',
@@ -873,4 +873,4 @@ const makeStyles = (c: Palette) => StyleSheet.create({
     lineHeight: 22,
     marginBottom: 16,
   },
-});
+}));

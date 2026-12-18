@@ -19,7 +19,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { ScreenProps } from '../lib/nav';
 import type { AppLanguage } from '../lib/strings';
-import { C, F, L, T, makeT, makeL, type Palette} from '../lib/theme';
+import { C, F, L, T, makeT, makeL, type Palette, memoByPalette } from '../lib/theme';
 import { usePalette } from '../lib/appTheme';
 import {
   Card,
@@ -602,7 +602,7 @@ export default function FastingScreen({ lang, user }: ScreenProps) {
   );
 }
 
-const makeStyles = (c: Palette) => StyleSheet.create({
+const makeStyles = memoByPalette((c: Palette) => StyleSheet.create({
   scroll: { flex: 1, backgroundColor: c.ice },
   heroLabel: {
     fontFamily: F.sans,
@@ -666,4 +666,4 @@ const makeStyles = (c: Palette) => StyleSheet.create({
   statusMissed: { backgroundColor: c.missedBg, borderColor: c.missedBorder },
   statusKeptText: { fontFamily: F.sans, fontSize: 12, fontWeight: '800', color: c.white },
   statusMissedText: { fontFamily: F.sans, fontSize: 12, fontWeight: '800', color: c.red },
-});
+}));

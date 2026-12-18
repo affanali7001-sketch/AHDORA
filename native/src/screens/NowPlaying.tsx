@@ -31,7 +31,7 @@ import {
 } from 'react-native';
 import type { ScreenProps } from '../lib/nav';
 import { stringsFor, type AppLanguage } from '../lib/strings';
-import { C, F, L, T, makeT, makeL, type Palette} from '../lib/theme';
+import { C, F, L, T, makeT, makeL, type Palette, memoByPalette } from '../lib/theme';
 import { usePalette } from '../lib/appTheme';
 import { Input, PillButton } from '../components/ui';
 import TilawahPlayer from '../components/TilawahPlayer';
@@ -380,7 +380,7 @@ export default function NowPlayingScreen({ lang, goTo }: ScreenProps) {
   );
 }
 
-const makeStyles = (c: Palette) => StyleSheet.create({
+const makeStyles = memoByPalette((c: Palette) => StyleSheet.create({
   scroll: { flex: 1, backgroundColor: c.ice },
   loader: { marginVertical: 40 },
   errorCard: {
@@ -539,4 +539,4 @@ const makeStyles = (c: Palette) => StyleSheet.create({
   surahSub: { fontFamily: F.sans, fontSize: 12, color: c.muted, marginTop: 2 },
   surahArabic: { fontFamily: F.arabic, fontSize: 20, color: c.teal900 },
   playingMark: { fontSize: 13, color: c.teal700, marginRight: 8 },
-});
+}));

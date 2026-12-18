@@ -38,7 +38,7 @@ import {
   skipNotificationsAfterAuth,
 } from '../lib/notificationPrompt';
 import { stringsFor } from '../lib/strings';
-import { C, F, L, T, makeT, makeL, type Palette} from '../lib/theme';
+import { C, F, L, T, makeT, makeL, type Palette, memoByPalette } from '../lib/theme';
 import { usePalette } from '../lib/appTheme';
 import { Card, Field, Input, PillButton, SegmentedControl } from '../components/ui';
 
@@ -362,7 +362,7 @@ export default function LoginScreen({ lang, goTo, onLoginSuccess }: ScreenProps)
   );
 }
 
-const makeStyles = (c: Palette) => StyleSheet.create({
+const makeStyles = memoByPalette((c: Palette) => StyleSheet.create({
   arabic: {
     fontFamily: F.arabic,
     fontSize: 23,
@@ -418,4 +418,4 @@ const makeStyles = (c: Palette) => StyleSheet.create({
   },
   passwordInput: { flex: 1, paddingVertical: 12, fontSize: 15, color: c.ink },
   showToggle: { color: c.teal, fontWeight: '700', fontSize: 14, marginLeft: 8 },
-});
+}));

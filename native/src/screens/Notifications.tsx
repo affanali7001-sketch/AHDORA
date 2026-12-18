@@ -28,7 +28,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { ScreenProps } from '../lib/nav';
 import { stringsFor } from '../lib/strings';
-import { C, L, T, makeT, makeL, type Palette} from '../lib/theme';
+import { C, L, T, makeT, makeL, type Palette, memoByPalette } from '../lib/theme';
 import { usePalette } from '../lib/appTheme';
 import { Card, PillButton, Switch } from '../components/ui';
 import {
@@ -285,7 +285,7 @@ export default function NotificationsScreen({ lang }: ScreenProps) {
   );
 }
 
-const makeStyles = (c: Palette) => StyleSheet.create({
+const makeStyles = memoByPalette((c: Palette) => StyleSheet.create({
   switchRow: {
     flexDirection: 'row',
     alignItems: 'flex-start',
@@ -301,4 +301,4 @@ const makeStyles = (c: Palette) => StyleSheet.create({
   permOn: { color: c.teal700 },
   permOff: { color: c.red },
   note: { fontFamily: 'PlusJakartaSans', fontSize: 13, color: c.muted, lineHeight: 18, marginBottom: 12 },
-});
+}));

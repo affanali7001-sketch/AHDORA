@@ -12,7 +12,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { ScreenProps } from '../lib/nav';
 import { stringsFor, type AppLanguage } from '../lib/strings';
-import { C, F, L, T, makeT, makeL, type Palette} from '../lib/theme';
+import { C, F, L, T, makeT, makeL, type Palette, memoByPalette } from '../lib/theme';
 import { usePalette } from '../lib/appTheme';
 import { Card, Chip, EmptyState, PillButton, ProgressBar } from '../components/ui';
 import { HeroImageCard } from '../components/premium';
@@ -269,7 +269,7 @@ export default function DashboardScreen({ lang, user, goTo }: ScreenProps) {
   );
 }
 
-const makeStyles = (c: Palette) => StyleSheet.create({
+const makeStyles = memoByPalette((c: Palette) => StyleSheet.create({
   statGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -305,4 +305,4 @@ const makeStyles = (c: Palette) => StyleSheet.create({
     justifyContent: 'space-between',
     gap: 10,
   },
-});
+}));

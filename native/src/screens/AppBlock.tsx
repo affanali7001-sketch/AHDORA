@@ -31,7 +31,7 @@ import {
 } from 'react-native';
 import type { ScreenProps } from '../lib/nav';
 import { stringsFor } from '../lib/strings';
-import { C, L, T, makeT, makeL, type Palette} from '../lib/theme';
+import { C, L, T, makeT, makeL, type Palette, memoByPalette } from '../lib/theme';
 import { usePalette } from '../lib/appTheme';
 import { Card, EmptyState, PillButton, SectionTitle, Switch } from '../components/ui';
 import {
@@ -578,7 +578,7 @@ export default function AppBlockScreen({ lang, goTo }: ScreenProps) {
   );
 }
 
-const makeStyles = (c: Palette) => StyleSheet.create({
+const makeStyles = memoByPalette((c: Palette) => StyleSheet.create({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12 },
   back: { fontSize: 16, fontWeight: '700', color: c.teal, marginBottom: 16 },
   warnCard: { backgroundColor: c.peach2, borderColor: c.peach, marginTop: 16 },
@@ -637,4 +637,4 @@ const makeStyles = (c: Palette) => StyleSheet.create({
   checkboxOn: { backgroundColor: c.teal, borderColor: c.teal },
   checkboxOff: { backgroundColor: c.white, borderColor: c.line },
   checkMark: { color: c.white, fontSize: 15, fontWeight: '800' },
-});
+}));
