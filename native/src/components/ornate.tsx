@@ -34,8 +34,8 @@ export const Skyline = memo(function Skyline({ glow = true }: { glow?: boolean }
         <SvgGradient id="sky" x1="0" y1="0" x2="0" y2="1">
           <Stop offset="0" stopColor="#07140F" />
           <Stop offset="0.55" stopColor="#0E3A30" />
-          <Stop offset="0.85" stopColor="#8A5A3C" />
-          <Stop offset="1" stopColor="#D79A5E" />
+          <Stop offset="0.85" stopColor="#2E4A3A" />
+          <Stop offset="1" stopColor="#6B5436" />
         </SvgGradient>
       </Defs>
       <Rect x="0" y="0" width="100" height="60" fill="url(#sky)" />
@@ -61,7 +61,7 @@ export const Skyline = memo(function Skyline({ glow = true }: { glow?: boolean }
       {[38, 42, 46, 50, 54, 58, 62].map((x) => (
         <Rect key={x} x={x} y={50} width="1.6" height="3.2" fill={GOLD} opacity={0.75} />
       ))}
-      {glow ? <Rect x="0" y="52" width="100" height="8" fill="#D79A5E" opacity={0.12} /> : null}
+      {glow ? <Rect x="0" y="52" width="100" height="8" fill="#6B5436" opacity={0.12} /> : null}
     </Svg>
   );
 });

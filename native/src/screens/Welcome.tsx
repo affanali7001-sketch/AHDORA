@@ -6,9 +6,9 @@
  * exactly as before). Below the hero, the AHDORA meaning rows and
  * the signup tutorial video are preserved unchanged.
  */
-import { useMemo } from 'react';
-import { ImageBackground, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
+import { useMemo, useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ArchHero } from '../components/ornate';
 import type { ScreenProps } from '../lib/nav';
 import { MEANING, stringsFor } from '../lib/strings';
 import { DARK, useAppTheme, usePalette } from '../lib/appTheme';
@@ -16,9 +16,21 @@ import { C, F, L, type Palette, makeL, memoByPalette } from '../lib/theme';
 import { PrimaryButton, SecondaryButton } from '../components/premium';
 import TutorialVideo from '../components/TutorialVideo';
 import { SIGNUP_VIDEO_URL } from '../lib/videos';
-import WELCOME_MOSQUE_URI from '../assets-embedded/welcome-mosque';
 
-const WELCOME_HERO = { uri: WELCOME_MOSQUE_URI };
+const SLIDES = {
+  en: [
+    { t: 'Live a More Purposeful Life', d: 'Prayer, Quran, focus and good habits, all in one calm place.' },
+    { t: 'Build Better Daily Habits', d: 'Track your Salah, stay consistent and grow a little every day.' },
+    { t: 'Strengthen Your Connection with Allah', d: 'Read, listen and understand the Quran at your own pace.' },
+    { t: 'Your Islamic Companion', d: 'Quran, Salah, Focus, Study and more, free and without ads.' },
+  ],
+  hi: [
+    { t: 'Maqsad ke saath jiyo', d: 'Namaz, Quran, focus aur achhi aadatein, sab ek sukoon bhari jagah par.' },
+    { t: 'Rozana ki achhi aadatein banao', d: 'Apni Salah track karo, regular raho aur roz thoda aage badho.' },
+    { t: 'Allah se rishta mazboot karo', d: 'Quran apni raftaar se padho, suno aur samjho.' },
+    { t: 'Aapka Islamic saathi', d: 'Quran, Salah, Focus, Study aur bahut kuch, free aur bina ads.' },
+  ],
+};
 
 export default function WelcomeScreen({ lang, goTo }: ScreenProps) {
   const C = usePalette();
@@ -26,45 +38,25 @@ export default function WelcomeScreen({ lang, goTo }: ScreenProps) {
   const L = useMemo(() => makeL(C), [C]);
   const s = stringsFor(lang);
   const th = useAppTheme();
+  const [i, setI] = useState(0);
+  const slides = SLIDES[lang === 'hi' ? 'hi' : 'en'];
+  const last = i === slides.length - 1;
   return (
     <ScrollView contentContainerStyle={L.scrollNoNav} showsVerticalScrollIndicator={false}>
-      <ImageBackground
-        source={WELCOME_HERO}
-        resizeMode="cover"
-        style={styles.hero}
-        imageStyle={styles.heroImage}
-      >
-        <LinearGradient
-          colors={['rgba(7,19,33,0.25)', 'rgba(7,19,33,0.45)', 'rgba(7,19,33,0.92)']}
-          locations={[0, 0.45, 1]}
-          style={styles.heroOverlay}
-        >
-          <View style={styles.heroTop}>
-            {th.splashGreeting ? (
-              <View>
-                <Text style={styles.arabic}>{s.salamArabic}</Text>
-                <Text style={styles.salam}>{s.salam}</Text>
-              </View>
-            ) : null}
-          </View>
-
-          <View>
-            <Text style={styles.eyebrow}>{s.eyebrow}</Text>
-            <Text style={styles.brand}>AHDORA</Text>
-            <Text style={styles.title}>{s.welTitle}</Text>
-            <Text style={styles.sub}>{s.welSub}</Text>
-
-            <View style={styles.dots} accessibilityElementsHidden>
-              <View style={[styles.dot, styles.dotActive]} />
-              <View style={styles.dot} />
-              <View style={styles.dot} />
-            </View>
-
-            <PrimaryButton label={s.welBtn} onPress={() => goTo('login')} block />
-            <SecondaryButton label={s.logIn} onPress={() => goTo('login')} block />
-          </View>
-        </LinearGradient>
-      </ImageBackground>
+      <ArchHero height={300} />
+      <Text style={styles.brand}>AHDORA</Text>
+      <Text style={styles.title}>{slides[i].t}</Text>
+      <Text style={styles.sub}>{slides[i].d}</Text>
+      <View style={styles.dots}>
+        {slides.map((_, k) => (
+          <Pressable key={k} onPress={() => setI(k)} hitSlop={8} accessibilityLabel={`Slide ${k + 1}`}>
+            <View style={[styles.dot, k === i && styles.dotActive]} />
+          </Pressable>
+        ))}
+      </View>
+      <PrimaryButton label={last ? s.welBtn : (lang === 'hi' ? 'Aage' : 'Next')} onPress={() => (last ? goTo('signup') : setI(i + 1))} block />
+      {!last ? <SecondaryButton label={lang === 'hi' ? 'Skip' : 'Skip'} onPress={() => setI(slides.length - 1)} block /> : null}
+      <SecondaryButton label={s.logIn} onPress={() => goTo('login')} block />
 
       <View style={styles.meaning}>
         {MEANING.map((m) => (
@@ -128,28 +120,31 @@ const makeStyles = memoByPalette((C: Palette) => StyleSheet.create({
     textTransform: 'uppercase',
   },
   brand: {
+    textAlign: 'center',
     fontFamily: F.sans,
-    fontSize: 44,
+    fontSize: 38,
     fontWeight: '800',
-    color: '#F4EBD9',
+    color: C.ink,
     letterSpacing: 3,
-    marginTop: 6,
+    marginTop: 18,
   },
   title: {
+    textAlign: 'center',
     fontFamily: F.sans,
     fontSize: 21,
     fontWeight: '800',
-    color: '#F4EBD9',
+    color: C.ink,
     marginTop: 4,
   },
   sub: {
+    textAlign: 'center',
     fontFamily: F.sans,
     fontSize: 14,
-    color: '#A9BDB3',
+    color: C.muted,
     lineHeight: 21,
     marginTop: 5,
   },
-  dots: { flexDirection: 'row', gap: 7, marginTop: 18, marginBottom: 18 },
+  dots: { flexDirection: 'row', justifyContent: 'center', gap: 7, marginTop: 18, marginBottom: 18 },
   dot: { width: 7, height: 7, borderRadius: 4, backgroundColor: 'rgba(245,235,221,0.35)' },
   dotActive: { width: 22, backgroundColor: '#E8C98E' },
   meaning: { marginTop: 18 },

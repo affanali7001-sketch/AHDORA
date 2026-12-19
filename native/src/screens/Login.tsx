@@ -40,6 +40,7 @@ import {
 import { stringsFor } from '../lib/strings';
 import { C, F, L, T, makeT, makeL, type Palette, memoByPalette } from '../lib/theme';
 import { usePalette } from '../lib/appTheme';
+import { ArchHero } from '../components/ornate';
 import { Card, Field, Input, PillButton, SegmentedControl } from '../components/ui';
 
 type Mode = 'login' | 'reset';
@@ -183,6 +184,7 @@ export default function LoginScreen({ lang, goTo, onLoginSuccess }: ScreenProps)
       showsVerticalScrollIndicator={false}
       keyboardShouldPersistTaps="handled"
     >
+      <ArchHero height={170} />
       <Text style={styles.arabic}>{s.salamArabic}</Text>
       <Text style={styles.salam}>{s.salam}</Text>
       <Text style={styles.welcome}>

@@ -37,6 +37,7 @@ import {
 import { stringsFor } from '../lib/strings';
 import { C, L, T, makeT, makeL, type Palette, memoByPalette } from '../lib/theme';
 import { usePalette } from '../lib/appTheme';
+import { ArchHero } from '../components/ornate';
 import { Card, PillButton } from '../components/ui';
 
 export default function SignupScreen({ lang, goTo, onLoginSuccess }: ScreenProps) {
@@ -162,6 +163,7 @@ export default function SignupScreen({ lang, goTo, onLoginSuccess }: ScreenProps
         <Text style={styles.back}>← {s.back}</Text>
       </Pressable>
 
+      <ArchHero height={170} />
       <Text style={styles.salamArabic}>{s.salamArabic}</Text>
       <Text style={styles.salam}>{s.salam}</Text>
       <Text style={styles.title}>{s.signupTitle}</Text>

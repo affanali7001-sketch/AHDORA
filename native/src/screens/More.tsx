@@ -9,7 +9,7 @@ import { NAV_GROUPS, type ScreenId, type ScreenProps } from '../lib/nav';
 import { DARK, useAppTheme, usePalette } from '../lib/appTheme';
 import { C, F, L, T, type Palette, makeT, makeL, memoByPalette } from '../lib/theme';
 
-const LABELS: Partial<Record<ScreenId, string>> = {
+export const SCREEN_LABELS: Partial<Record<ScreenId, string>> = {
   home: 'Home', dashboard: 'Dashboard', search: 'Search', notifications: 'Notifications',
   quran: 'Quran Book', reader: 'Quran Reader', 'now-playing': 'Tilawat Player', para: '30 Paare',
   duas: 'Duas', lifeAyahs: 'Life Ayahs', hifz: 'Hifz', khatmah: 'Khatmah',
@@ -44,7 +44,7 @@ export default function MoreScreen({ goTo }: ScreenProps) {
                 accessibilityRole="button"
                 style={[styles.row, i > 0 && styles.rowBorder, th.dark && { borderTopColor: DARK.border }]}
               >
-                <Text style={[styles.rowLabel, th.dark && { color: DARK.text }]}>{LABELS[id] ?? id}</Text>
+                <Text style={[styles.rowLabel, th.dark && { color: DARK.text }]}>{SCREEN_LABELS[id] ?? id}</Text>
                 <Text style={[styles.chevron, th.dark && { color: DARK.muted }]}>›</Text>
               </Pressable>
             ))}

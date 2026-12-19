@@ -427,7 +427,7 @@ const makeStyles = memoByPalette((c: Palette) => StyleSheet.create({
     backgroundColor: c.white,
     borderRadius: 22,
     borderWidth: 1,
-    borderColor: c.line,
+    borderColor: 'rgba(201,162,90,0.42)',
     padding: 20,
     marginBottom: S.gap,
     shadowColor: '#07140F',

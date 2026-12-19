@@ -45,6 +45,8 @@ import { PILL_NAV, type ScreenId, type ScreenProps } from './src/lib/nav';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { baseLanguage, setUiLanguage, stringsFor, type UiLanguage } from './src/lib/strings';
 import { C, F, S } from './src/lib/theme';
+import { ScreenHeader, GOLD, GOLD_DEEP } from './src/components/ornate';
+import { SCREEN_LABELS } from './src/screens/More';
 import MiniPlayer from './src/components/MiniPlayer';
 import NowPlayingScreen from './src/screens/NowPlaying';
 import WelcomeScreen from './src/screens/Welcome';
@@ -320,6 +322,11 @@ export default function App() {
     !PILL_NAV.includes(screen) &&
     history.length > 0;
 
+  const showHeader =
+    user !== null &&
+    !checkingOnboarding &&
+    !['onboarding', 'tasbeeh', 'reader', 'para', 'now-playing', 'search', 'welcome', 'language', 'login', 'signup'].includes(screen);
+
   // Fonts gate: nothing renders until Plus Jakarta Sans + Amiri are loaded
   // (or loading failed, in which case the system font is the fallback).
   if (!fontsLoaded && !fontError) {
@@ -346,6 +353,15 @@ export default function App() {
         </View>
       ) : (
         <View style={styles.body}>
+          {showHeader ? (
+            <ScreenHeader
+              compact
+              title={SCREEN_LABELS[screen] ?? ''}
+              onSearch={() => goTo('search')}
+              onBell={() => goTo('notifications')}
+              onSettings={() => goTo('profile')}
+            />
+          ) : null}
           {showBackBar ? (
             <Pressable
               onPress={goBack}
@@ -378,7 +394,7 @@ export default function App() {
                     <Ionicons
                       name={active ? icon.on : icon.off}
                       size={20}
-                      color={active ? C.onPrimary : C.navInactive}
+                      color={active ? '#07140F' : '#A9BDB3'}
                     />
                     <Text style={[styles.pillText, active && styles.pillTextActive]} numberOfLines={1}>
                       {s[PILL_LABELS[id]]}
@@ -493,9 +509,9 @@ const styles = StyleSheet.create({
     // pill look (rounded, side margins, shadow) is unchanged.
     flexDirection: 'row',
     gap: 2,
-    backgroundColor: '#0D211A',
+    backgroundColor: '#0A1B15',
     borderWidth: 1,
-    borderColor: '#24473D',
+    borderColor: GOLD_DEEP,
     borderRadius: 999,
     padding: 6,
     marginHorizontal: 16,
@@ -515,16 +531,16 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 2,
   },
-  pillItemActive: { backgroundColor: C.teal700 },
+  pillItemActive: { backgroundColor: GOLD },
   pillItemPressed: { transform: [{ scale: 0.94 }] },
   pillText: {
     fontFamily: F.sans,
     fontSize: 10.5,
     fontWeight: '700',
-    color: C.navInactive,
+    color: '#A9BDB3',
     textAlign: 'center',
   },
-  pillTextActive: { color: C.onPrimary },
+  pillTextActive: { color: '#07140F' },
   backBar: {
     // Top clearance comes from the root SafeAreaView's real status-bar
     // inset (SafeAreaProvider) + S.screenTop — the button sits BELOW
