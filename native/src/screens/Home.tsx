@@ -234,6 +234,9 @@ export default function HomeScreen({ lang, user, goTo }: ScreenProps) {
     { id: 'analytics', label: s.tileAnalytics, icon: '📈' },
   ];
 
+  const rank = (id: ScreenId) => { const i = ['quran','prayer','focus','sleep','challenges','duas','tasbeeh','study','friends','more'].indexOf(id); return i < 0 ? 99 : i; };
+  tiles.sort((a, b) => rank(a.id) - rank(b.id));
+
   const summaryParts: string[] = [];
   if (prayedCount !== null) summaryParts.push(`Namaz ${prayedCount}/5`);
   if (stats) summaryParts.push(`Study ${stats.todayFocusMinutes} min`);
@@ -279,6 +282,21 @@ export default function HomeScreen({ lang, user, goTo }: ScreenProps) {
       ) : (
         <Text style={[styles.dateLine, { marginTop: 14 }]}>{s.noPrayerToday}</Text>
       )}
+      {!loading && day ? (
+        <View style={styles.dotsRow}>
+          {PRAYER_NAMES.map((name) => {
+            const done = day[name].status === 'prayed';
+            return (
+              <View key={name} style={styles.dotCol}>
+                <View style={[styles.prayerDot, done && styles.prayerDotDone]}>
+                  {done ? <Text style={styles.dotTick}>✓</Text> : null}
+                </View>
+                <Text style={styles.dotLabel}>{name}</Text>
+              </View>
+            );
+          })}
+        </View>
+      ) : null}
     </TealHead>
   );
 
@@ -355,30 +373,6 @@ export default function HomeScreen({ lang, user, goTo }: ScreenProps) {
 
   return (
     <ScrollView contentContainerStyle={L.scroll} showsVerticalScrollIndicator={false}>
-      {/* AHDORA + search bar on a WHITE bar above the green header
-          (user request 2026-11-22): the brand sits on white, in deep
-          green — NOT inside the green where the salam is. */}
-      <View style={[styles.topBar, th.dark && styles.topBarDark]}>
-        <Text style={[styles.brand, th.dark && styles.textDark]}>AHDORA</Text>
-        <View style={{ flexDirection: 'row', gap: 8 }}>
-        <Pressable
-          onPress={() => goTo('notifications')}
-          style={[styles.searchBtn, th.dark && styles.searchBtnDark]}
-          accessibilityRole="button"
-          accessibilityLabel={s.tileNotifications}
-        >
-          <Text style={styles.searchIcon}>🔔</Text>
-        </Pressable>
-        <Pressable
-          onPress={() => goTo('search')}
-          style={[styles.searchBtn, th.dark && styles.searchBtnDark]}
-          accessibilityRole="button"
-          accessibilityLabel={s.searchTitle}
-        >
-          <Text style={styles.searchIcon}>🔍</Text>
-        </Pressable>
-        </View>
-      </View>
       {/* Extra top padding (+10px over the default 20) so the salam
           and the rest of the header sit a bit lower (user request). */}
       {tealHead}
@@ -468,6 +462,12 @@ const makeStyles = memoByPalette((C: Palette) => StyleSheet.create({
   tileIconDark: { color: DARK.accent },
   timeRowDark: { borderBottomColor: DARK.border },
   tealHeadPad: { paddingTop: 30 },
+  dotsRow: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 16, paddingHorizontal: 6 },
+  dotCol: { alignItems: 'center', gap: 5 },
+  prayerDot: { width: 24, height: 24, borderRadius: 12, borderWidth: 1.5, borderColor: '#C9A25A', alignItems: 'center', justifyContent: 'center' },
+  prayerDotDone: { backgroundColor: '#E8C98E' },
+  dotTick: { color: '#07140F', fontSize: 13, fontWeight: '800' },
+  dotLabel: { fontFamily: F.sans, fontSize: 10.5, fontWeight: '700', color: '#F4EBD9' },
   brand: {
     fontFamily: F.sans,
     fontSize: 20,
