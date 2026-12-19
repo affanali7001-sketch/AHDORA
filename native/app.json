@@ -8,7 +8,7 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "package": "com.ahdora.app",
-      "versionCode": 6,
+      "versionCode": 7,
       "predictiveBackGestureEnabled": false,
       "permissions": [
         "android.permission.SCHEDULE_EXACT_ALARM"
@@ -23,7 +23,7 @@
     "orientation": "portrait",
     "slug": "ahdora",
     "userInterfaceStyle": "automatic",
-    "version": "1.0.5",
+    "version": "1.0.6",
     "web": {
       "favicon": "./assets/favicon.png"
     },

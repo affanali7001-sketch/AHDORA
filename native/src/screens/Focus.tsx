@@ -14,6 +14,7 @@
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
+import Svg, { Circle } from 'react-native-svg';
 import { apiFetch } from '../lib/api';
 import type { ScreenProps } from '../lib/nav';
 import { stringsFor } from '../lib/strings';
@@ -36,6 +37,10 @@ import {
 import { syncStudyBlockFromSession } from '../lib/appBlock';
 
 const PRESETS = [15, 25, 50];
+const RING = 250;
+const RING_W = 12;
+const RING_R = (RING - RING_W) / 2;
+const RING_C = 2 * Math.PI * RING_R;
 
 function formatMs(ms: number): string {
   const totalSeconds = Math.max(0, Math.ceil(ms / 1000));
@@ -238,6 +243,10 @@ export default function FocusScreen({ lang }: ScreenProps) {
     setSavedNote('');
   }
 
+  const totalMs = session
+    ? Math.max(session.plannedMinutes * 60_000, remainingMs, 1)
+    : Math.max(selectedMinutes * 60_000, 1);
+  const ringRatio = Math.min(1, Math.max(0, (session ? remainingMs : selectedMinutes * 60_000) / totalMs));
   const modeLine = subjectName ? `Pomodoro · ${subjectName}` : 'Pomodoro';
   const startLabel = !session
     ? s.focusStart
@@ -272,8 +281,26 @@ export default function FocusScreen({ lang }: ScreenProps) {
 
           {/* Huge plain timer on the ice background — no dark card */}
           <View style={styles.timerWrap}>
-            <Text style={styles.timer}>{formatMs(session ? remainingMs : selectedMinutes * 60_000)}</Text>
-            <Text style={t.sub}>{modeLine}</Text>
+            <View style={styles.ringBox}>
+              <Svg width={RING} height={RING} style={StyleSheet.absoluteFill}>
+                <Circle cx={RING / 2} cy={RING / 2} r={RING_R} stroke={c.line} strokeWidth={RING_W} fill="none" />
+                <Circle
+                  cx={RING / 2}
+                  cy={RING / 2}
+                  r={RING_R}
+                  stroke={c.gold}
+                  strokeWidth={RING_W}
+                  strokeLinecap="round"
+                  fill="none"
+                  strokeDasharray={`${RING_C} ${RING_C}`}
+                  strokeDashoffset={RING_C * (1 - ringRatio)}
+                  rotation={-90}
+                  origin={`${RING / 2}, ${RING / 2}`}
+                />
+              </Svg>
+              <Text style={styles.timer}>{formatMs(session ? remainingMs : selectedMinutes * 60_000)}</Text>
+              <Text style={styles.modeLine}>{modeLine}</Text>
+            </View>
           </View>
 
           <View style={styles.presets}>
@@ -314,6 +341,8 @@ export default function FocusScreen({ lang }: ScreenProps) {
 
 const makeStyles = memoByPalette((c: Palette) => StyleSheet.create({
   timerWrap: { alignItems: 'center', marginTop: 20 },
+  ringBox: { width: RING, height: RING, alignItems: 'center', justifyContent: 'center' },
+  modeLine: { fontFamily: 'PlusJakartaSans', fontSize: 14, color: c.muted, marginTop: 4 },
   timer: {
     fontFamily: 'PlusJakartaSans',
     fontSize: 64,
